@@ -1,23 +1,22 @@
 import React, { forwardRef, memo } from "react";
 import { FiLoader } from "react-icons/fi";
+import { cx } from "../layout/uihelpers";
 import RainbowButton from "./rainbow-button";
 
-const cn = (...classes) => classes.filter(Boolean).join(" ");
-
 const variants = {
-  buy: {
-    solid: "bg-emerald-500 text-white hover:bg-emerald-400  border border-emerald-400/20 shadow-xl shadow-emerald-500/25",
-    outline: "text-emerald-400 border border-emerald-400/30 hover:bg-emerald-500/10 hover:border-emerald-500/40   ",
-    ghost: "text-emerald-400 hover:text-emerald-400 hover:bg-emerald-500/10 ",
+  emerald: {
+    solid: "bg-emerald-500 text-white hover:bg-emerald-400 border border-emerald-400/20 shadow-xl shadow-emerald-500/25",
+    outline: "text-emerald-400 border border-emerald-400/30 hover:bg-emerald-500/10 hover:border-emerald-500/40",
+    ghost: "text-emerald-400 hover:text-emerald-400 hover:bg-emerald-500/10",
     soft: "text-emerald-400 bg-emerald-500/20 border border-emerald-400/30 hover:bg-emerald-500/30 hover:text-emerald-500 hover:border-emerald-500/40",
     gradient: "bg-linear-to-r from-emerald-400 to-green-500 text-gray-950 hover:opacity-95 shadow-2xl shadow-emerald-500/35",
     iconGhost: "text-emerald-500 hover:bg-emerald-500/15 rounded-lg",
   },
 
-  sell: {
-    solid: "bg-rose-500 text-white hover:bg-rose-400  border border-rose-400/20 shadow-xl shadow-rose-500/25",
-    outline: "text-rose-400 border border-rose-400/30 hover:bg-rose-500 hover:border-rose-400/40 hover:text-rose-100 ",
-    ghost: " text-rose-400 hover:text-white hover:bg-rose-500/40 ",
+  rose: {
+    solid: "bg-rose-500 text-white hover:bg-rose-400 border border-rose-400/20 shadow-xl shadow-rose-500/25",
+    outline: "text-rose-400 border border-rose-400/30 hover:bg-rose-500 hover:border-rose-400/40 hover:text-rose-100",
+    ghost: "text-rose-400 hover:text-white hover:bg-rose-500/40",
     soft: "text-rose-400 bg-rose-500/20 border border-rose-400/30 hover:bg-rose-500/30 hover:text-rose-500 hover:border-rose-500/40",
     gradient: "bg-linear-to-r from-rose-500 to-red-600 text-white hover:opacity-95 shadow-2xl shadow-rose-500/35",
     iconGhost: "text-rose-500 hover:bg-rose-500/15 rounded-lg",
@@ -111,15 +110,11 @@ const variants = {
 };
 
 // Map variants aliases
-variants.emerald = variants.buy;
-variants.rose = variants.sell;
 variants.info = variants.cyan;
 variants.amber = variants.warning;
 
 // Focus ring color per intent
 const focusRingByIntent = {
-  buy: "focus-visible:ring-emerald-400/40",
-  sell: "focus-visible:ring-rose-400/40",
   success: "focus-visible:ring-emerald-400/40",
   danger: "focus-visible:ring-rose-400/40",
   emerald: "focus-visible:ring-emerald-400/40",
@@ -172,7 +167,7 @@ const iconOnlySizes = {
   xl: "h-11 w-11 p-0",
 };
 
-const TradingButton = memo(
+const Button = memo(
   forwardRef(
     (
       {
@@ -225,7 +220,7 @@ const TradingButton = memo(
           aria-disabled={isDisabled}
           aria-busy={loading}
 
-          className={cn(
+          className={cx(
             // Base
             "group relative isolate inline-flex items-center gap-2",
             justify ? "justify-between" : "justify-center",
@@ -279,7 +274,7 @@ const TradingButton = memo(
 
               {/* Button Text */}
               {!iconOnly && (
-                <span className={cn("relative  inline-flex items-center", gap)}>
+                <span className={cx("relative  inline-flex items-center", gap)}>
                   {children}
                 </span>
               )}
@@ -301,7 +296,7 @@ const TradingButton = memo(
   )
 );
 
-TradingButton.displayName = "TradingButton";
+Button.displayName = "Button";
 
-export { TradingButton, TradingButton as Button, RainbowButton };
-export default TradingButton;
+export { Button, RainbowButton };
+export default Button;

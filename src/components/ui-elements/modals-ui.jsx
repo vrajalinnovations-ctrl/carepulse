@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Modal from '../ui/modals';
 import Button from '../ui/buttons';
-import Card from '../ui/Card';
+import Card from '../ui/card';
 import Breadcrumb from '../ui/breadcrumbs';
 import {
   FiHome,
@@ -50,7 +50,7 @@ const ModalsUi = () => {
   };
 
   return (
-    <div className="pt-6 px-6">
+    <div className="p-3.5 sm:p-5 lg:p-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import DropDown from '../ui/dropdowns';
-import Card from '../ui/Card';
+import Card from '../ui/card';
 import Breadcrumb from '../ui/breadcrumbs';
 import { FiEdit2, FiTrash2, FiShare2, FiDownload, FiLink, FiCopy, FiHome } from 'react-icons/fi';
 
@@ -15,7 +15,7 @@ const sampleItems = [
 
 const DropDownUi = () => {
   return (
-    <div className="pt-6 px-6">
+    <div className="p-3.5 sm:p-5 lg:p-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>

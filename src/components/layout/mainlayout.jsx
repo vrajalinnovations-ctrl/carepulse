@@ -2,12 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../../context/theme-context';
-import Footer from './Footer';
-import Sidebar from './Sidebar';
-import Navbar from './Navbar';
-import SettingsDrawer from './Settingsdrawer';
+import Footer from './footer';
+import Sidebar from './sidebar';
+import Navbar from './navbar';
+import SettingsDrawer from './settingsdrawer';
 import Toaster from '../ui/toaster';
-import { cx, SIDEBAR_TRANSITION, FONT_BODY } from './Uihelpers';
+import { cx, SIDEBAR_TRANSITION, FONT_BODY } from './uihelpers';
 
 
 const MainLayout = () => {
@@ -20,8 +20,15 @@ const MainLayout = () => {
     const [expandedMenus, setExpandedMenus] = useState({});
     const [isHovered, setIsHovered] = useState(false);
     const [isLgUp, setIsLgUp] = useState(window.innerWidth >= 1024);
+    const [prevPathname, setPrevPathname] = useState(location.pathname);
     const sidebarRef = useRef(null);
     const hoverTimeoutRef = useRef(null);
+    const navTimeoutRef = useRef(null);
+
+    if (location.pathname !== prevPathname) {
+        setPrevPathname(location.pathname);
+        if (mobileSidebar) setMobileSidebar(false);
+    }
 
     const isSidebarExpanded = sidebarOpen || isHovered || mobileSidebar;
     const isDark = theme === 'dark';
@@ -41,12 +48,16 @@ const MainLayout = () => {
 
     const goTo = (path) => {
         setMobileSidebar(false);
-        setTimeout(() => navigate(path), 250);
+        clearTimeout(navTimeoutRef.current);
+        navTimeoutRef.current = setTimeout(() => navigate(path), 250);
     };
 
     useEffect(() => {
-        setMobileSidebar(false);
-    }, [location.pathname]);
+        return () => {
+            clearTimeout(hoverTimeoutRef.current);
+            clearTimeout(navTimeoutRef.current);
+        };
+    }, []);
 
     useEffect(() => {
         const handleResize = () => {

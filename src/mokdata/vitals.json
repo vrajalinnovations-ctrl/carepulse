@@ -2,6 +2,7 @@
   "bedsTelemetry": [
     {
       "bed": "ICU-Bed 01",
+      "unit": "ICU (Critical Care)",
       "patient": "Eleanor Davis",
       "id": "P-10381",
       "age": 63,
@@ -20,6 +21,7 @@
     },
     {
       "bed": "ICU-Bed 02",
+      "unit": "ICU (Critical Care)",
       "patient": "Marcus Vance",
       "id": "P-10492",
       "age": 58,
@@ -37,7 +39,8 @@
       "alarm": true
     },
     {
-      "bed": "ICU-Bed 03",
+      "bed": "CCU-Bed 03",
+      "unit": "Cardiac Care Unit (CCU)",
       "patient": "Elena Rostova",
       "id": "P-10518",
       "age": 42,
@@ -55,7 +58,8 @@
       "alarm": false
     },
     {
-      "bed": "ICU-Bed 04",
+      "bed": "CCU-Bed 04",
+      "unit": "Cardiac Care Unit (CCU)",
       "patient": "David Chen",
       "id": "P-10603",
       "age": 67,
@@ -73,7 +77,8 @@
       "alarm": false
     },
     {
-      "bed": "ICU-Bed 05",
+      "bed": "ER-Bay 05",
+      "unit": "Emergency Trauma",
       "patient": "Sophia Patel",
       "id": "P-10684",
       "age": 29,
@@ -91,7 +96,8 @@
       "alarm": false
     },
     {
-      "bed": "ICU-Bed 06",
+      "bed": "PACU-Bed 06",
+      "unit": "Post-Op Recovery",
       "patient": "Robert Jenkins",
       "id": "P-10701",
       "age": 71,

@@ -1,4 +1,4 @@
-import Card from '../ui/Card';
+import Card from '../ui/card';
 import Button from '../ui/buttons';
 import Breadcrumb from '../ui/breadcrumbs';
 import img1 from '../../assets/card-img/img-1.jpg';
@@ -23,7 +23,7 @@ import {
 
 const CardUi = () => {
   return (
-    <div className="pt-6 px-6">
+    <div className="p-3.5 sm:p-5 lg:p-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
@@ -92,10 +92,10 @@ const CardUi = () => {
           </div>
           <div className="p-6 flex-1 flex flex-col justify-between">
             <div>
-              <div className="text-lg font-semibold text-gray-900 dark:text-white">Beautiful Landscape</div>
-              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Crisp horizontal card suited for article previews and media items.</p>
+              <div className="text-lg font-semibold text-gray-900 dark:text-white">Clinical Shift Handoff</div>
+              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">On-duty specialists and nursing leads assigned to active inpatient wards.</p>
               <ul className="divide-y divide-gray-200 dark:divide-gray-700/40 my-4">
-                {['Ravi', 'Neha', 'Karan', 'Meera'].map((n, i) => (
+                {['Dr. Sarah Mitchell', 'Dr. Arthur Pendelton', 'Nurse Elena Rostova', 'Dr. Priya Patel'].map((n, i) => (
                   <li key={i} className="py-2.5 flex items-center gap-3">
                     <span className="h-8 w-8 rounded-full bg-slate-900 dark:bg-slate-800 flex items-center justify-center text-xs text-white font-bold">{n[0]}</span>
                     <div className="flex-1 text-gray-800 dark:text-gray-200 text-sm font-medium">{n}</div>
@@ -120,16 +120,16 @@ const CardUi = () => {
               <img src={img1} alt="" className="object-cover w-full h-full" />
             </div>
             <div className="p-5">
-              <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Card Title</h4>
-              <p className="text-sm text-gray-500 dark:text-gray-400 my-3">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
-              <Button color="primary">Go to Page</Button>
+              <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Cardiology Ward Overview</h4>
+              <p className="text-sm text-gray-500 dark:text-gray-400 my-3">Real-time inpatient census, continuous ECG telemetry monitoring, and bedside nursing coverage.</p>
+              <Button color="primary">Open Ward</Button>
             </div>
           </Card>
           <Card padding={false} className="overflow-hidden">
             <div className="p-5">
-              <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Card Title</h4>
-              <p className="text-sm text-gray-500 dark:text-gray-400 my-3">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
-              <Button color="primary">Go to Page</Button>
+              <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Diagnostic Imaging Suite</h4>
+              <p className="text-sm text-gray-500 dark:text-gray-400 my-3">High-resolution 3T MRI, dual-source CT scheduling, and automated PACS radiology reporting.</p>
+              <Button color="primary">View Lab Queue</Button>
             </div>
             <div className="aspect-5/3">
               <img src={img2} alt="" className="object-cover w-full h-full" />
@@ -137,14 +137,14 @@ const CardUi = () => {
           </Card>
           <Card padding={false} className="overflow-hidden">
             <div className="p-4">
-              <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Card Title</h4>
+              <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Emergency Trauma Bays</h4>
             </div>
             <div className="aspect-5/3">
               <img src={img3} alt="" className="object-cover w-full h-full" />
             </div>
             <div className="p-4">
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
-              <Button color="primary">Go to Page</Button>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">Level-1 rapid resuscitation suites with live EMS ambulance telemetry and STAT triage queues.</p>
+              <Button color="primary">View Triage</Button>
             </div>
           </Card>
         </div>
@@ -155,9 +155,9 @@ const CardUi = () => {
         <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-4">Profile Cards</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[
-            [user1, 'Sarah Jenkins', 'Product Designer'],
-            [user2, 'Alexander Morgan', 'Frontend Engineer'],
-            [user3, 'David Miller', 'Project Manager'],
+            [user1, 'Dr. Sarah Mitchell', 'Chief Medical Officer'],
+            [user2, 'Dr. Arthur Pendelton', 'Lead Trauma Surgeon'],
+            [user3, 'Dr. Elena Rostova', 'Head of Critical Care'],
           ].map((p, i) => (
             <Card key={i} className="text-center">
               <img src={p[0]} alt="" className="h-20 w-20 rounded-full mx-auto object-cover" />
@@ -178,11 +178,11 @@ const CardUi = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <div className="flex items-center justify-between">
-              <div className="font-semibold text-gray-900 dark:text-white">Team</div>
+              <div className="font-semibold text-gray-900 dark:text-white">On-Call Specialists</div>
               <span className="text-xs bg-indigo-600 text-white px-2 py-0.5 rounded-full">4</span>
             </div>
             <ul className="divide-y divide-gray-200 dark:divide-gray-700/40 mt-3">
-              {['Ravi', 'Neha', 'Karan', 'Meera'].map((n, i) => (
+              {['Dr. Sarah Mitchell', 'Dr. Arthur Pendelton', 'Dr. Priya Patel', 'Dr. Carlos Mendez'].map((n, i) => (
                 <li key={i} className="py-3 flex items-center gap-3">
                   <span className="h-8 w-8 rounded-full bg-slate-500/20 text-gray-900 dark:text-white flex items-center justify-center text-xs font-bold">{n[0]}</span>
                   <div className="flex-1 text-gray-800 dark:text-gray-200 text-sm">{n}</div>
@@ -194,14 +194,14 @@ const CardUi = () => {
 
           <Card>
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-gray-800">
-              <div className="font-semibold text-gray-900 dark:text-white">Tasks</div>
+              <div className="font-semibold text-gray-900 dark:text-white">Clinical Tasks</div>
               <span className="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full">3</span>
             </div>
             <ul className="divide-y divide-gray-200 dark:divide-gray-700/40 mt-3">
               {[
-                { title: 'Design review at 3PM', date: 'Today', color: 'bg-emerald-500' },
-                { title: 'Update docs', date: 'Tomorrow', color: 'bg-indigo-500' },
-                { title: 'Team retro', date: 'Fri', color: 'bg-amber-500' },
+                { title: 'ICU morning rounds at 8:00 AM', date: 'Today', color: 'bg-emerald-500' },
+                { title: 'Review Troponin STAT panels', date: 'In 30 mins', color: 'bg-indigo-500' },
+                { title: 'Surgical theater readiness check', date: 'Shift B', color: 'bg-amber-500' },
               ].map((t, i) => (
                 <li key={i} className="py-3 flex items-center gap-3">
                   <span className={`h-2.5 w-2.5 rounded-full ${t.color}`}></span>

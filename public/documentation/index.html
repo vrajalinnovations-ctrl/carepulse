@@ -39,7 +39,7 @@
   <header class="top-nav-header">
     <div class="top-nav-container">
       <!-- Left: Brand Logo & Title -->
-      <a href="#" class="brand-box">
+      <a href="./index.html" class="brand-box">
         <div class="brand-icon-wrap" style="background: transparent; border: none; box-shadow: none;">
           <img src="./images/logo-sm.png" alt="CarePulse Logo" class="brand-icon"
             style="width: 32px; height: 32px; object-fit: contain;">
@@ -93,8 +93,8 @@
     <!-- Centered Lead Description -->
     <p class="hero-lead-paragraph">
       A high-performance Hospital &amp; Clinical operations dashboard built with React 19, Tailwind CSS v4, Vite 8,
-      Lucide Icons, and Recharts. Manage inpatient encounters, emergency triage, ICU bed telemetry, doctor schedules,
-      pharmacy inventory, and lab diagnostics with 32+ production-ready pages.
+      Lucide Icons, and custom SVG charts. Manage inpatient encounters, emergency triage, ICU bed telemetry, doctor schedules,
+      pharmacy inventory, and lab diagnostics with 33 production-ready pages.
     </p>
 
     <!-- Centered CTA Buttons Group -->
@@ -119,7 +119,7 @@
       <div class="stat-pill"><i class="bi bi-check-circle-fill"></i> Tailwind CSS 4</div>
       <div class="stat-pill"><i class="bi bi-check-circle-fill"></i> Vite 8 Bundler</div>
       <div class="stat-pill"><i class="bi bi-check-circle-fill"></i> 12 Core Screen Views</div>
-      <div class="stat-pill"><i class="bi bi-check-circle-fill"></i> IBM Plex Sans &amp; Jakarta</div>
+      <div class="stat-pill"><i class="bi bi-check-circle-fill"></i> IBM Plex Sans Typography</div>
       <div class="stat-pill"><i class="bi bi-check-circle-fill"></i> Full Bi-Directional RTL/LTR</div>
       <div class="stat-pill"><i class="bi bi-check-circle-fill"></i> Frosted Glass Card Architecture</div>
     </div>
@@ -136,11 +136,11 @@
 
       </div>
 
-      <!-- 2x2 Specialized Dashboard Concepts Grid (Matching Reference Image) -->
+      <!-- 2x2 Specialized Dashboard Concepts Grid -->
       <div class="dashboard-concepts-grid">
-        <!-- 1. Clinical Command Center Dashboard -->
-        <a href="https://carepulse-gamma-murex.vercel.app/" target="_blank" class="concept-item"
-          title="Open Clinical Command Center Dashboard">
+        <!-- 1. Clinical Command Center Overview -->
+        <a href="/" data-route="/" target="_blank" class="concept-item"
+          title="Open Clinical Command Center Overview">
           <div class="window-mockup-card">
             <div class="window-bar">
               <div class="window-dots">
@@ -150,16 +150,16 @@
               </div>
             </div>
             <div class="window-viewport">
-              <img src="./images/screenshot/1.png" alt="Clinical Command Center Dashboard" loading="lazy">
+              <img src="./images/screenshot/1.png" alt="Clinical Command Center Overview" loading="lazy">
               <span class="viewport-hover-badge"><i class="bi bi-box-arrow-up-right"></i> Open Live Dashboard</span>
             </div>
           </div>
-          <h3 class="concept-title">Clinical Command Center Dashboard</h3>
+          <h3 class="concept-title">Clinical Command Center Overview</h3>
         </a>
 
-        <!-- 2. Emergency & Trauma Triage Dashboard -->
-        <a href="https://carepulse-gamma-murex.vercel.app/patients" target="_blank" class="concept-item"
-          title="Open Emergency & Trauma Triage Dashboard">
+        <!-- 2. Patient Directory & Registry -->
+        <a href="/patients" data-route="/patients" target="_blank" class="concept-item"
+          title="Open Patient Directory & Registry">
           <div class="window-mockup-card">
             <div class="window-bar">
               <div class="window-dots">
@@ -169,16 +169,16 @@
               </div>
             </div>
             <div class="window-viewport">
-              <img src="./images/screenshot/2.png" alt="Emergency & Trauma Triage Dashboard" loading="lazy">
+              <img src="./images/screenshot/2.png" alt="Patient Directory & Registry" loading="lazy">
               <span class="viewport-hover-badge"><i class="bi bi-box-arrow-up-right"></i> Open Live Dashboard</span>
             </div>
           </div>
-          <h3 class="concept-title">Emergency & Trauma Triage Dashboard</h3>
+          <h3 class="concept-title">Patient Directory &amp; Registry</h3>
         </a>
 
-        <!-- 3. Bedside Vitals & Telemetry Dashboard -->
-        <a href="https://carepulse-gamma-murex.vercel.app/appointments" target="_blank" class="concept-item"
-          title="Open Bedside Vitals & Telemetry Dashboard">
+        <!-- 3. Clinical Appointments & Consultations -->
+        <a href="/appointments" data-route="/appointments" target="_blank" class="concept-item"
+          title="Open Clinical Appointments & Consultations">
           <div class="window-mockup-card">
             <div class="window-bar">
               <div class="window-dots">
@@ -188,16 +188,16 @@
               </div>
             </div>
             <div class="window-viewport">
-              <img src="./images/screenshot/3.png" alt="Bedside Vitals & Telemetry Dashboard" loading="lazy">
+              <img src="./images/screenshot/3.png" alt="Clinical Appointments & Consultations" loading="lazy">
               <span class="viewport-hover-badge"><i class="bi bi-box-arrow-up-right"></i> Open Live Dashboard</span>
             </div>
           </div>
-          <h3 class="concept-title">Bedside Vitals & Telemetry Dashboard</h3>
+          <h3 class="concept-title">Clinical Appointments &amp; Consultations</h3>
         </a>
 
-        <!-- 4. Inpatient Wards & Bed Census Dashboard -->
-        <a href="https://carepulse-gamma-murex.vercel.app/vitals" target="_blank" class="concept-item"
-          title="Open Inpatient Wards & Bed Census Dashboard">
+        <!-- 4. Bedside Vitals & Telemetry -->
+        <a href="/vitals" data-route="/vitals" target="_blank" class="concept-item"
+          title="Open Bedside Vitals & Telemetry">
           <div class="window-mockup-card">
             <div class="window-bar">
               <div class="window-dots">
@@ -207,11 +207,11 @@
               </div>
             </div>
             <div class="window-viewport">
-              <img src="./images/screenshot/4.png" alt="Inpatient Wards & Bed Census Dashboard" loading="lazy">
+              <img src="./images/screenshot/4.png" alt="Bedside Vitals & Telemetry" loading="lazy">
               <span class="viewport-hover-badge"><i class="bi bi-box-arrow-up-right"></i> Open Live Dashboard</span>
             </div>
           </div>
-          <h3 class="concept-title">Inpatient Wards & Bed Census Dashboard</h3>
+          <h3 class="concept-title">Bedside Vitals &amp; Telemetry</h3>
         </a>
       </div>
     </section>
@@ -243,7 +243,7 @@
         </p>
       </div>
 
-      <!-- 8 Screenshot Cards Grid (Add or replace screenshots later) -->
+      <!-- 8 Screenshot Cards Grid -->
       <div class="theme-screens-grid">
         <!-- 1. Emerald (Default) -->
         <div class="theme-screen-card" style="--theme-accent: #22c55e; --theme-glow: rgba(34, 197, 94, 0.25);">
@@ -256,8 +256,7 @@
               </div>
             </div>
             <div class="theme-mockup-body">
-              <img src="./images/screenshot/5.png" alt="Emerald Theme Screenshot" class="theme-screen-img"
-                loading="lazy">
+              <img src="./images/screenshot/5.png" alt="Emerald Theme Screenshot" class="theme-screen-img" loading="lazy">
             </div>
           </div>
           <div class="theme-card-footer">
@@ -266,28 +265,7 @@
           </div>
         </div>
 
-        <!-- 2. Ocean Blue -->
-        <div class="theme-screen-card" style="--theme-accent: #3b82f6; --theme-glow: rgba(59, 130, 246, 0.25);">
-          <div class="theme-mockup-frame">
-            <div class="theme-mockup-header">
-              <div class="theme-dots">
-                <span class="mockup-dot dot-red"></span>
-                <span class="mockup-dot dot-yellow"></span>
-                <span class="mockup-dot dot-green"></span>
-              </div>
-            </div>
-            <div class="theme-mockup-body">
-              <img src="./images/screenshot/2.png" alt="Ocean Blue Theme Screenshot" class="theme-screen-img"
-                loading="lazy">
-            </div>
-          </div>
-          <div class="theme-card-footer">
-            <span class="theme-color-bullet"></span>
-            <span class="theme-card-title">Ocean Blue</span>
-          </div>
-        </div>
-
-        <!-- 3. Royal Purple -->
+        <!-- 2. Purple -->
         <div class="theme-screen-card" style="--theme-accent: #7c3aed; --theme-glow: rgba(124, 58, 237, 0.25);">
           <div class="theme-mockup-frame">
             <div class="theme-mockup-header">
@@ -298,18 +276,17 @@
               </div>
             </div>
             <div class="theme-mockup-body">
-              <img src="./images/screenshot/6.png" alt="Royal Purple Theme Screenshot" class="theme-screen-img"
-                loading="lazy">
+              <img src="./images/screenshot/6.png" alt="Purple Theme Screenshot" class="theme-screen-img" loading="lazy">
             </div>
           </div>
           <div class="theme-card-footer">
             <span class="theme-color-bullet"></span>
-            <span class="theme-card-title">Royal Purple</span>
+            <span class="theme-card-title">Purple</span>
           </div>
         </div>
 
-        <!-- 4. Ruby Red -->
-        <div class="theme-screen-card" style="--theme-accent: #ef4444; --theme-glow: rgba(239, 68, 68, 0.25);">
+        <!-- 3. Indigo -->
+        <div class="theme-screen-card" style="--theme-accent: #6366f1; --theme-glow: rgba(99, 102, 241, 0.25);">
           <div class="theme-mockup-frame">
             <div class="theme-mockup-header">
               <div class="theme-dots">
@@ -319,17 +296,56 @@
               </div>
             </div>
             <div class="theme-mockup-body">
-              <img src="./images/screenshot/7.png" alt="Ruby Red Theme Screenshot" class="theme-screen-img"
-                loading="lazy">
+              <img src="./images/screenshot/3.png" alt="Indigo Theme Screenshot" class="theme-screen-img" loading="lazy">
             </div>
           </div>
           <div class="theme-card-footer">
             <span class="theme-color-bullet"></span>
-            <span class="theme-card-title">Ruby Red</span>
+            <span class="theme-card-title">Indigo</span>
           </div>
         </div>
 
-        <!-- 5. Amber -->
+        <!-- 4. Cyan -->
+        <div class="theme-screen-card" style="--theme-accent: #06b6d4; --theme-glow: rgba(6, 182, 212, 0.25);">
+          <div class="theme-mockup-frame">
+            <div class="theme-mockup-header">
+              <div class="theme-dots">
+                <span class="mockup-dot dot-red"></span>
+                <span class="mockup-dot dot-yellow"></span>
+                <span class="mockup-dot dot-green"></span>
+              </div>
+            </div>
+            <div class="theme-mockup-body">
+              <img src="./images/screenshot/9.png" alt="Cyan Theme Screenshot" class="theme-screen-img" loading="lazy">
+            </div>
+          </div>
+          <div class="theme-card-footer">
+            <span class="theme-color-bullet"></span>
+            <span class="theme-card-title">Cyan</span>
+          </div>
+        </div>
+
+        <!-- 5. Blue -->
+        <div class="theme-screen-card" style="--theme-accent: #3b82f6; --theme-glow: rgba(59, 130, 246, 0.25);">
+          <div class="theme-mockup-frame">
+            <div class="theme-mockup-header">
+              <div class="theme-dots">
+                <span class="mockup-dot dot-red"></span>
+                <span class="mockup-dot dot-yellow"></span>
+                <span class="mockup-dot dot-green"></span>
+              </div>
+            </div>
+            <div class="theme-mockup-body">
+              <img src="./images/screenshot/2.png" alt="Blue Theme Screenshot" class="theme-screen-img" loading="lazy">
+            </div>
+          </div>
+          <div class="theme-card-footer">
+            <span class="theme-color-bullet"></span>
+            <span class="theme-card-title">Blue</span>
+          </div>
+        </div>
+
+        <!-- 6. Amber -->
         <div class="theme-screen-card" style="--theme-accent: #f59e0b; --theme-glow: rgba(245, 158, 11, 0.25);">
           <div class="theme-mockup-frame">
             <div class="theme-mockup-header">
@@ -349,10 +365,8 @@
           </div>
         </div>
 
-
-
-        <!-- 6. Teal -->
-        <div class="theme-screen-card" style="--theme-accent: #14b8a6; --theme-glow: rgba(99, 102, 241, 0.25);">
+        <!-- 7. Rose -->
+        <div class="theme-screen-card" style="--theme-accent: #f43f5e; --theme-glow: rgba(244, 63, 94, 0.25);">
           <div class="theme-mockup-frame">
             <div class="theme-mockup-header">
               <div class="theme-dots">
@@ -362,8 +376,27 @@
               </div>
             </div>
             <div class="theme-mockup-body">
-              <img src="./images/screenshot/3.png" alt="Indigo Theme Screenshot" class="theme-screen-img"
-                loading="lazy">
+              <img src="./images/screenshot/7.png" alt="Rose Theme Screenshot" class="theme-screen-img" loading="lazy">
+            </div>
+          </div>
+          <div class="theme-card-footer">
+            <span class="theme-color-bullet"></span>
+            <span class="theme-card-title">Rose</span>
+          </div>
+        </div>
+
+        <!-- 8. Teal -->
+        <div class="theme-screen-card" style="--theme-accent: #14b8a6; --theme-glow: rgba(20, 184, 166, 0.25);">
+          <div class="theme-mockup-frame">
+            <div class="theme-mockup-header">
+              <div class="theme-dots">
+                <span class="mockup-dot dot-red"></span>
+                <span class="mockup-dot dot-yellow"></span>
+                <span class="mockup-dot dot-green"></span>
+              </div>
+            </div>
+            <div class="theme-mockup-body">
+              <img src="./images/screenshot/4.png" alt="Teal Theme Screenshot" class="theme-screen-img" loading="lazy">
             </div>
           </div>
           <div class="theme-card-footer">
@@ -585,13 +618,13 @@
               </div>
             </div>
             <div class="theme-mockup-body">
-              <img src="./images/screenshot/14.png" alt="Patients Directory Screenshot" class="theme-screen-img"
+              <img src="./images/screenshot/14.png" alt="Wards & Bed Capacity Management Screenshot" class="theme-screen-img"
                 loading="lazy">
             </div>
           </div>
           <div class="theme-card-footer">
             <span class="theme-color-bullet" style="background-color: #3b82f6; box-shadow: 0 0 8px #3b82f6;"></span>
-            <span class="theme-card-title">Wards & Bed Capacity Management</span>
+            <span class="theme-card-title">Wards &amp; Bed Capacity Management</span>
           </div>
         </div>
 
@@ -606,13 +639,13 @@
               </div>
             </div>
             <div class="theme-mockup-body">
-              <img src="./images/screenshot/15.png" alt="Central Pharmacy Screenshot" class="theme-screen-img"
+              <img src="./images/screenshot/15.png" alt="Laboratory Diagnostics & Pathology Screenshot" class="theme-screen-img"
                 loading="lazy">
             </div>
           </div>
           <div class="theme-card-footer">
             <span class="theme-color-bullet" style="background-color: #f59e0b; box-shadow: 0 0 8px #f59e0b;"></span>
-            <span class="theme-card-title">Laboratory Diagnostics & Pathology</span>
+            <span class="theme-card-title">Laboratory Diagnostics &amp; Pathology</span>
           </div>
         </div>
 
@@ -633,7 +666,7 @@
           </div>
           <div class="theme-card-footer">
             <span class="theme-color-bullet" style="background-color: #7c3aed; box-shadow: 0 0 8px #7c3aed;"></span>
-            <span class="theme-card-title">Laboratory &amp; Diagnostics</span>
+            <span class="theme-card-title">Hospital Pharmacy &amp; Dispensary</span>
           </div>
         </div>
 
@@ -669,13 +702,13 @@
               </div>
             </div>
             <div class="theme-mockup-body">
-              <img src="./images/screenshot/18.png" alt="Staff Management Screenshot" class="theme-screen-img"
+              <img src="./images/screenshot/18.png" alt="Hospital Facility & Network Settings Screenshot" class="theme-screen-img"
                 loading="lazy">
             </div>
           </div>
           <div class="theme-card-footer">
             <span class="theme-color-bullet" style="background-color: #06b6d4; box-shadow: 0 0 8px #06b6d4;"></span>
-            <span class="theme-card-title">Hospital Staff &amp; Physicians</span>
+            <span class="theme-card-title">Hospital Facility &amp; Network Settings</span>
           </div>
         </div>
       </div>
@@ -901,10 +934,10 @@
           <p class="feature-card-desc">Blazing Fast HMR</p>
         </div>
 
-        <!-- 4. ApexCharts -->
+        <!-- 4. SVG Telemetry Charts -->
         <div class="core-feature-card">
           <div class="feature-card-icon-wrap">
-            <svg viewBox="0 0 44 48" width="40" height="44" fill="none" aria-label="ApexCharts">
+            <svg viewBox="0 0 44 48" width="40" height="44" fill="none" aria-label="SVG Telemetry Charts">
               <path d="M22 2L40 7L36 38L22 46L8 38L4 7L22 2Z" fill="#2563eb" />
               <path d="M22 5L37 9.5L33.5 35.5L22 42.5V5Z" fill="#3b82f6" />
               <rect x="12" y="24" width="4" height="10" rx="1.5" fill="#ffffff" />
@@ -914,8 +947,8 @@
                 stroke-linejoin="round" />
             </svg>
           </div>
-          <h3 class="feature-card-title">ApexCharts</h3>
-          <p class="feature-card-desc">Clinical &amp; Vital Telemetry Charts</p>
+          <h3 class="feature-card-title">SVG Charts</h3>
+          <p class="feature-card-desc">Lightweight Telemetry Graphs</p>
         </div>
 
         <!-- 5. Lenis Smooth -->
@@ -968,7 +1001,7 @@
           <p class="feature-card-desc">Mobile &amp; Tablet Ready</p>
         </div>
 
-        <!-- 8. Montserrat / Google Web Fonts -->
+        <!-- 8. IBM Plex Sans / Google Web Fonts -->
         <div class="core-feature-card">
           <div class="feature-card-icon-wrap">
             <svg viewBox="0 0 100 100" width="40" height="40" aria-label="Google Fonts">
@@ -979,7 +1012,7 @@
               <circle cx="50" cy="50" r="22" fill="#ffffff" />
             </svg>
           </div>
-          <h3 class="feature-card-title">Montserrat</h3>
+          <h3 class="feature-card-title">IBM Plex Sans</h3>
           <p class="feature-card-desc">Google Web Fonts</p>
         </div>
 
@@ -1123,8 +1156,8 @@
           minutes.
         </p>
         <div class="cta-banner-action">
-          <a href="#" class="btn-purchase-now">
-            <span>Purchase Now!</span>
+          <a href="./document.html#installation-guide" class="btn-purchase-now">
+            <span>Read Setup Guide</span>
           </a>
         </div>
       </div>
@@ -1150,13 +1183,13 @@
         </p>
 
         <div class="support-contact-grid">
-          <a href="mailto:vrjalcreations@gmail.com" class="contact-tile">
+          <a href="mailto:vrajalinnovations@gmail.com" class="contact-tile">
             <div class="contact-tile-icon">
               <i class="bi bi-envelope-check-fill"></i>
             </div>
             <div>
               <div class="contact-tile-label">Direct Support Email</div>
-              <div class="contact-tile-val">vrjalcreations@gmail.com</div>
+              <div class="contact-tile-val">vrajalinnovations@gmail.com</div>
             </div>
           </a>
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Card from '../ui/Card';
+import Card from '../ui/card';
 import Spinner from '../ui/spinner';
 import Breadcrumb from '../ui/breadcrumbs';
 import { FiHome } from 'react-icons/fi';
@@ -47,7 +47,7 @@ const SpinnerUi = () => {
   const [selectedSpeed, setSelectedSpeed] = useState(1);
 
   return (
-    <div className="pt-6 px-6">
+    <div className="p-3.5 sm:p-5 lg:p-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>

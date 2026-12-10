@@ -18,13 +18,13 @@ import {
   FiRadio,
 } from 'react-icons/fi';
 import { IoIosClose } from 'react-icons/io';
-import { TradingButton, RainbowButton } from '../ui/buttons';
-import Card from '../ui/Card';
+import { Button, RainbowButton } from '../ui/buttons';
+import Card from '../ui/card';
 import Breadcrumb from '../ui/breadcrumbs';
 
 const ButtonUi = () => {
   return (
-    <div className="pt-6 px-6">
+    <div className="p-3.5 sm:p-5 lg:p-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
@@ -59,16 +59,16 @@ const ButtonUi = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3.5 mt-4">
-            <TradingButton intent="primary" leftIcon={<FiShield />}>Quick Scan</TradingButton>
-            <TradingButton intent="success" leftIcon={<FiCheckCircle />}>Authorize</TradingButton>
-            <TradingButton intent="danger" leftIcon={<FiXCircle />}>Block Threat</TradingButton>
-            <TradingButton intent="warning" leftIcon={<FiAlertTriangle />}>Quarantine</TradingButton>
-            <TradingButton intent="cyan" leftIcon={<FiActivity />}>Audit Trail</TradingButton>
-            <TradingButton intent="purple" leftIcon={<FiCpu />}>Neural Shield</TradingButton>
-            <TradingButton intent="pink" leftIcon={<FiLock />}>Encrypt</TradingButton>
-            <TradingButton intent="teal" leftIcon={<FiServer />}>Firewall Active</TradingButton>
-            <TradingButton intent="indigo" leftIcon={<FiTerminal />}>Threat Intel</TradingButton>
-            <TradingButton intent="neutral" leftIcon={<FiDownload />}>Export Report</TradingButton>
+            <Button intent="primary" leftIcon={<FiShield />}>Triage Check</Button>
+            <Button intent="success" leftIcon={<FiCheckCircle />}>Admit Patient</Button>
+            <Button intent="danger" leftIcon={<FiXCircle />}>Code Blue</Button>
+            <Button intent="warning" leftIcon={<FiAlertTriangle />}>Isolation</Button>
+            <Button intent="cyan" leftIcon={<FiActivity />}>Live Vitals</Button>
+            <Button intent="purple" leftIcon={<FiCpu />}>Telemetry Sync</Button>
+            <Button intent="pink" leftIcon={<FiLock />}>HIPAA Lock</Button>
+            <Button intent="teal" leftIcon={<FiServer />}>FHIR Bridge</Button>
+            <Button intent="indigo" leftIcon={<FiTerminal />}>Lab Panel</Button>
+            <Button intent="neutral" leftIcon={<FiDownload />}>Export Chart</Button>
           </div>
         </Card>
 
@@ -76,10 +76,10 @@ const ButtonUi = () => {
         <Card>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white">Clinical Button Sizes</h3>
           <div className="flex flex-wrap items-center gap-4 mt-4">
-            <TradingButton intent="primary" size="xs" leftIcon={<FiShield />}>Mini</TradingButton>
-            <TradingButton intent="primary" size="sm" leftIcon={<FiShield />}>Small</TradingButton>
-            <TradingButton intent="primary" size="md" leftIcon={<FiShield />}>Medium</TradingButton>
-            <TradingButton intent="primary" size="lg" leftIcon={<FiShield />}>Large</TradingButton>
+            <Button intent="primary" size="xs" leftIcon={<FiShield />}>Mini</Button>
+            <Button intent="primary" size="sm" leftIcon={<FiShield />}>Small</Button>
+            <Button intent="primary" size="md" leftIcon={<FiShield />}>Medium</Button>
+            <Button intent="primary" size="lg" leftIcon={<FiShield />}>Large</Button>
           </div>
         </Card>
 
@@ -87,16 +87,16 @@ const ButtonUi = () => {
         <Card>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white">Rounded Pill Buttons</h3>
           <div className="flex flex-wrap items-center gap-3.5 mt-4">
-            <TradingButton intent="primary" rounded="full">Deep Scan</TradingButton>
-            <TradingButton intent="success" rounded="full">Active Safe</TradingButton>
-            <TradingButton intent="danger" rounded="full">Terminate</TradingButton>
-            <TradingButton intent="warning" rounded="full">Isolate Host</TradingButton>
-            <TradingButton intent="purple" rounded="full">AI Sentry</TradingButton>
-            <TradingButton intent="pink" rounded="full">Crypto Key</TradingButton>
-            <TradingButton intent="teal" rounded="full">VPN Tunnel</TradingButton>
-            <TradingButton intent="indigo" rounded="full">SOC Monitor</TradingButton>
-            <TradingButton intent="cyan" rounded="full">DNS Filter</TradingButton>
-            <TradingButton intent="neutral" rounded="full">Incident Log</TradingButton>
+            <Button intent="primary" rounded="full">Check In</Button>
+            <Button intent="success" rounded="full">Cleared</Button>
+            <Button intent="danger" rounded="full">STAT Alert</Button>
+            <Button intent="warning" rounded="full">Hold Bed</Button>
+            <Button intent="purple" rounded="full">Neuro Care</Button>
+            <Button intent="pink" rounded="full">Vault Sign</Button>
+            <Button intent="teal" rounded="full">ICU Stream</Button>
+            <Button intent="indigo" rounded="full">EHR Sync</Button>
+            <Button intent="cyan" rounded="full">Radiology</Button>
+            <Button intent="neutral" rounded="full">Shift Log</Button>
           </div>
         </Card>
 
@@ -104,15 +104,15 @@ const ButtonUi = () => {
         <Card>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white">Outline Buttons</h3>
           <div className="flex flex-wrap items-center gap-3.5 mt-4">
-            <TradingButton intent="primary" variant="outline">Scan Network</TradingButton>
-            <TradingButton intent="success" variant="outline">Verify Node</TradingButton>
-            <TradingButton intent="danger" variant="outline">Revoke Token</TradingButton>
-            <TradingButton intent="warning" variant="outline">Patch System</TradingButton>
-            <TradingButton intent="purple" variant="outline">Heuristics</TradingButton>
-            <TradingButton intent="pink" variant="outline">Hash Check</TradingButton>
-            <TradingButton intent="teal" variant="outline">Proxy Rule</TradingButton>
-            <TradingButton intent="indigo" variant="outline">SIEM Query</TradingButton>
-            <TradingButton intent="cyan" variant="outline">Traffic Dump</TradingButton>
+            <Button intent="primary" variant="outline">View Chart</Button>
+            <Button intent="success" variant="outline">Verify Rx</Button>
+            <Button intent="danger" variant="outline">Cancel Order</Button>
+            <Button intent="warning" variant="outline">Sanitize Bed</Button>
+            <Button intent="purple" variant="outline">Pathology</Button>
+            <Button intent="pink" variant="outline">Consent Form</Button>
+            <Button intent="teal" variant="outline">Ward Census</Button>
+            <Button intent="indigo" variant="outline">HL7 Query</Button>
+            <Button intent="cyan" variant="outline">SpO2 History</Button>
           </div>
         </Card>
 
@@ -120,15 +120,15 @@ const ButtonUi = () => {
         <Card>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white">Soft Glass Buttons</h3>
           <div className="flex flex-wrap items-center gap-3.5 mt-4">
-            <TradingButton intent="primary" variant="soft">Auto Defense</TradingButton>
-            <TradingButton intent="success" variant="soft">Authenticated</TradingButton>
-            <TradingButton intent="danger" variant="soft">Malware Alert</TradingButton>
-            <TradingButton intent="warning" variant="soft">Vulnerability</TradingButton>
-            <TradingButton intent="purple" variant="soft">Zero Trust</TradingButton>
-            <TradingButton intent="pink" variant="soft">PKI Cert</TradingButton>
-            <TradingButton intent="teal" variant="soft">Gateway Safe</TradingButton>
-            <TradingButton intent="indigo" variant="soft">IOC Feed</TradingButton>
-            <TradingButton intent="cyan" variant="soft">Port Scan</TradingButton>
+            <Button intent="primary" variant="soft">Auto Triage</Button>
+            <Button intent="success" variant="soft">Discharged</Button>
+            <Button intent="danger" variant="soft">Critical SpO2</Button>
+            <Button intent="warning" variant="soft">Low Stock</Button>
+            <Button intent="purple" variant="soft">Neuro Panel</Button>
+            <Button intent="pink" variant="soft">HIPAA Audit</Button>
+            <Button intent="teal" variant="soft">Bed Ready</Button>
+            <Button intent="indigo" variant="soft">Lab Queue</Button>
+            <Button intent="cyan" variant="soft">ECG Monitor</Button>
           </div>
         </Card>
 
@@ -136,15 +136,15 @@ const ButtonUi = () => {
         <Card>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white">Ghost Action Buttons</h3>
           <div className="flex flex-wrap items-center gap-3.5 mt-4">
-            <TradingButton intent="primary" variant="ghost">Console</TradingButton>
-            <TradingButton intent="success" variant="ghost">Allowed</TradingButton>
-            <TradingButton intent="danger" variant="ghost">Denied</TradingButton>
-            <TradingButton intent="warning" variant="ghost">Flagged</TradingButton>
-            <TradingButton intent="purple" variant="ghost">Anomaly</TradingButton>
-            <TradingButton intent="pink" variant="ghost">Ciphers</TradingButton>
-            <TradingButton intent="teal" variant="ghost">SSH Key</TradingButton>
-            <TradingButton intent="indigo" variant="ghost">Telemetry</TradingButton>
-            <TradingButton intent="cyan" variant="ghost">Traceroute</TradingButton>
+            <Button intent="primary" variant="ghost">Overview</Button>
+            <Button intent="success" variant="ghost">Stable</Button>
+            <Button intent="danger" variant="ghost">Urgent</Button>
+            <Button intent="warning" variant="ghost">Pending</Button>
+            <Button intent="purple" variant="ghost">Consult</Button>
+            <Button intent="pink" variant="ghost">Restricted</Button>
+            <Button intent="teal" variant="ghost">On Duty</Button>
+            <Button intent="indigo" variant="ghost">Telemetry</Button>
+            <Button intent="cyan" variant="ghost">Vitals</Button>
           </div>
         </Card>
 
@@ -152,15 +152,15 @@ const ButtonUi = () => {
         <Card>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white">Buttons With Icons</h3>
           <div className="flex flex-wrap items-center gap-3.5 mt-4">
-            <TradingButton intent="primary" leftIcon={<FiShield />}>Defense</TradingButton>
-            <TradingButton intent="danger" leftIcon={<FiTrash2 />}>Purge Log</TradingButton>
-            <TradingButton intent="warning" leftIcon={<FiAlertTriangle />}>Warning</TradingButton>
-            <TradingButton intent="neutral" leftIcon={<FiSettings />}>Configs</TradingButton>
-            <TradingButton intent="purple" leftIcon={<FiCpu />}>Neural Net</TradingButton>
-            <TradingButton intent="pink" leftIcon={<FiLock />}>Security</TradingButton>
-            <TradingButton intent="teal" leftIcon={<FiActivity />}>Telemetry</TradingButton>
-            <TradingButton intent="indigo" leftIcon={<FiTerminal />}>Execute</TradingButton>
-            <TradingButton intent="cyan" leftIcon={<FiEye />}>Inspect</TradingButton>
+            <Button intent="primary" leftIcon={<FiShield />}>Safety</Button>
+            <Button intent="danger" leftIcon={<FiTrash2 />}>Archive Note</Button>
+            <Button intent="warning" leftIcon={<FiAlertTriangle />}>Caution</Button>
+            <Button intent="neutral" leftIcon={<FiSettings />}>Facility</Button>
+            <Button intent="purple" leftIcon={<FiCpu />}>Diagnostics</Button>
+            <Button intent="pink" leftIcon={<FiLock />}>Privacy</Button>
+            <Button intent="teal" leftIcon={<FiActivity />}>Telemetry</Button>
+            <Button intent="indigo" leftIcon={<FiTerminal />}>Order Lab</Button>
+            <Button intent="cyan" leftIcon={<FiEye />}>Inspect</Button>
           </div>
         </Card>
 
@@ -168,12 +168,12 @@ const ButtonUi = () => {
         <Card>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white">Loading Clinical Actions</h3>
           <div className="flex flex-wrap items-center gap-4 mt-4">
-            <TradingButton loading intent="primary">Scanning...</TradingButton>
-            <TradingButton loading intent="danger" variant="outline">Purging...</TradingButton>
-            <TradingButton loading intent="neutral" variant="ghost">Syncing...</TradingButton>
-            <TradingButton loading intent="purple" variant="solid">Analyzing...</TradingButton>
-            <TradingButton loading intent="pink" variant="outline">Encrypting...</TradingButton>
-            <TradingButton loading intent="teal" variant="ghost">Connecting...</TradingButton>
+            <Button loading intent="primary">Syncing EHR...</Button>
+            <Button loading intent="danger" variant="outline">Paging Team...</Button>
+            <Button loading intent="neutral" variant="ghost">Loading...</Button>
+            <Button loading intent="purple" variant="solid">Analyzing...</Button>
+            <Button loading intent="pink" variant="outline">Signing...</Button>
+            <Button loading intent="teal" variant="ghost">Connecting...</Button>
           </div>
         </Card>
 
@@ -181,15 +181,15 @@ const ButtonUi = () => {
         <Card>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white">Clinical Icon Buttons</h3>
           <div className="flex flex-wrap items-center gap-3.5 mt-4">
-            <TradingButton iconOnly intent="primary"><FiShield /></TradingButton>
-            <TradingButton iconOnly intent="danger"><FiXCircle /></TradingButton>
-            <TradingButton iconOnly intent="warning"><FiAlertTriangle /></TradingButton>
-            <TradingButton iconOnly intent="neutral"><FiTerminal /></TradingButton>
-            <TradingButton iconOnly intent="purple"><FiCpu /></TradingButton>
-            <TradingButton iconOnly intent="pink"><FiLock /></TradingButton>
-            <TradingButton iconOnly intent="teal"><FiServer /></TradingButton>
-            <TradingButton iconOnly intent="indigo"><FiRadio /></TradingButton>
-            <TradingButton iconOnly intent="cyan"><FiActivity /></TradingButton>
+            <Button iconOnly intent="primary"><FiShield /></Button>
+            <Button iconOnly intent="danger"><FiXCircle /></Button>
+            <Button iconOnly intent="warning"><FiAlertTriangle /></Button>
+            <Button iconOnly intent="neutral"><FiTerminal /></Button>
+            <Button iconOnly intent="purple"><FiCpu /></Button>
+            <Button iconOnly intent="pink"><FiLock /></Button>
+            <Button iconOnly intent="teal"><FiServer /></Button>
+            <Button iconOnly intent="indigo"><FiRadio /></Button>
+            <Button iconOnly intent="cyan"><FiActivity /></Button>
           </div>
         </Card>
 
@@ -197,45 +197,45 @@ const ButtonUi = () => {
         <Card>
           <h3 className="text-base font-semibold text-gray-900 dark:text-white">Closing & Dismiss Controls</h3>
           <div className="flex flex-wrap items-center gap-3.5 mt-4">
-            <TradingButton intent="primary" iconOnly><IoIosClose size={28} /></TradingButton>
-            <TradingButton intent="success" iconOnly><IoIosClose size={28} /></TradingButton>
-            <TradingButton intent="danger" iconOnly><IoIosClose size={28} /></TradingButton>
-            <TradingButton intent="warning" iconOnly><IoIosClose size={28} /></TradingButton>
-            <TradingButton intent="purple" iconOnly><IoIosClose size={28} /></TradingButton>
-            <TradingButton intent="teal" iconOnly><IoIosClose size={28} /></TradingButton>
-            <TradingButton intent="cyan" iconOnly><IoIosClose size={28} /></TradingButton>
+            <Button intent="primary" iconOnly><IoIosClose size={28} /></Button>
+            <Button intent="success" iconOnly><IoIosClose size={28} /></Button>
+            <Button intent="danger" iconOnly><IoIosClose size={28} /></Button>
+            <Button intent="warning" iconOnly><IoIosClose size={28} /></Button>
+            <Button intent="purple" iconOnly><IoIosClose size={28} /></Button>
+            <Button intent="teal" iconOnly><IoIosClose size={28} /></Button>
+            <Button intent="cyan" iconOnly><IoIosClose size={28} /></Button>
           </div>
         </Card>
 
-        {/* Rainbow Shadow Button (Magic UI) */}
+        {/* Rainbow Shadow Button */}
         <Card className="md:col-span-2 xl:col-span-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
-              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Rainbow Button (Magic UI)</h3>
+              <h3 className="text-base font-semibold text-gray-900 dark:text-white">Highlighted Action Button</h3>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Clean white button face with glowing animated rainbow shadow underneath
+                Clean button surface with glowing animated accent border for primary clinical CTAs
               </p>
             </div>
             <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 w-fit">
-              @magicui/rainbow-button
+              CarePulse CTA
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 pt-2">
             <RainbowButton size="md">
-              Get Unlimited Access
+              Launch Command Center
             </RainbowButton>
 
             <RainbowButton size="sm">
-              Get Started
+              Admit Patient
             </RainbowButton>
 
             <RainbowButton size="lg" rightIcon={<FiArrowRight />}>
-              Explore Platform
+              Open Clinical EHR
             </RainbowButton>
 
             <RainbowButton size="md" leftIcon={<FiZap className="text-amber-500" />}>
-              Upgrade Pro
+              Sync Telemetry
             </RainbowButton>
 
             <RainbowButton size="md" disabled>

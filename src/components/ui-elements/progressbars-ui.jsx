@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import Card from '../ui/Card';
+import Card from '../ui/card';
 import Progress from '../ui/progressbars';
 import Breadcrumb from '../ui/breadcrumbs';
 import { FiHome, FiCpu, FiHardDrive, FiActivity, FiCheckCircle } from 'react-icons/fi';

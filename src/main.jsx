@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from './context/theme-context.jsx'
 import { ToastProvider } from './context/toast-context.jsx'
-import SmoothScroll from './components/common/SmoothScroll.jsx'
-import App from './App.jsx'
+import SmoothScroll from './components/common/smoothscroll.jsx'
+import App from './app.jsx'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(

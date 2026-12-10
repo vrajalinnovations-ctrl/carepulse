@@ -1,5 +1,5 @@
 import React, { useState, useId } from 'react';
-import Card from './Card';
+import Card from './card';
 import {
   ArrowUpRight,
   ArrowDownRight,
@@ -39,17 +39,18 @@ export const SparklineMetricCard = ({
   const gradientId = useId();
   const width = 160;
   const height = 48;
-  const min = Math.min(...data);
-  const max = Math.max(...data);
+  const min = data.length ? Math.min(...data) : 0;
+  const max = data.length ? Math.max(...data) : 0;
   const range = max - min || 1;
+  const denom = Math.max(data.length - 1, 1);
 
   const points = data.map((v, i) => ({
-    x: (i / (data.length - 1)) * width,
+    x: (i / denom) * width,
     y: height - ((v - min) / range) * (height - 10) - 5,
   }));
 
   const linePath = getSmoothPath(points);
-  const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
+  const areaPath = points.length >= 2 ? `${linePath} L ${width} ${height} L 0 ${height} Z` : '';
 
   return (
     <Card className="flex flex-col justify-between overflow-hidden">
@@ -88,7 +89,9 @@ export const SparklineMetricCard = ({
             </defs>
             <path d={areaPath} fill={`url(#${gradientId})`} />
             <path d={linePath} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx={points[points.length - 1].x} cy={points[points.length - 1].y} r="3" fill={color} />
+            {points.length > 0 && (
+              <circle cx={points[points.length - 1].x} cy={points[points.length - 1].y} r="3" fill={color} />
+            )}
           </svg>
         </div>
       </div>
@@ -298,7 +301,7 @@ export const BarChartCard = ({
     100
   );
 
-  const groupWidth = chartWidth / data.length;
+  const groupWidth = chartWidth / Math.max(data.length, 1);
   const barWidth = Math.min(groupWidth * 0.3, 18);
   const gap = 3;
 
@@ -579,7 +582,7 @@ export const RadarChartCard = ({
   const size = 320;
   const center = size / 2;
   const radius = 72;
-  const totalAxes = metrics.length;
+  const totalAxes = Math.max(metrics.length, 1);
 
   const getCoordinates = (index, valPercent) => {
     const angle = (Math.PI * 2 * index) / totalAxes - Math.PI / 2;
