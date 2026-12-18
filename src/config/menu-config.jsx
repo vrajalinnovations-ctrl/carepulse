@@ -82,5 +82,5 @@ export const menuItems = [
     },
 
     { section: 'Documentation & help', title: 'Documentation & help' },
-    { title: 'Documentation', icon: <BookOpen {...ICON_PROPS} />, path: 'documentation/index.html#dashboards', external: true, badge: 'v1.0' },
+    { title: 'Documentation', icon: <BookOpen {...ICON_PROPS} />, path: '/documentation/index.html', external: true, badge: 'v1.0' },
 ];
