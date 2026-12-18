@@ -1,10 +1,24 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import {
+  Home,
+  AlertTriangle,
+  Volume2,
+  VolumeX,
+  Sliders,
+  Activity,
+  Heart,
+  ShieldCheck,
+  Radio,
+} from 'lucide-react';
 import Card from '../components/ui/card';
+import Badges from '../components/ui/badges';
 import Breadcrumb from '../components/ui/breadcrumbs';
 import Modal from '../components/ui/modals';
+import Button from '../components/ui/buttons';
+import Input from '../components/ui/input';
 import { toast } from '../context/toast-context';
-import vitalsData from '../mokdata/vitals.json';
-import { FiHome, FiAlertTriangle, FiVolume2, FiVolumeX, FiSliders, } from 'react-icons/fi';
+import vitalsData from '../mockdata/vitals.json';
+import { cx, FONT_DISPLAY, FONT_MONO, ORGANIC_SURFACES } from '../lib/ui-helpers';
 
 const { bedsTelemetry: initialBedsTelemetry } = vitalsData;
 
@@ -23,7 +37,6 @@ const VitalsPage = () => {
   const [acknowledgedAlert, setAcknowledgedAlert] = useState(false);
   const [showThresholdsModal, setShowThresholdsModal] = useState(false);
 
-  // Thresholds state
   const [thresholds, setThresholds] = useState({
     hrHigh: 120,
     hrLow: 50,
@@ -38,11 +51,11 @@ const VitalsPage = () => {
     setAlarmSilenced(nextState);
     if (nextState) {
       toast.warning('Audible telemetry bed alarms temporarily muted for 3 minutes.', {
-        title: 'Audible Alarms Muted',
+        title: 'Audible alarms muted',
       });
     } else {
       toast.info('Audible telemetry bed alarms restored to full alert volume.', {
-        title: 'Audible Alarms Active',
+        title: 'Audible alarms active',
       });
     }
   };
@@ -57,7 +70,7 @@ const VitalsPage = () => {
       )
     );
     toast.success('Bed ICU-02 critical event acknowledged. Medical Response Team dispatched to bedside.', {
-      title: 'Alert Acknowledged & Dispatched',
+      title: 'Alert acknowledged & dispatched',
     });
   };
 
@@ -65,7 +78,7 @@ const VitalsPage = () => {
     if (e && e.preventDefault) e.preventDefault();
     setShowThresholdsModal(false);
     toast.success('Bedside telemetry alarm thresholds calibrated across monitoring network.', {
-      title: 'Alarm Thresholds Updated',
+      title: 'Alarm thresholds updated',
     });
   };
 
@@ -74,193 +87,329 @@ const VitalsPage = () => {
     return bedsList.filter((bed) => bed.unit === selectedUnit);
   }, [bedsList, selectedUnit]);
 
-  const activeAlarmsCount = useMemo(() => {
-    return bedsList.filter((b) => b.alarm).length;
-  }, [bedsList]);
+  const activeAlarmsCount = useMemo(
+    () => bedsList.filter((b) => b.alarm).length,
+    [bedsList]
+  );
+
+  const telemetrySummary = useMemo(() => {
+    const count = bedsList.length || 1;
+    const avgHr = Math.round(bedsList.reduce((acc, b) => acc + Number(b.hr || 0), 0) / count);
+    const stableCount = bedsList.filter((b) => !b.alarm).length;
+    return {
+      monitors: bedsList.length,
+      alarms: activeAlarmsCount,
+      avgHr,
+      stableCount,
+    };
+  }, [bedsList, activeAlarmsCount]);
+
+  const summaryCards = [
+    {
+      label: 'Active monitors',
+      value: `${telemetrySummary.monitors} Beds`,
+      sub: 'Live telemetry links',
+      subClass: 'text-primary',
+      icon: Radio,
+      iconTone: 'bg-primary/10 text-primary border-primary/20',
+    },
+    {
+      label: 'Critical alarms',
+      value: `${telemetrySummary.alarms} Active`,
+      sub: telemetrySummary.alarms > 0 ? 'Requires bedside check' : 'All thresholds clear',
+      subClass: telemetrySummary.alarms > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400',
+      icon: AlertTriangle,
+      iconTone:
+        telemetrySummary.alarms > 0
+          ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
+          : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+    },
+    {
+      label: 'Mean heart rate',
+      value: `${telemetrySummary.avgHr} bpm`,
+      sub: `Limit ${thresholds.hrLow}–${thresholds.hrHigh} bpm`,
+      subClass: ORGANIC_SURFACES.textMuted,
+      icon: Heart,
+      iconTone: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+    },
+    {
+      label: 'Nominal streams',
+      value: `${telemetrySummary.stableCount}/${telemetrySummary.monitors}`,
+      sub: `SpO2 floor ${thresholds.spo2Floor}%`,
+      subClass: 'text-emerald-600 dark:text-emerald-400',
+      icon: ShieldCheck,
+      iconTone: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+    },
+  ];
 
   return (
-    <div className="p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 max-w-full overflow-hidden">
+    <div className="px-4 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-6 space-y-5 max-w-full">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
-              Vitals &amp; Telemetry Surveillance
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className={cx('text-xl sm:text-2xl font-semibold tracking-tight', FONT_DISPLAY, ORGANIC_SURFACES.textPrimary)}>
+              Vitals &amp; telemetry surveillance
             </h1>
-            <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{bedsList.length} Monitors Active</span>
-            </span>
+            <Badges variant="soft" color="success" rounded="pill" size="sm">
+              {bedsList.length} Monitors active
+            </Badges>
           </div>
-          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            Continuous bedside biometric telemetry, waveform telemetry streams, and critical event monitoring
+          <p className={cx('mt-1 text-xs sm:text-sm', ORGANIC_SURFACES.textSecondary)}>
+            Continuous bedside biometric telemetry, rhythm strips, and threshold breach surveillance
           </p>
         </div>
 
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full sm:w-auto shrink-0">
-          <button
-            type="button"
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto shrink-0">
+          <Button
+            variant={alarmSilenced ? 'soft' : 'glass'}
+            color={alarmSilenced ? 'warning' : 'primary'}
+            size="sm"
+            rounded="full"
+            leftIcon={alarmSilenced ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
             onClick={handleToggleAlarmAudio}
-            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap ${alarmSilenced
-              ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30'
-              : 'bg-white dark:bg-gray-900 text-slate-700 dark:text-white border-slate-200 dark:border-gray-800 hover:bg-slate-50 dark:hover:bg-gray-800'
-              }`}
+            className="flex-1 sm:flex-initial"
           >
-            {alarmSilenced ? <FiVolumeX className="w-3.5 h-3.5 shrink-0" /> : <FiVolume2 className="w-3.5 h-3.5 shrink-0" />}
-            <span>{alarmSilenced ? 'Alarms Muted (3m)' : 'Audio Alarms On'}</span>
-          </button>
-
-          <button
-            type="button"
+            {alarmSilenced ? 'Alarms muted (3m)' : 'Audio alarms on'}
+          </Button>
+          <Button
+            color="primary"
+            size="sm"
+            rounded="full"
+            leftIcon={<Sliders className="w-3.5 h-3.5" />}
             onClick={() => setShowThresholdsModal(true)}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold shadow-sm shadow-primary/25 hover:bg-primary/90 transition-all cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-initial"
           >
-            <FiSliders className="w-3.5 h-3.5 shrink-0" />
-            <span>Alarm Thresholds</span>
-          </button>
+            Alarm thresholds
+          </Button>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1 scrollbar-none">
-        <Breadcrumb
-          items={[
-            { label: 'Home', href: '/', icon: <FiHome className="w-3.5 h-3.5" /> },
-            { label: 'Hospital Operations' },
-            { label: 'Vitals & Telemetry' },
-          ]}
-        />
-      </div>
+      <Breadcrumb
+        items={[
+          { label: 'Home', href: '/', icon: <Home className="w-3.5 h-3.5" /> },
+          { label: 'Hospital Operations' },
+          { label: 'Vitals & Telemetry' },
+        ]}
+      />
 
-      {/* Critical Alert Warning Strip */}
+      {/* Critical Alert Strip */}
       {!acknowledgedAlert && activeAlarmsCount > 0 && (
-        <Card className="p-3.5 sm:p-4 bg-red-500/10 border border-red-500/30">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-red-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-red-500/30 mt-0.5 sm:mt-0">
-                <FiAlertTriangle className="w-4 h-4 animate-bounce" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-xs font-bold text-red-700 dark:text-red-400 block truncate">
-                  Bed ICU-02: Acute Tachycardia &amp; SpO2 Desaturation Threshold Breached
-                </span>
-                <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5 line-clamp-2">
-                  Patient Marcus Vance (P-10492) · HR reached 112 bpm (threshold 100) · SpO2 dropped to 91% (threshold 92%).
-                </p>
-              </div>
+        <Card
+          padding="p-4"
+          className="border-rose-500/35 bg-rose-500/10 dark:bg-rose-500/10"
+          innerClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4" />
             </div>
-            <button
-              type="button"
-              onClick={handleAcknowledgeAlert}
-              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shadow-sm hover:bg-red-700 transition-all cursor-pointer shrink-0 text-center whitespace-nowrap"
-            >
-              Acknowledge &amp; Dispatch
-            </button>
+            <div className="min-w-0">
+              <span className="text-xs font-semibold text-rose-700 dark:text-rose-300 block truncate">
+                Bed ICU-02: Acute tachycardia &amp; SpO2 desaturation threshold breached
+              </span>
+              <p className={cx('text-xs mt-0.5', ORGANIC_SURFACES.textSecondary)}>
+                Patient Marcus Vance (P-10492) · HR reached 112 bpm (limit {thresholds.hrHigh}) · SpO2 dropped to 91% (floor {thresholds.spo2Floor}%).
+              </p>
+            </div>
           </div>
+          <Button
+            color="danger"
+            size="sm"
+            rounded="full"
+            onClick={handleAcknowledgeAlert}
+            className="w-full sm:w-auto shrink-0"
+          >
+            Acknowledge &amp; dispatch
+          </Button>
         </Card>
       )}
 
-      {/* Unit Selector Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mx-1 px-1 sm:mx-0 sm:px-0">
-        {UNIT_TABS.map((unit) => (
-          <button
-            key={unit}
-            type="button"
-            onClick={() => setSelectedUnit(unit)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-              selectedUnit === unit
-                ? 'bg-primary text-white shadow-xs font-semibold'
-                : 'bg-white dark:bg-gray-900 text-slate-600 dark:text-white/70 border border-slate-200 dark:border-gray-800 hover:bg-slate-100 dark:hover:bg-gray-800'
-            }`}
-          >
-            {unit}
-          </button>
-        ))}
-      </div>
-
-      {/* 6 Bedside Telemetry Monitors Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
-        {filteredBeds.map((bed, idx) => (
-          <Card
-            key={idx}
-            className={`p-3.5 sm:p-5 transition-all flex flex-col justify-between ${bed.alarm
-              ? 'border-red-500/60 shadow-lg shadow-red-500/10 ring-2 ring-red-500/20'
-              : 'hover:border-primary/40'
-              }`}
-          >
-            <div>
-              {/* Monitor Header */}
-              <div className="flex items-center justify-between pb-2.5 sm:pb-3 mb-2.5 sm:mb-3 border-b border-black/5 dark:border-white/5 gap-2">
-                <div className="min-w-0">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
-                    {bed.bed}
-                  </span>
-                  <span className="text-xs text-slate-400 truncate block">
-                    {bed.patient} ({bed.age}y)
-                  </span>
+      {/* Telemetry Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {summaryCards.map((item) => {
+          const IconComponent = item.icon;
+          return (
+            <Card key={item.label} padding="p-4" innerClassName="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className={cx('text-xs font-medium block truncate', ORGANIC_SURFACES.textMuted)}>
+                  {item.label}
+                </span>
+                <div className={cx('text-lg sm:text-xl font-semibold mt-0.5 tabular-nums truncate', FONT_MONO, ORGANIC_SURFACES.textPrimary)}>
+                  {item.value}
                 </div>
-                <span
-                  className={`px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider shrink-0 ${bed.alarm
-                    ? 'bg-red-500 text-white animate-pulse'
-                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                    }`}
-                >
-                  {bed.status}
+                <span className={cx('text-xs font-medium block truncate', item.subClass)}>
+                  {item.sub}
                 </span>
               </div>
+              <div className={cx('w-10 h-10 rounded-full border flex items-center justify-center shrink-0', item.iconTone)}>
+                <IconComponent className="w-4 h-4" strokeWidth={1.75} />
+              </div>
+            </Card>
+          );
+        })}
+      </div>
 
-              {/* Animated ECG Canvas Simulator */}
-              <div className="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800 mb-3 text-emerald-400 font-mono text-xs flex items-center justify-between gap-2 overflow-hidden relative">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+      {/* Unit Filter Pill Bar */}
+      <Card padding="p-3" innerClassName="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+        {UNIT_TABS.map((unit) => {
+          const active = selectedUnit === unit;
+          return (
+            <button
+              key={unit}
+              type="button"
+              onClick={() => setSelectedUnit(unit)}
+              className={cx(
+                'px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition duration-150 border',
+                active
+                  ? 'bg-primary text-white border-primary shadow-sm'
+                  : cx(
+                      'bg-white/40 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10',
+                      ORGANIC_SURFACES.hairline,
+                      ORGANIC_SURFACES.textSecondary
+                    )
+              )}
+            >
+              {unit}
+            </button>
+          );
+        })}
+      </Card>
+
+      {/* Bedside Telemetry Monitors Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {filteredBeds.map((bed) => (
+          <Card
+            key={bed.id}
+            hover
+            padding="p-4 sm:p-5"
+            className={cx(bed.alarm && 'ring-2 ring-rose-500/40')}
+            innerClassName="flex flex-col justify-between gap-3.5 h-full"
+          >
+            <div className="space-y-3">
+              {/* Monitor Header */}
+              <div className={cx('flex items-center justify-between pb-3 border-b gap-2', ORGANIC_SURFACES.hairline)}>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className={cx('text-sm font-semibold truncate', FONT_DISPLAY, ORGANIC_SURFACES.textPrimary)}>
+                      {bed.bed}
+                    </span>
+                    <span className={cx('text-xs tabular-nums', FONT_MONO, ORGANIC_SURFACES.textMuted)}>
+                      {bed.id}
+                    </span>
+                  </div>
+                  <span className={cx('text-xs truncate block', ORGANIC_SURFACES.textSecondary)}>
+                    {bed.patient} ({bed.age}y) · {bed.unit}
                   </span>
-                  <span className="text-xs text-slate-400 truncate">{bed.rhythm}</span>
                 </div>
-                <span className="text-emerald-400 font-bold shrink-0">{bed.hr} BPM</span>
+                <Badges
+                  variant={bed.alarm ? 'solid' : 'soft'}
+                  rounded="pill"
+                  size="sm"
+                  color={bed.alarm ? 'danger' : 'success'}
+                >
+                  {bed.status}
+                </Badges>
               </div>
 
-              {/* Vitals Grid */}
-              <div className="grid grid-cols-3 gap-2 text-center mb-2.5 sm:mb-3">
-                <div className="p-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 min-w-0">
-                  <span className="text-xs text-slate-400 font-semibold block truncate">HEART</span>
+              {/* Rhythm & Waveform Strip */}
+              <div className="px-3 py-2.5 rounded-2xl bg-stone-900 dark:bg-stone-950 border border-stone-800 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Activity
+                    className={cx(
+                      'w-4 h-4 shrink-0',
+                      bed.alarm ? 'text-rose-400' : 'text-emerald-400'
+                    )}
+                  />
+                  <span className="text-xs text-stone-300 truncate">{bed.rhythm}</span>
+                </div>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <svg
+                    viewBox="0 0 64 20"
+                    className={cx(
+                      'w-14 h-5 stroke-current fill-none',
+                      bed.alarm ? 'text-rose-400' : 'text-emerald-400'
+                    )}
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <polyline points="0,12 12,12 16,6 20,16 24,2 28,17 32,12 46,12 50,8 54,12 64,12" />
+                  </svg>
                   <span
-                    className={`text-base sm:text-lg font-bold truncate block ${bed.hrStatus === 'high' ? 'text-red-500' : 'text-slate-900 dark:text-white'
-                      }`}
+                    className={cx(
+                      'text-xs font-semibold tabular-nums',
+                      FONT_MONO,
+                      bed.alarm ? 'text-rose-400' : 'text-emerald-400'
+                    )}
+                  >
+                    {bed.hr} BPM
+                  </span>
+                </div>
+              </div>
+
+              {/* Biometric Grid */}
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className={cx('p-2.5 rounded-2xl border min-w-0', ORGANIC_SURFACES.raised)}>
+                  <span className={cx('text-xs font-medium block truncate', ORGANIC_SURFACES.textMuted)}>
+                    Heart rate
+                  </span>
+                  <span
+                    className={cx(
+                      'text-base sm:text-lg font-semibold tabular-nums truncate block mt-0.5',
+                      FONT_MONO,
+                      bed.hrStatus === 'high' ? 'text-rose-600 dark:text-rose-400' : ORGANIC_SURFACES.textPrimary
+                    )}
                   >
                     {bed.hr}
                   </span>
-                  <span className="text-xs text-slate-400 block truncate">bpm</span>
+                  <span className={cx('text-xs block truncate', ORGANIC_SURFACES.textMuted)}>bpm</span>
                 </div>
 
-                <div className="p-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 min-w-0">
-                  <span className="text-xs text-slate-400 font-semibold block truncate">BP</span>
+                <div className={cx('p-2.5 rounded-2xl border min-w-0', ORGANIC_SURFACES.raised)}>
+                  <span className={cx('text-xs font-medium block truncate', ORGANIC_SURFACES.textMuted)}>
+                    Blood press.
+                  </span>
                   <span
-                    className={`text-base sm:text-lg font-bold truncate block ${bed.bpStatus === 'high' ? 'text-amber-500' : 'text-slate-900 dark:text-white'
-                      }`}
+                    className={cx(
+                      'text-base sm:text-lg font-semibold tabular-nums truncate block mt-0.5',
+                      FONT_MONO,
+                      bed.bpStatus === 'high' ? 'text-amber-600 dark:text-amber-400' : ORGANIC_SURFACES.textPrimary
+                    )}
                   >
                     {bed.bp}
                   </span>
-                  <span className="text-xs text-slate-400 block truncate">mmHg</span>
+                  <span className={cx('text-xs block truncate', ORGANIC_SURFACES.textMuted)}>mmHg</span>
                 </div>
 
-                <div className="p-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 min-w-0">
-                  <span className="text-xs text-slate-400 font-semibold block truncate">SpO2</span>
+                <div className={cx('p-2.5 rounded-2xl border min-w-0', ORGANIC_SURFACES.raised)}>
+                  <span className={cx('text-xs font-medium block truncate', ORGANIC_SURFACES.textMuted)}>
+                    Pulse SpO2
+                  </span>
                   <span
-                    className={`text-base sm:text-lg font-bold truncate block ${bed.spo2Status === 'warning' ? 'text-red-500' : 'text-cyan-500'
-                      }`}
+                    className={cx(
+                      'text-base sm:text-lg font-semibold tabular-nums truncate block mt-0.5',
+                      FONT_MONO,
+                      bed.spo2Status === 'warning'
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-cyan-600 dark:text-cyan-400'
+                    )}
                   >
                     {bed.spo2}%
                   </span>
-                  <span className="text-xs text-slate-400 block truncate">O2 Sat</span>
+                  <span className={cx('text-xs block truncate', ORGANIC_SURFACES.textMuted)}>O2 sat</span>
                 </div>
               </div>
             </div>
 
-            {/* Footer condition info */}
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-white/50 pt-2 border-t border-black/5 dark:border-white/5 gap-2">
-              <span className="truncate">Diagnosis: {bed.condition}</span>
-              <span className="font-mono text-slate-400 shrink-0">RR: {bed.rr}/m</span>
+            {/* Footer Metadata */}
+            <div className={cx('flex items-center justify-between text-xs pt-2.5 border-t gap-2', ORGANIC_SURFACES.hairline)}>
+              <span className={cx('truncate', ORGANIC_SURFACES.textSecondary)} title={bed.condition}>
+                {bed.condition}
+              </span>
+              <span className={cx('tabular-nums shrink-0', FONT_MONO, ORGANIC_SURFACES.textMuted)}>
+                RR {bed.rr}/m · {bed.temp}
+              </span>
             </div>
           </Card>
         ))}
@@ -270,93 +419,77 @@ const VitalsPage = () => {
       <Modal
         open={showThresholdsModal}
         onClose={() => setShowThresholdsModal(false)}
-        title="Telemetry Biometric Alarm Thresholds"
-        description="Set upper and lower physiological thresholds for critical bedside telemetry alert triggers."
+        title="Telemetry biometric alarm thresholds"
+        description="Set upper and lower physiological boundaries for automated bedside alert triggers."
         size="md"
         color="primary"
+        variant="glass"
         primaryAction={{
-          label: 'Save Thresholds',
+          label: 'Save thresholds',
           onClick: handleSaveThresholds,
         }}
         secondaryAction={{
           label: 'Cancel',
+          variant: 'outline',
           onClick: () => setShowThresholdsModal(false),
         }}
       >
-        <form onSubmit={handleSaveThresholds} className="space-y-3 text-xs pt-1">
+        <form onSubmit={handleSaveThresholds} className="space-y-4 pt-1">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Heart Rate High Limit (bpm)
-              </label>
-              <input
-                type="number"
-                value={thresholds.hrHigh}
-                onChange={(e) => setThresholds((prev) => ({ ...prev, hrHigh: Number(e.target.value) }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-mono"
-              />
-            </div>
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Heart Rate Low Limit (bpm)
-              </label>
-              <input
-                type="number"
-                value={thresholds.hrLow}
-                onChange={(e) => setThresholds((prev) => ({ ...prev, hrLow: Number(e.target.value) }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-mono"
-              />
-            </div>
+            <Input
+              label="Heart rate high limit (bpm)"
+              type="number"
+              size="sm"
+              variant="outline"
+              value={thresholds.hrHigh}
+              onChange={(e) => setThresholds((prev) => ({ ...prev, hrHigh: Number(e.target.value) }))}
+            />
+            <Input
+              label="Heart rate low limit (bpm)"
+              type="number"
+              size="sm"
+              variant="outline"
+              value={thresholds.hrLow}
+              onChange={(e) => setThresholds((prev) => ({ ...prev, hrLow: Number(e.target.value) }))}
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Systolic BP Upper (mmHg)
-              </label>
-              <input
-                type="number"
-                value={thresholds.bpSystolicHigh}
-                onChange={(e) => setThresholds((prev) => ({ ...prev, bpSystolicHigh: Number(e.target.value) }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-mono"
-              />
-            </div>
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Systolic BP Lower (mmHg)
-              </label>
-              <input
-                type="number"
-                value={thresholds.bpSystolicLow}
-                onChange={(e) => setThresholds((prev) => ({ ...prev, bpSystolicLow: Number(e.target.value) }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-mono"
-              />
-            </div>
+            <Input
+              label="Systolic BP upper (mmHg)"
+              type="number"
+              size="sm"
+              variant="outline"
+              value={thresholds.bpSystolicHigh}
+              onChange={(e) => setThresholds((prev) => ({ ...prev, bpSystolicHigh: Number(e.target.value) }))}
+            />
+            <Input
+              label="Systolic BP lower (mmHg)"
+              type="number"
+              size="sm"
+              variant="outline"
+              value={thresholds.bpSystolicLow}
+              onChange={(e) => setThresholds((prev) => ({ ...prev, bpSystolicLow: Number(e.target.value) }))}
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Pulse Oximetry SpO2 Floor (%)
-              </label>
-              <input
-                type="number"
-                value={thresholds.spo2Floor}
-                onChange={(e) => setThresholds((prev) => ({ ...prev, spo2Floor: Number(e.target.value) }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-mono"
-              />
-            </div>
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Respiratory Rate High (/min)
-              </label>
-              <input
-                type="number"
-                value={thresholds.rrHigh}
-                onChange={(e) => setThresholds((prev) => ({ ...prev, rrHigh: Number(e.target.value) }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-mono"
-              />
-            </div>
+            <Input
+              label="Pulse oximetry SpO2 floor (%)"
+              type="number"
+              size="sm"
+              variant="outline"
+              value={thresholds.spo2Floor}
+              onChange={(e) => setThresholds((prev) => ({ ...prev, spo2Floor: Number(e.target.value) }))}
+            />
+            <Input
+              label="Respiratory rate high (/min)"
+              type="number"
+              size="sm"
+              variant="outline"
+              value={thresholds.rrHigh}
+              onChange={(e) => setThresholds((prev) => ({ ...prev, rrHigh: Number(e.target.value) }))}
+            />
           </div>
         </form>
       </Modal>

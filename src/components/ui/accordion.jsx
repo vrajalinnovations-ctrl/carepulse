@@ -1,5 +1,6 @@
-import React, { useState, useCallback, useRef } from 'react';
-import { FiChevronDown } from 'react-icons/fi';
+import { useState, useCallback, useRef } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const Accordion = ({
   items = [],
@@ -255,31 +256,39 @@ const Accordion = ({
                 </div>
 
                 {chevronPosition !== 'none' && (
-                  <FiChevronDown
-                    className={`shrink-0  transition-transform duration-200 ${isOpen ? 'rotate-180' : ''
-                      }`}
+                  <ChevronDown
+                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                   />
                 )}
               </button>
 
-              <div id={panelId} role="region" aria-labelledby={headerId}
-                className={`grid transition-all duration-300 ease-in-out ${getPanelClasses()} ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                  }`}
-              >
-                <div className='overflow-hidden'>
-                  <div className={`${density === 'lg' ? 'px-5 pb-5 pt-2' :
-                    density === 'sm' ? 'px-4 pb-3 pt-1' :
-                      'px-4 pb-4 pt-1'
-                    } text-gray-500 space-y-3`}>
-                    {it.media && (
-                      <div className='rounded-lg overflow-hidden'>
-                        {it.media}
-                      </div>
-                    )}
-                    <div >{it.content}</div>
-                  </div>
-                </div>
-              </div>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={headerId}
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className={`overflow-hidden ${getPanelClasses()}`}
+                  >
+                    <div
+                      className={`${
+                        density === 'lg'
+                          ? 'px-5 pb-5 pt-2'
+                          : density === 'sm'
+                            ? 'px-4 pb-3 pt-1'
+                            : 'px-4 pb-4 pt-1'
+                      } text-stone-500 dark:text-stone-400 space-y-3`}
+                    >
+                      {it.media && <div className="rounded-lg overflow-hidden">{it.media}</div>}
+                      <div>{it.content}</div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )
         })}

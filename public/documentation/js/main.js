@@ -1,107 +1,126 @@
-/**
- * CarePulse Hospital Operations — Documentation Interactive Controller
- */
 document.addEventListener('DOMContentLoaded', () => {
-  // Enforce Pure Light Mode Only
-  document.documentElement.removeAttribute('data-theme');
-  try {
-    localStorage.removeItem('carepulse_docs_theme');
-  } catch (e) {
-    // Ignore storage restriction
+  const mobileNavBtn = document.getElementById('mobileNavBtn');
+  const mobileNavPanel = document.getElementById('mobileNavPanel');
+  const topNavLinks = Array.from(document.querySelectorAll('.top-nav-link'));
+  const mainSections = Array.from(document.querySelectorAll('section[id]')).filter(
+    (section) => section.id !== 'top'
+  );
+  const tocLinks = Array.from(document.querySelectorAll('.docs-toc-link'));
+  const docCards = Array.from(document.querySelectorAll('[data-doc-card]'));
+  const docSearch = document.getElementById('docSearch');
+
+  // Footer copyright year
+  const footerYear = document.getElementById('footerYear');
+  if (footerYear) {
+    footerYear.textContent = String(new Date().getFullYear());
   }
 
-  // 1. Mobile Menu Drawer Toggle
-  const mobileMenuToggle = document.getElementById('mobileMenuToggle');
-  const mobileNavDrawer = document.getElementById('mobileNavDrawer');
-
-  if (mobileMenuToggle && mobileNavDrawer) {
-    mobileMenuToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      mobileNavDrawer.classList.toggle('open');
+  // Mobile navigation toggle
+  if (mobileNavBtn && mobileNavPanel) {
+    mobileNavBtn.addEventListener('click', () => {
+      const open = !mobileNavPanel.classList.contains('open');
+      mobileNavPanel.classList.toggle('open', open);
+      mobileNavBtn.setAttribute('aria-expanded', String(open));
     });
 
-    // Close mobile drawer when clicking a link
-    mobileNavDrawer.querySelectorAll('a').forEach(link => {
+    mobileNavPanel.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => {
-        mobileNavDrawer.classList.remove('open');
+        mobileNavPanel.classList.remove('open');
+        mobileNavBtn.setAttribute('aria-expanded', 'false');
       });
     });
-
-    // Close when clicking outside
-    document.addEventListener('click', (e) => {
-      if (!mobileNavDrawer.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
-        mobileNavDrawer.classList.remove('open');
-      }
-    });
   }
 
-  // 3. Active Nav Link on Scroll
-  const navLinks = document.querySelectorAll('.nav-menu-link');
-  const scrollSections = [
-    { id: 'screens', el: document.getElementById('screens') },
-    { id: 'prebuilt-apps', el: document.getElementById('prebuilt-apps') },
-    { id: 'core-features', el: document.getElementById('core-features') }
-  ];
+  // Top nav active underline on scroll / click (preserve static active on separate docs page)
+  const hashNavLinks = topNavLinks.filter((link) => (link.getAttribute('href') || '').startsWith('#'));
 
-  const updateActiveNavLink = () => {
-    const scrollPos = window.scrollY + 160;
-
-    for (let i = scrollSections.length - 1; i >= 0; i--) {
-      const section = scrollSections[i];
-      if (section.el && section.el.offsetTop <= scrollPos) {
-        navLinks.forEach(link => {
-          link.classList.remove('active');
-          if (link.getAttribute('href') === `#${section.id}`) {
-            link.classList.add('active');
-          }
-        });
-        break;
-      }
-    }
+  const setTopNavActive = (id) => {
+    if (hashNavLinks.length === 0) return;
+    const matchesAny = hashNavLinks.some((link) => link.getAttribute('href') === `#${id}`);
+    if (!matchesAny) return;
+    topNavLinks.forEach((link) => {
+      link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+    });
   };
 
-  window.addEventListener('scroll', updateActiveNavLink, { passive: true });
-
-  // 4. Copy Code to Clipboard
-  document.querySelectorAll('.copy-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const codeId = btn.getAttribute('data-target');
-      const codeEl = document.getElementById(codeId);
-      if (!codeEl) return;
-
-      const textToCopy = codeEl.innerText.trim();
-      navigator.clipboard.writeText(textToCopy).then(() => {
-        const originalHtml = btn.innerHTML;
-        btn.innerHTML = '<i class="bi bi-check2 text-success"></i> Copied!';
-        btn.style.borderColor = '#10b981';
-        setTimeout(() => {
-          btn.innerHTML = originalHtml;
-          btn.style.borderColor = '';
-        }, 2000);
-      });
+  hashNavLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      const targetId = (link.getAttribute('href') || '').slice(1);
+      if (targetId) setTopNavActive(targetId);
     });
   });
 
-  // 5. FAQ Accordion Toggle
-  document.querySelectorAll('.faq-question').forEach(q => {
-    q.addEventListener('click', () => {
-      const parent = q.parentElement;
-      const isOpen = parent.classList.contains('open');
-      document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('open'));
-      if (!isOpen) {
-        parent.classList.add('open');
+  if ('IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          setTopNavActive(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-96px 0px -55% 0px', threshold: [0.1, 0.3, 0.6] }
+    );
+
+    mainSections.forEach((section) => sectionObserver.observe(section));
+
+    // Documentation TOC scroll-spy
+    const docObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          const activeId = visible[0].target.id;
+          tocLinks.forEach((link) => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${activeId}`);
+          });
+        }
+      },
+      { rootMargin: '-96px 0px -60% 0px', threshold: [0.1, 0.35] }
+    );
+
+    docCards.forEach((card) => docObserver.observe(card));
+  }
+
+  // Filter documentation articles
+  const docEmptyState = document.getElementById('docEmptyState');
+  if (docSearch) {
+    docSearch.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      let visibleCount = 0;
+      docCards.forEach((card) => {
+        const matches = !q || card.textContent.toLowerCase().includes(q);
+        card.classList.toggle('is-hidden', !matches);
+        if (matches) visibleCount += 1;
+      });
+      if (docEmptyState) {
+        docEmptyState.classList.toggle('visible', visibleCount === 0);
       }
     });
-  });
+  }
 
-  // 6. Specialized Dashboard Cards Redirection
-  document.querySelectorAll('.concept-item[data-route]').forEach(card => {
-    card.addEventListener('click', (e) => {
-      const route = card.getAttribute('data-route') || '/';
-      // If opened via local file protocol (file://), open the live Vercel deployment URL
-      if (window.location.protocol === 'file:') {
-        e.preventDefault();
-        window.open('https://carepulse-gamma-murex.vercel.app' + (route === '/' ? '' : route), '_blank');
+  // Copy code buttons
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const box = btn.closest('.code-box');
+      const code = box ? box.querySelector('code') : null;
+      if (!code) return;
+
+      try {
+        await navigator.clipboard.writeText(code.textContent || '');
+        btn.classList.add('copied');
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.textContent = 'Copy';
+        }, 1500);
+      } catch {
+        btn.textContent = 'Error';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 1500);
       }
     });
   });

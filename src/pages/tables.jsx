@@ -1,13 +1,23 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import {
+  Home,
+  Plus,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Activity,
+} from 'lucide-react';
 import Card from '../components/ui/card';
 import Table from '../components/ui/table';
 import Badges from '../components/ui/badges';
 import Breadcrumb from '../components/ui/breadcrumbs';
 import Modal from '../components/ui/modals';
+import Button from '../components/ui/buttons';
+import Input from '../components/ui/input';
+import Pagination from '../components/ui/pagination';
 import { toast } from '../context/toast-context';
-import tablesConfig from '../mokdata/tables.json';
-import { downloadCsv } from '../utils/exportfile';
-import { FiHome, FiSearch, FiDownload, FiPlus, FiChevronLeft, FiChevronRight, FiCheckCircle, FiClock, FiAlertCircle, FiActivity } from 'react-icons/fi';
+import tablesConfig from '../mockdata/tables.json';
+import { cx, FONT_DISPLAY, FONT_MONO, ORGANIC_SURFACES } from '../lib/ui-helpers';
 
 const { encountersData: initialEncounters, departmentFilters } = tablesConfig;
 const STATUS_FILTERS = ['All', 'In Treatment', 'Observation', 'Admitted', 'Discharged'];
@@ -34,12 +44,13 @@ const TablesPage = () => {
 
   const filteredData = useMemo(() => {
     return encountersList.filter((item) => {
+      const q = search.toLowerCase();
       const matchSearch =
-        item.patientName.toLowerCase().includes(search.toLowerCase()) ||
-        item.patientId.toLowerCase().includes(search.toLowerCase()) ||
-        item.diagnosis.toLowerCase().includes(search.toLowerCase()) ||
-        item.physician.toLowerCase().includes(search.toLowerCase()) ||
-        item.id.toLowerCase().includes(search.toLowerCase());
+        item.patientName.toLowerCase().includes(q) ||
+        item.patientId.toLowerCase().includes(q) ||
+        item.diagnosis.toLowerCase().includes(q) ||
+        item.physician.toLowerCase().includes(q) ||
+        item.id.toLowerCase().includes(q);
 
       const matchDept = selectedDept === 'All' || item.department === selectedDept;
       const matchStatus = selectedStatus === 'All' || item.status === selectedStatus;
@@ -54,51 +65,6 @@ const TablesPage = () => {
     const start = (safeCurrentPage - 1) * pageSize;
     return filteredData.slice(start, start + pageSize);
   }, [filteredData, safeCurrentPage, pageSize]);
-
-  const handleExportCsv = () => {
-    if (filteredData.length === 0) {
-      toast.warning('No encounter records match the current filter to export.');
-      return;
-    }
-
-    const headers = [
-      'Encounter ID',
-      'Patient Name',
-      'Patient ID',
-      'Age/Gender',
-      'Diagnosis',
-      'Department',
-      'Ward/Bed',
-      'Physician',
-      'Admission Date',
-      'LOS',
-      'Acuity',
-      'Status',
-      'Billed Amount',
-      'Claim Status',
-    ];
-    const rows = filteredData.map((r) => [
-      r.id,
-      r.patientName,
-      r.patientId,
-      r.ageGender,
-      r.diagnosis,
-      r.department,
-      r.wardBed,
-      r.physician,
-      r.admissionDate,
-      r.los,
-      r.acuity,
-      r.status,
-      r.billedAmount,
-      r.claimStatus,
-    ]);
-    downloadCsv('carepulse-clinical-encounters.csv', headers, rows);
-
-    toast.success(`Exported ${filteredData.length} encounter records to CSV.`, {
-      title: 'CSV Export Complete',
-    });
-  };
 
   const handleCreateEncounter = (e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -158,27 +124,27 @@ const TablesPage = () => {
       billedAmount: '$6,400',
     });
     toast.success(`Encounter ${newId} created for ${created.patientName}.`, {
-      title: 'Encounter Logged',
+      title: 'Encounter logged',
     });
   };
 
   const columns = [
     {
       key: 'patient',
-      title: 'Patient Record',
+      title: 'Patient record',
       render: (_, row) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0 border border-primary/20">
+          <div className="w-9 h-9 rounded-full bg-primary/15 text-primary-700 dark:text-primary-300 font-medium text-xs flex items-center justify-center shrink-0 border border-primary/25">
             {row.patientName
               .split(' ')
               .map((n) => n[0])
               .join('')}
           </div>
-          <div>
-            <div className="font-semibold text-gray-900 dark:text-white leading-tight">
+          <div className="min-w-0">
+            <div className={cx('font-medium leading-tight truncate', ORGANIC_SURFACES.textPrimary)}>
               {row.patientName}
             </div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            <div className={cx(FONT_MONO, 'text-xs mt-0.5 tabular-nums', ORGANIC_SURFACES.textMuted)}>
               {row.patientId} · {row.ageGender}
             </div>
           </div>
@@ -187,13 +153,13 @@ const TablesPage = () => {
     },
     {
       key: 'diagnosis',
-      title: 'Clinical Encounter',
+      title: 'Clinical encounter',
       render: (_, row) => (
         <div>
-          <div className="font-medium text-gray-900 dark:text-white text-xs">
+          <div className={cx('font-medium text-xs', ORGANIC_SURFACES.textPrimary)}>
             {row.diagnosis}
           </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <div className={cx('text-xs mt-0.5', ORGANIC_SURFACES.textMuted)}>
             {row.wardBed}
           </div>
         </div>
@@ -201,13 +167,13 @@ const TablesPage = () => {
     },
     {
       key: 'physician',
-      title: 'Attending Physician',
+      title: 'Attending physician',
       render: (_, row) => (
         <div>
-          <div className="font-medium text-gray-900 dark:text-white text-xs">
+          <div className={cx('font-medium text-xs', ORGANIC_SURFACES.textPrimary)}>
             {row.physician}
           </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <div className={cx('text-xs mt-0.5', ORGANIC_SURFACES.textMuted)}>
             {row.specialty}
           </div>
         </div>
@@ -218,10 +184,10 @@ const TablesPage = () => {
       title: 'Admission',
       render: (_, row) => (
         <div>
-          <div className="text-xs text-gray-900 dark:text-white font-medium">
+          <div className={cx('text-xs font-medium', ORGANIC_SURFACES.textPrimary)}>
             {row.admissionDate}
           </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <div className={cx('text-xs mt-0.5 tabular-nums', ORGANIC_SURFACES.textMuted)}>
             LOS: {row.los}
           </div>
         </div>
@@ -247,14 +213,14 @@ const TablesPage = () => {
     },
     {
       key: 'billing',
-      title: 'Insurance Claim',
+      title: 'Insurance claim',
       align: 'right',
       render: (_, row) => (
         <div className="text-end">
-          <div className="font-semibold text-gray-900 dark:text-white text-xs">
+          <div className={cx(FONT_MONO, 'font-medium text-xs tabular-nums', ORGANIC_SURFACES.textPrimary)}>
             {row.billedAmount}
           </div>
-          <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          <div className={cx('text-xs mt-0.5', ORGANIC_SURFACES.textMuted)}>
             {row.claimStatus}
           </div>
         </div>
@@ -262,122 +228,124 @@ const TablesPage = () => {
     },
   ];
 
+  const stats = [
+    {
+      label: 'Total encounters',
+      value: encountersList.length,
+      sub: '+8.4% this month',
+      subClass: 'text-emerald-600 dark:text-emerald-400',
+      icon: Activity,
+      iconBox: 'bg-primary/15 border-primary/25 text-primary-700 dark:text-primary-300',
+    },
+    {
+      label: 'Active treatment',
+      value: encountersList.filter((e) => e.status === 'In Treatment' || e.status === 'Admitted').length,
+      sub: 'Active inpatient care',
+      subClass: 'text-cyan-600 dark:text-cyan-400',
+      icon: Clock,
+      iconBox: 'bg-cyan-500/15 border-cyan-500/25 text-cyan-700 dark:text-cyan-300',
+    },
+    {
+      label: 'Discharged',
+      value: encountersList.filter((e) => e.status === 'Discharged').length,
+      sub: '100% beds sanitized',
+      subClass: 'text-emerald-600 dark:text-emerald-400',
+      icon: CheckCircle2,
+      iconBox: 'bg-emerald-500/15 border-emerald-500/25 text-emerald-700 dark:text-emerald-300',
+    },
+    {
+      label: 'Claims in review',
+      value: encountersList.filter((e) => e.claimStatus !== 'Approved').length,
+      sub: 'Avg 3.2 days turnaround',
+      subClass: 'text-amber-600 dark:text-amber-400',
+      icon: AlertCircle,
+      iconBox: 'bg-amber-500/15 border-amber-500/25 text-amber-700 dark:text-amber-300',
+    },
+  ];
+
   return (
-    <div className="p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 max-w-full overflow-hidden">
+    <div className="px-4 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-6 space-y-5 max-w-full">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-            Hospital Master Records Table
+          <h1
+            className={cx(
+              FONT_DISPLAY,
+              'text-2xl sm:text-3xl font-medium tracking-tight leading-tight',
+              ORGANIC_SURFACES.textPrimary
+            )}
+          >
+            Master records table
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            Comprehensive clinical registry, inpatient encounters, attending physicians, and insurance status
+          <p className={cx('mt-1 text-sm', ORGANIC_SURFACES.textMuted)}>
+            Clinical registry, inpatient encounters, attending physicians, and claim tracking
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-semibold transition-all shadow-xs cursor-pointer"
-          >
-            <FiDownload className="w-3.5 h-3.5" />
-            <span>Export CSV</span>
-          </button>
-          <button
-            type="button"
+        <div className="flex items-center gap-2.5">
+          <Button
+            variant="solid"
+            intent="primary"
+            size="sm"
+            rounded="full"
+            leftIcon={<Plus size={15} strokeWidth={1.75} />}
             onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-all shadow-sm shadow-primary/25 cursor-pointer"
           >
-            <FiPlus className="w-3.5 h-3.5" />
-            <span>New Encounter</span>
-          </button>
+            New encounter
+          </Button>
         </div>
       </div>
 
       <Breadcrumb
         items={[
-          { label: 'Home', href: '/', icon: <FiHome className="w-3.5 h-3.5" /> },
-          { label: 'Clinical Operations' },
-          { label: 'Records Table' },
+          { label: 'Home', href: '/', icon: <Home size={14} strokeWidth={1.5} /> },
+          { label: 'Clinical operations' },
+          { label: 'Records table' },
         ]}
       />
 
       {/* KPI Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="flex items-center justify-between p-4">
-          <div>
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">Total Encounters</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">{encountersList.length}</div>
-            <span className="text-xs text-emerald-500 font-semibold">+8.4% this month</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-            <FiActivity className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-4">
-          <div>
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">Active Treatment</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-              {encountersList.filter((e) => e.status === 'In Treatment' || e.status === 'Admitted').length}
-            </div>
-            <span className="text-xs text-cyan-500 font-semibold">Active inpatient care</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0 border border-cyan-500/20">
-            <FiClock className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-4">
-          <div>
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">Discharged</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-              {encountersList.filter((e) => e.status === 'Discharged').length}
-            </div>
-            <span className="text-xs text-emerald-500 font-semibold">100% beds sanitized</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-500/20">
-            <FiCheckCircle className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-4">
-          <div>
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">Claims In Review</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">
-              {encountersList.filter((e) => e.claimStatus !== 'Approved').length}
-            </div>
-            <span className="text-xs text-amber-500 font-semibold">Avg 3.2 days turnaround</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20">
-            <FiAlertCircle className="w-5 h-5" />
-          </div>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {stats.map((st) => {
+          const Icon = st.icon;
+          return (
+            <Card key={st.label} padding="p-4 sm:p-5" innerClassName="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className={cx('text-xs font-medium', ORGANIC_SURFACES.textMuted)}>{st.label}</span>
+                <div className={cx('text-2xl font-medium tracking-tight tabular-nums mt-1', ORGANIC_SURFACES.textPrimary)}>
+                  {st.value}
+                </div>
+                <span className={cx('text-xs font-medium mt-1 inline-block', st.subClass)}>{st.sub}</span>
+              </div>
+              <div className={cx('w-10 h-10 rounded-xl border flex items-center justify-center shrink-0', st.iconBox)}>
+                <Icon size={18} strokeWidth={1.5} />
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Main Table Container Card */}
-      <Card className="p-0 overflow-hidden">
+      <Card padding="p-0" className="overflow-hidden">
         {/* Table Toolbar */}
-        <div className="p-4 border-b border-gray-200 dark:border-gray-800 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            {/* Search Box */}
-            <div className="relative w-full sm:w-80">
-              <FiSearch className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
-                type="text"
+        <div className={cx('p-4 sm:p-5 border-b space-y-3.5', ORGANIC_SURFACES.hairline)}>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="w-full lg:w-80">
+              <Input
+                type="search"
+                size="sm"
+                clearable
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
                 placeholder="Search by patient, ID, diagnosis..."
-                className="w-full ps-9 pe-3.5 py-2 text-xs rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
               />
             </div>
 
             {/* Department Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
               {departmentFilters.map((dept) => (
                 <button
                   key={dept}
@@ -386,11 +354,12 @@ const TablesPage = () => {
                     setSelectedDept(dept);
                     setCurrentPage(1);
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={cx(
+                    'px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap transition duration-150 cursor-pointer',
                     selectedDept === dept
-                      ? 'bg-primary text-white shadow-xs'
-                      : 'bg-gray-100 dark:bg-gray-800/80 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                  }`}
+                      ? 'bg-primary text-white border-primary shadow-sm shadow-primary/30'
+                      : 'bg-white/45 dark:bg-white/5 border-white/70 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-white/75 dark:hover:bg-white/10'
+                  )}
                 >
                   {dept}
                 </button>
@@ -399,8 +368,10 @@ const TablesPage = () => {
           </div>
 
           {/* Status Filter Pills */}
-          <div className="flex items-center gap-1.5 pt-2 border-t border-gray-100 dark:border-gray-800/80 overflow-x-auto scrollbar-none">
-            <span className="text-xs text-gray-400 font-semibold me-1 shrink-0">Status:</span>
+          <div className={cx('flex items-center gap-1.5 pt-3 border-t overflow-x-auto scrollbar-none', ORGANIC_SURFACES.hairline)}>
+            <span className={cx('text-xs font-medium me-1 shrink-0', ORGANIC_SURFACES.textMuted)}>
+              Status:
+            </span>
             {STATUS_FILTERS.map((st) => (
               <button
                 key={st}
@@ -409,11 +380,12 @@ const TablesPage = () => {
                   setSelectedStatus(st);
                   setCurrentPage(1);
                 }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                className={cx(
+                  'px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition duration-150 cursor-pointer',
                   selectedStatus === st
-                    ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-xs'
-                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800/60'
-                }`}
+                    ? 'bg-stone-900 dark:bg-white text-white dark:text-stone-900 shadow-xs'
+                    : 'text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
+                )}
               >
                 {st}
               </button>
@@ -430,38 +402,38 @@ const TablesPage = () => {
         />
 
         {/* Pagination Footer */}
-        <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-gray-500 dark:text-gray-400">
-          <div>
-            Showing <span className="font-semibold text-gray-900 dark:text-white">{(safeCurrentPage - 1) * pageSize + (paginatedData.length ? 1 : 0)}</span> to{' '}
-            <span className="font-semibold text-gray-900 dark:text-white">{Math.min(safeCurrentPage * pageSize, filteredData.length)}</span> of{' '}
-            <span className="font-semibold text-gray-900 dark:text-white">{filteredData.length}</span> records
+        <div
+          className={cx(
+            'px-4 sm:px-5 py-3.5 border-t flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs',
+            ORGANIC_SURFACES.hairline,
+            ORGANIC_SURFACES.textMuted
+          )}
+        >
+          <div className="tabular-nums">
+            Showing{' '}
+            <span className={cx('font-medium', ORGANIC_SURFACES.textPrimary)}>
+              {(safeCurrentPage - 1) * pageSize + (paginatedData.length ? 1 : 0)}
+            </span>{' '}
+            to{' '}
+            <span className={cx('font-medium', ORGANIC_SURFACES.textPrimary)}>
+              {Math.min(safeCurrentPage * pageSize, filteredData.length)}
+            </span>{' '}
+            of{' '}
+            <span className={cx('font-medium', ORGANIC_SURFACES.textPrimary)}>
+              {filteredData.length}
+            </span>{' '}
+            records
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Previous page"
-              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-              disabled={safeCurrentPage <= 1}
-              className="p-1.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-            >
-              <FiChevronLeft className="w-4 h-4 rtl:rotate-180" />
-            </button>
-
-            <span className="px-2 font-medium">
-              Page {safeCurrentPage} of {totalPages}
-            </span>
-
-            <button
-              type="button"
-              aria-label="Next page"
-              onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-              disabled={safeCurrentPage >= totalPages}
-              className="p-1.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-            >
-              <FiChevronRight className="w-4 h-4 rtl:rotate-180" />
-            </button>
-          </div>
+          <Pagination
+            total={filteredData.length}
+            pageSize={pageSize}
+            page={safeCurrentPage}
+            onChange={setCurrentPage}
+            variant="pill"
+            color="primary"
+            size="sm"
+          />
         </div>
       </Card>
 
@@ -469,12 +441,12 @@ const TablesPage = () => {
       <Modal
         open={showNewModal}
         onClose={() => setShowNewModal(false)}
-        title="Log New Clinical Encounter"
+        title="Log new clinical encounter"
         description="Add a new inpatient or outpatient encounter record to the master registry."
         size="md"
         color="primary"
         primaryAction={{
-          label: 'Save Encounter',
+          label: 'Save encounter',
           onClick: handleCreateEncounter,
         }}
         secondaryAction={{
@@ -482,112 +454,66 @@ const TablesPage = () => {
           onClick: () => setShowNewModal(false),
         }}
       >
-        <form onSubmit={handleCreateEncounter} className="space-y-3 text-xs pt-1">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Patient Full Name <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={newEncounter.patientName}
-                onChange={(e) => setNewEncounter((prev) => ({ ...prev, patientName: e.target.value }))}
-                placeholder="e.g. Clara Oswald"
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              />
-            </div>
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Age / Gender
-              </label>
-              <input
-                type="text"
-                value={newEncounter.ageGender}
-                onChange={(e) => setNewEncounter((prev) => ({ ...prev, ageGender: e.target.value }))}
-                placeholder="e.g. 45y / Female"
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Primary Diagnosis <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
+        <form onSubmit={handleCreateEncounter} className="space-y-3.5 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Patient full name"
               required
-              value={newEncounter.diagnosis}
-              onChange={(e) => setNewEncounter((prev) => ({ ...prev, diagnosis: e.target.value }))}
-              placeholder="e.g. Acute Coronary Evaluation"
-              className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              value={newEncounter.patientName}
+              onChange={(e) => setNewEncounter((prev) => ({ ...prev, patientName: e.target.value }))}
+              placeholder="e.g. Clara Oswald"
+            />
+            <Input
+              label="Age / Gender"
+              value={newEncounter.ageGender}
+              onChange={(e) => setNewEncounter((prev) => ({ ...prev, ageGender: e.target.value }))}
+              placeholder="e.g. 45y / Female"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Department
-              </label>
-              <select
-                value={newEncounter.department}
-                onChange={(e) => setNewEncounter((prev) => ({ ...prev, department: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
-              >
-                {departmentFilters.filter((d) => d !== 'All').map((dept) => (
-                  <option key={dept} value={dept}>{dept}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Attending Physician
-              </label>
-              <input
-                type="text"
-                value={newEncounter.physician}
-                onChange={(e) => setNewEncounter((prev) => ({ ...prev, physician: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
-              />
-            </div>
+          <Input
+            label="Primary diagnosis"
+            required
+            value={newEncounter.diagnosis}
+            onChange={(e) => setNewEncounter((prev) => ({ ...prev, diagnosis: e.target.value }))}
+            placeholder="e.g. Acute Coronary Evaluation"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              type="select"
+              label="Department"
+              value={newEncounter.department}
+              onChange={(e) => setNewEncounter((prev) => ({ ...prev, department: e.target.value }))}
+              options={departmentFilters.filter((d) => d !== 'All')}
+            />
+            <Input
+              label="Attending physician"
+              value={newEncounter.physician}
+              onChange={(e) => setNewEncounter((prev) => ({ ...prev, physician: e.target.value }))}
+            />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">Acuity</label>
-              <select
-                value={newEncounter.acuity}
-                onChange={(e) => setNewEncounter((prev) => ({ ...prev, acuity: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
-              >
-                <option value="Critical">Critical</option>
-                <option value="High">High</option>
-                <option value="Moderate">Moderate</option>
-                <option value="Normal">Normal</option>
-              </select>
-            </div>
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">Status</label>
-              <select
-                value={newEncounter.status}
-                onChange={(e) => setNewEncounter((prev) => ({ ...prev, status: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white"
-              >
-                {STATUS_FILTERS.filter((s) => s !== 'All').map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">Est. Billing</label>
-              <input
-                type="text"
-                value={newEncounter.billedAmount}
-                onChange={(e) => setNewEncounter((prev) => ({ ...prev, billedAmount: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white font-mono"
-              />
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <Input
+              type="select"
+              label="Acuity"
+              value={newEncounter.acuity}
+              onChange={(e) => setNewEncounter((prev) => ({ ...prev, acuity: e.target.value }))}
+              options={['Critical', 'High', 'Moderate', 'Normal']}
+            />
+            <Input
+              type="select"
+              label="Status"
+              value={newEncounter.status}
+              onChange={(e) => setNewEncounter((prev) => ({ ...prev, status: e.target.value }))}
+              options={STATUS_FILTERS.filter((s) => s !== 'All')}
+            />
+            <Input
+              label="Est. billing"
+              value={newEncounter.billedAmount}
+              onChange={(e) => setNewEncounter((prev) => ({ ...prev, billedAmount: e.target.value }))}
+            />
           </div>
         </form>
       </Modal>

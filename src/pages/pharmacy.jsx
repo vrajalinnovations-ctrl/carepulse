@@ -1,18 +1,31 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import {
+  Home,
+  Plus,
+  Activity,
+  AlertTriangle,
+  Clock,
+  Package,
+  Shield,
+  Printer,
+  Check,
+} from 'lucide-react';
 import Card from '../components/ui/card';
 import Badges from '../components/ui/badges';
 import Breadcrumb from '../components/ui/breadcrumbs';
-import Progress from '../components/ui/progressbars';
+import Progress from '../components/ui/progress-bars';
 import Modal from '../components/ui/modals';
 import Input from '../components/ui/input';
-import pharmacyConfig from '../mokdata/pharmacy.json';
+import Button from '../components/ui/buttons';
+import Table from '../components/ui/table';
+import pharmacyConfig from '../mockdata/pharmacy.json';
 import { toast } from '../context/toast-context';
-import { FiHome, FiPlus, FiActivity, FiAlertTriangle, FiClock, FiPackage, FiShield, FiPrinter, FiCheck, } from 'react-icons/fi';
+import { cx, FONT_DISPLAY, FONT_MONO, ORGANIC_SURFACES } from '../lib/ui-helpers';
 
 const { prescriptionsData, inventoryData, categories } = pharmacyConfig;
 
 const PharmacyPage = () => {
-  const [activeTab, setActiveTab] = useState('dispensary'); // 'dispensary' | 'inventory'
+  const [activeTab, setActiveTab] = useState('dispensary');
   const [search, setSearch] = useState('');
   const [selectedCat, setSelectedCat] = useState('All Categories');
   const [selectedStatus, setSelectedStatus] = useState('All');
@@ -40,7 +53,7 @@ const PharmacyPage = () => {
       )
     );
     toast.info(`Prescription ${id} passed pharmacist verification and is queued for prep.`, {
-      title: 'Prescription Verified',
+      title: 'Prescription verified',
     });
   };
 
@@ -51,27 +64,30 @@ const PharmacyPage = () => {
       )
     );
     toast.success(`Prescription ${id} dispensed and sealed for ward delivery cart.`, {
-      title: 'Medication Dispensed',
+      title: 'Medication dispensed',
     });
   };
 
   const handlePrint = (id) => {
     setPrintedId(id);
     toast.info(`Generating label and administration barcode for ${id}...`, {
-      title: 'Pharmacy Print Job',
+      title: 'Pharmacy print job',
     });
     setTimeout(() => setPrintedId(null), 2500);
   };
 
   const handleCreateRx = (e) => {
-    e.preventDefault();
-    if (!newRx.medication || !newRx.patient) return;
+    if (e && e.preventDefault) e.preventDefault();
+    if (!newRx.medication.trim() || !newRx.patient.trim()) {
+      toast.error('Please enter medication name and patient.');
+      return;
+    }
     const newEntry = {
       id: `RX-${Math.floor(7050 + Math.random() * 900)}`,
-      medication: newRx.medication,
+      medication: newRx.medication.trim(),
       form: newRx.form || 'Oral Tablet',
       category: newRx.category,
-      patient: newRx.patient,
+      patient: newRx.patient.trim(),
       patientId: newRx.patientId || `P-${Math.floor(10000 + Math.random() * 9000)}`,
       wardBed: newRx.wardBed || 'General Ward · Bed 01',
       doctor: newRx.doctor,
@@ -85,7 +101,7 @@ const PharmacyPage = () => {
     };
     setPrescriptions((prev) => [newEntry, ...prev]);
     toast.success(`New order ${newEntry.id} logged for ${newEntry.patient} (${newEntry.wardBed}).`, {
-      title: 'Order Created',
+      title: 'Order created',
     });
     setShowNewRxModal(false);
     setNewRx({
@@ -104,13 +120,14 @@ const PharmacyPage = () => {
   };
 
   const filteredPrescriptions = useMemo(() => {
+    const q = search.toLowerCase();
     return prescriptions.filter((item) => {
       const matchSearch =
-        item.medication.toLowerCase().includes(search.toLowerCase()) ||
-        item.id.toLowerCase().includes(search.toLowerCase()) ||
-        item.patient.toLowerCase().includes(search.toLowerCase()) ||
-        item.patientId.toLowerCase().includes(search.toLowerCase()) ||
-        item.doctor.toLowerCase().includes(search.toLowerCase());
+        item.medication.toLowerCase().includes(q) ||
+        item.id.toLowerCase().includes(q) ||
+        item.patient.toLowerCase().includes(q) ||
+        item.patientId.toLowerCase().includes(q) ||
+        item.doctor.toLowerCase().includes(q);
 
       const matchCat = selectedCat === 'All Categories' || item.category === selectedCat;
       const matchStatus = selectedStatus === 'All' || item.status === selectedStatus;
@@ -120,167 +137,278 @@ const PharmacyPage = () => {
   }, [prescriptions, search, selectedCat, selectedStatus]);
 
   const filteredInventory = useMemo(() => {
-    return inventoryData.filter((item) => {
-      return (
-        item.name.toLowerCase().includes(search.toLowerCase()) ||
-        item.ndc.toLowerCase().includes(search.toLowerCase()) ||
-        item.category.toLowerCase().includes(search.toLowerCase())
-      );
-    });
+    const q = search.toLowerCase();
+    return inventoryData.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.ndc.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q)
+    );
   }, [search]);
 
+  const inventoryColumns = [
+    {
+      key: 'name',
+      title: 'Medication name',
+      render: (val) => (
+        <span className={cx('font-medium whitespace-nowrap', ORGANIC_SURFACES.textPrimary)}>
+          {val}
+        </span>
+      ),
+    },
+    {
+      key: 'ndc',
+      title: 'NDC code',
+      render: (val) => (
+        <span className={cx(FONT_MONO, 'text-xs whitespace-nowrap', ORGANIC_SURFACES.textMuted)}>
+          {val}
+        </span>
+      ),
+    },
+    {
+      key: 'category',
+      title: 'Category',
+      render: (val) => (
+        <span
+          className={cx(
+            'px-2.5 py-0.5 rounded-full text-xs border whitespace-nowrap',
+            ORGANIC_SURFACES.raised,
+            ORGANIC_SURFACES.hairline,
+            ORGANIC_SURFACES.textSecondary
+          )}
+        >
+          {val}
+        </span>
+      ),
+    },
+    {
+      key: 'form',
+      title: 'Packaging form',
+      render: (val) => <span className={cx('text-xs whitespace-nowrap', ORGANIC_SURFACES.textMuted)}>{val}</span>,
+    },
+    {
+      key: 'stock',
+      title: 'Stock quantity',
+      render: (val) => (
+        <span className={cx(FONT_MONO, 'font-medium tabular-nums whitespace-nowrap', ORGANIC_SURFACES.textPrimary)}>
+          {val.toLocaleString()} units
+        </span>
+      ),
+    },
+    {
+      key: 'level',
+      title: 'Par level',
+      render: (_, item) => (
+        <div className="w-28 sm:w-36 space-y-1">
+          <Progress
+            value={item.level}
+            color={item.level < 30 ? 'danger' : item.level < 50 ? 'warning' : 'primary'}
+            size="xs"
+            rounded="pill"
+          />
+          <span className={cx(FONT_MONO, 'text-xs block tabular-nums', ORGANIC_SURFACES.textMuted)}>
+            Par: {item.min}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      title: 'Status',
+      align: 'right',
+      render: (val) => (
+        <Badges
+          color={val === 'Low Stock' ? 'danger' : val === 'Audited' ? 'info' : 'success'}
+          variant="soft"
+          size="sm"
+          rounded="pill"
+        >
+          {val}
+        </Badges>
+      ),
+    },
+  ];
+
+  const kpiCards = [
+    {
+      label: 'Daily orders fulfilled',
+      value: '482 Rx',
+      sub: '99.8% verification accuracy',
+      subClass: 'text-primary-700 dark:text-primary-300',
+      icon: Activity,
+      box: 'bg-primary/15 border-primary/25 text-primary-700 dark:text-primary-300',
+    },
+    {
+      label: 'In prep & review',
+      value: '28 orders',
+      sub: 'Robotic carousels active',
+      subClass: 'text-cyan-600 dark:text-cyan-400',
+      icon: Clock,
+      box: 'bg-cyan-500/15 border-cyan-500/25 text-cyan-700 dark:text-cyan-300',
+    },
+    {
+      label: 'Low stock triggers',
+      value: '6 items',
+      sub: 'Automated supplier reorder',
+      subClass: 'text-amber-600 dark:text-amber-400',
+      icon: AlertTriangle,
+      box: 'bg-amber-500/15 border-amber-500/25 text-amber-700 dark:text-amber-300',
+    },
+    {
+      label: 'Controlled substance vault',
+      value: '100% audited',
+      sub: 'Biometric dual-sign lock',
+      subClass: 'text-emerald-600 dark:text-emerald-400',
+      icon: Shield,
+      box: 'bg-emerald-500/15 border-emerald-500/25 text-emerald-700 dark:text-emerald-300',
+    },
+  ];
+
   return (
-    <div className="p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 max-w-full overflow-hidden">
+    <div className="px-4 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-6 space-y-5 max-w-full">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-            Hospital Pharmacy & Dispensary
+          <h1
+            className={cx(
+              FONT_DISPLAY,
+              'text-2xl sm:text-3xl font-medium tracking-tight leading-tight',
+              ORGANIC_SURFACES.textPrimary
+            )}
+          >
+            Hospital pharmacy &amp; dispensary
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            Central pharmacy formulary inventory, inpatient dispensaries, controlled substance logs, and e-prescriptions
+          <p className={cx('mt-1 text-sm', ORGANIC_SURFACES.textMuted)}>
+            Formulary inventory, inpatient verification queues, controlled vault logs, and e-prescriptions
           </p>
         </div>
 
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3">
-          <button
-            type="button"
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Button
+            variant="glass"
+            color="secondary"
+            size="sm"
+            rounded="full"
+            leftIcon={<Package size={15} strokeWidth={1.5} />}
             onClick={() => setActiveTab('inventory')}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-semibold transition-all shadow-xs cursor-pointer"
           >
-            <FiPackage className="w-3.5 h-3.5" />
-            <span>Formulary Order</span>
-          </button>
-          <button
-            type="button"
+            Formulary vault
+          </Button>
+          <Button
+            variant="solid"
+            intent="primary"
+            size="sm"
+            rounded="full"
+            leftIcon={<Plus size={15} strokeWidth={1.75} />}
             onClick={() => setShowNewRxModal(true)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-all shadow-sm shadow-primary/25 cursor-pointer"
           >
-            <FiPlus className="w-3.5 h-3.5" />
-            <span>New Inpatient Rx</span>
-          </button>
+            New inpatient Rx
+          </Button>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1 scrollbar-none">
-        <Breadcrumb
-          items={[
-            { label: 'Home', href: '/', icon: <FiHome className="w-3.5 h-3.5" /> },
-            { label: 'Hospital Operations' },
-            { label: 'Pharmacy & Meds' },
-          ]}
-        />
-      </div>
+      <Breadcrumb
+        items={[
+          { label: 'Home', href: '/', icon: <Home size={14} strokeWidth={1.5} /> },
+          { label: 'Hospital operations' },
+          { label: 'Pharmacy & meds' },
+        ]}
+      />
 
       {/* KPI Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <Card className="flex items-center justify-between p-4 gap-3">
-          <div className="min-w-0 flex-1">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block truncate">
-              Daily Orders Fulfilled
-            </span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">482 Rx</div>
-            <span className="text-xs text-primary font-semibold block truncate">
-              99.8% verification accuracy
-            </span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-            <FiActivity className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-4 gap-3">
-          <div className="min-w-0 flex-1">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block truncate">
-              In Prep & Review
-            </span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">28 Orders</div>
-            <span className="text-xs text-cyan-500 font-semibold block truncate">
-              Robotic carousels active
-            </span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0 border border-cyan-500/20">
-            <FiClock className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-4 gap-3">
-          <div className="min-w-0 flex-1">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block truncate">
-              Low Stock Triggers
-            </span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">6 Items</div>
-            <span className="text-xs text-amber-500 font-semibold block truncate">
-              Automated supplier reorder
-            </span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20">
-            <FiAlertTriangle className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-4 gap-3">
-          <div className="min-w-0 flex-1">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium block truncate">
-              Controlled Substance Vault
-            </span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">100% Audited</div>
-            <span className="text-xs text-emerald-500 font-semibold block truncate">
-              Biometric dual-sign lock
-            </span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-500/20">
-            <FiShield className="w-5 h-5" />
-          </div>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {kpiCards.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Card key={item.label} padding="p-4" innerClassName="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className={cx('text-xs font-medium block truncate', ORGANIC_SURFACES.textMuted)}>
+                  {item.label}
+                </span>
+                <div className={cx('text-xl font-medium tracking-tight tabular-nums mt-0.5 truncate', ORGANIC_SURFACES.textPrimary)}>
+                  {item.value}
+                </div>
+                <span className={cx('text-xs font-medium block truncate mt-0.5', item.subClass)}>
+                  {item.sub}
+                </span>
+              </div>
+              <div className={cx('w-10 h-10 rounded-xl border flex items-center justify-center shrink-0', item.box)}>
+                <Icon size={18} strokeWidth={1.5} />
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
-      {/* Main View Mode Selector */}
-      <div className="flex items-center gap-4 sm:gap-6 border-b border-slate-200 dark:border-white/10 pb-px overflow-x-auto scrollbar-none">
-        <button
-          type="button"
-          onClick={() => setActiveTab('dispensary')}
-          className={`pb-3 text-xs sm:text-sm font-bold transition-all relative border-b-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'dispensary'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-          }`}
+      {/* Frosted Segmented Mode Tabs + Search Filter Toolbar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div
+          className={cx(
+            'inline-flex items-center gap-1 p-1 rounded-full border backdrop-blur-xl w-fit max-w-full overflow-x-auto scrollbar-none',
+            ORGANIC_SURFACES.raised,
+            ORGANIC_SURFACES.hairlineStrong,
+            ORGANIC_SURFACES.glassRim
+          )}
         >
-          Active Inpatient Dispensary (Queue)
-        </button>
+          {[
+            { id: 'dispensary', label: `Dispensary queue (${filteredPrescriptions.length})` },
+            { id: 'inventory', label: `Formulary vault (${filteredInventory.length})` },
+          ].map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={cx(
+                  'px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition duration-150 cursor-pointer',
+                  active
+                    ? 'bg-primary text-white shadow-sm shadow-primary/30'
+                    : 'text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white'
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('inventory')}
-          className={`pb-3 text-xs sm:text-sm font-bold transition-all relative border-b-2 whitespace-nowrap cursor-pointer ${
-            activeTab === 'inventory'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-          }`}
-        >
-          Formulary Vault & Inventory
-        </button>
+        <div className="w-full md:w-80">
+          <Input
+            id="pharmacy-search"
+            type="search"
+            size="sm"
+            placeholder="Search medication, Rx#, patient, NDC..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            clearable
+          />
+        </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      <Card className="p-4 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="w-full lg:w-80">
-            <Input
-              id="pharmacy-search"
-              type="search"
-              variant="glass"
-              size="sm"
-              placeholder="Search medication, Rx#, patient, NDC..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              clearable
-            />
-          </div>
+      {activeTab === 'dispensary' && (
+        <Card padding="p-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCat(cat)}
+                  className={cx(
+                    'px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 transition duration-150 cursor-pointer',
+                    selectedCat === cat
+                      ? 'bg-primary text-white border-primary shadow-sm shadow-primary/30'
+                      : 'bg-white/45 dark:bg-white/5 border-white/70 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-white/75 dark:hover:bg-white/10'
+                  )}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
 
-          {activeTab === 'dispensary' && (
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span className="text-xs text-gray-500 dark:text-gray-400 font-medium shrink-0">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+              <span className={cx('text-xs font-medium me-1 shrink-0', ORGANIC_SURFACES.textMuted)}>
                 Status:
               </span>
               {['All', 'Dispensed', 'In Preparation', 'Verification'].map((st) => (
@@ -288,49 +416,33 @@ const PharmacyPage = () => {
                   key={st}
                   type="button"
                   onClick={() => setSelectedStatus(st)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={cx(
+                    'px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition duration-150 cursor-pointer',
                     selectedStatus === st
-                      ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-xs'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                  }`}
+                      ? 'bg-stone-900 dark:bg-white text-white dark:text-stone-900 shadow-xs'
+                      : 'text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
+                  )}
                 >
                   {st}
                 </button>
               ))}
             </div>
-          )}
-        </div>
-
-        {activeTab === 'dispensary' && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none pt-1">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCat(cat)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
-                  selectedCat === cat
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'bg-gray-100 dark:bg-gray-800/80 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
           </div>
-        )}
-      </Card>
+        </Card>
+      )}
 
       {/* Tab 1: Active Inpatient Dispensary */}
       {activeTab === 'dispensary' && (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {filteredPrescriptions.map((rx) => (
-            <Card key={rx.id} className="p-4 hover:border-gray-300 dark:hover:border-gray-700 transition-colors">
+            <Card key={rx.id} padding="p-4 sm:p-5">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 {/* Medication & Rx Info */}
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-gray-400 shrink-0 font-bold">{rx.id}</span>
+                    <span className={cx(FONT_MONO, 'text-xs font-medium shrink-0', ORGANIC_SURFACES.textMuted)}>
+                      {rx.id}
+                    </span>
                     <Badges color={rx.statusColor} variant="soft" size="sm" rounded="pill">
                       {rx.status}
                     </Badges>
@@ -339,17 +451,15 @@ const PharmacyPage = () => {
                         Controlled C-II
                       </Badges>
                     )}
-                    <span className="text-xs text-gray-400 font-medium truncate">· {rx.category}</span>
+                    <span className={cx('text-xs truncate', ORGANIC_SURFACES.textMuted)}>· {rx.category}</span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                  <h2 className={cx('text-sm font-medium truncate', ORGANIC_SURFACES.textPrimary)}>
                     {rx.medication}
-                  </h3>
+                  </h2>
 
-                  <div className="text-xs text-gray-500 dark:text-gray-400 flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
-                    <span className="font-semibold text-gray-700 dark:text-gray-300">
-                      {rx.dosage}
-                    </span>
+                  <div className={cx('text-xs flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5', ORGANIC_SURFACES.textMuted)}>
+                    <span className={cx('font-medium', ORGANIC_SURFACES.textSecondary)}>{rx.dosage}</span>
                     <span>Route: {rx.route}</span>
                     <span>Schedule: {rx.schedule}</span>
                     <span>Form: {rx.form}</span>
@@ -357,61 +467,72 @@ const PharmacyPage = () => {
                 </div>
 
                 {/* Patient & Prescriber Context */}
-                <div className="grid grid-cols-2 gap-3 w-full lg:w-64 xl:w-72 shrink-0 p-3 rounded-xl bg-slate-50/70 dark:bg-white/5 border border-slate-200/70 dark:border-white/10 text-xs">
+                <div
+                  className={cx(
+                    'grid grid-cols-2 gap-3 w-full lg:w-72 shrink-0 p-3 rounded-2xl border text-xs',
+                    ORGANIC_SURFACES.raised,
+                    ORGANIC_SURFACES.hairline
+                  )}
+                >
                   <div className="min-w-0">
-                    <span className="text-gray-400 block text-xs">Patient</span>
-                    <span className="font-semibold text-gray-900 dark:text-white mt-0.5 block truncate">
+                    <span className={cx('block text-xs', ORGANIC_SURFACES.textMuted)}>Patient</span>
+                    <span className={cx('font-medium mt-0.5 block truncate', ORGANIC_SURFACES.textPrimary)}>
                       {rx.patient}
                     </span>
-                    <span className="text-gray-400 text-xs block truncate">{rx.wardBed}</span>
+                    <span className={cx('text-xs block truncate', ORGANIC_SURFACES.textMuted)}>{rx.wardBed}</span>
                   </div>
                   <div className="min-w-0">
-                    <span className="text-gray-400 block text-xs">Physician</span>
-                    <span className="font-semibold text-gray-900 dark:text-white mt-0.5 block truncate">
+                    <span className={cx('block text-xs', ORGANIC_SURFACES.textMuted)}>Physician</span>
+                    <span className={cx('font-medium mt-0.5 block truncate', ORGANIC_SURFACES.textPrimary)}>
                       {rx.doctor}
                     </span>
-                    <span className="text-gray-400 text-xs block truncate">{rx.orderedAt}</span>
+                    <span className={cx(FONT_MONO, 'text-xs block truncate', ORGANIC_SURFACES.textMuted)}>
+                      {rx.orderedAt}
+                    </span>
                   </div>
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-2 w-full lg:w-auto justify-end sm:justify-start lg:justify-end shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
                   {rx.status === 'Verification' ? (
-                    <button
-                      type="button"
+                    <Button
+                      intent="warning"
+                      variant="solid"
+                      size="sm"
+                      rounded="full"
+                      leftIcon={<Check size={14} strokeWidth={1.75} />}
                       onClick={() => handleVerify(rx.id)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition-all cursor-pointer shadow-xs"
                     >
-                      <FiCheck className="w-3.5 h-3.5" />
-                      <span>Verify Rx</span>
-                    </button>
+                      Verify Rx
+                    </Button>
                   ) : rx.status === 'In Preparation' ? (
-                    <button
-                      type="button"
+                    <Button
+                      intent="primary"
+                      variant="solid"
+                      size="sm"
+                      rounded="full"
+                      leftIcon={<Package size={14} strokeWidth={1.5} />}
                       onClick={() => handleDispense(rx.id)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-all cursor-pointer shadow-xs"
                     >
-                      <FiPackage className="w-3.5 h-3.5" />
-                      <span>Dispense to Ward</span>
-                    </button>
+                      Dispense to ward
+                    </Button>
                   ) : (
-                    <button
-                      type="button"
+                    <Button
+                      variant="glass"
+                      color={printedId === rx.id ? 'success' : 'secondary'}
+                      size="sm"
+                      rounded="full"
+                      leftIcon={
+                        printedId === rx.id ? (
+                          <Check size={14} strokeWidth={1.75} />
+                        ) : (
+                          <Printer size={14} strokeWidth={1.5} />
+                        )
+                      }
                       onClick={() => handlePrint(rx.id)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 text-xs font-semibold hover:bg-gray-50 dark:hover:bg-gray-800 transition-all cursor-pointer"
                     >
-                      {printedId === rx.id ? (
-                        <>
-                          <FiCheck className="w-3.5 h-3.5 text-emerald-500" />
-                          <span>Printed</span>
-                        </>
-                      ) : (
-                        <>
-                          <FiPrinter className="w-3.5 h-3.5" />
-                          <span>Print Label</span>
-                        </>
-                      )}
-                    </button>
+                      {printedId === rx.id ? 'Printed' : 'Print label'}
+                    </Button>
                   )}
                 </div>
               </div>
@@ -419,7 +540,7 @@ const PharmacyPage = () => {
           ))}
 
           {filteredPrescriptions.length === 0 && (
-            <Card className="p-12 text-center text-sm text-gray-500 dark:text-gray-400">
+            <Card padding="p-10" className={cx('text-center text-sm', ORGANIC_SURFACES.textMuted)}>
               No prescriptions match your selected filters.
             </Card>
           )}
@@ -428,144 +549,69 @@ const PharmacyPage = () => {
 
       {/* Tab 2: Formulary Vault & Inventory */}
       {activeTab === 'inventory' && (
-        <Card className="p-0 overflow-hidden">
-          <div className="overflow-x-auto scrollbar-none">
-            <table className="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-white/10 bg-slate-50/75 dark:bg-white/5 font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  <th className="px-4 py-3.5 whitespace-nowrap">Medication Name</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">NDC Code</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Category</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Packaging Form</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Stock Quantity</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Par Level</th>
-                  <th className="px-4 py-3.5 text-right whitespace-nowrap">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-white/10 text-slate-700 dark:text-slate-300">
-                {filteredInventory.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-slate-100/70 dark:hover:bg-white/5 transition-colors">
-                    <td className="px-4 py-3.5 font-bold text-gray-900 dark:text-white whitespace-nowrap">
-                      {item.name}
-                    </td>
-                    <td className="px-4 py-3.5 font-mono text-gray-400 whitespace-nowrap">
-                      {item.ndc}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                        {item.category}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                      {item.form}
-                    </td>
-                    <td className="px-4 py-3.5 font-semibold text-gray-900 dark:text-white whitespace-nowrap">
-                      {item.stock.toLocaleString()} units
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <div className="w-28 sm:w-36 space-y-1">
-                        <Progress
-                          value={item.level}
-                          color={item.level < 30 ? 'danger' : item.level < 50 ? 'warning' : 'primary'}
-                          size="xs"
-                          rounded="pill"
-                        />
-                        <span className="text-gray-400 text-xs block">Par: {item.min}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                      <Badges
-                        color={item.status === 'Low Stock' ? 'danger' : item.status === 'Audited' ? 'info' : 'success'}
-                        variant="soft"
-                        size="sm"
-                        rounded="pill"
-                      >
-                        {item.status}
-                      </Badges>
-                    </td>
-                  </tr>
-                ))}
-                {filteredInventory.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="px-4 py-12 text-center text-sm text-gray-500 dark:text-gray-400">
-                      No formulary items match your search.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+        <Card padding="p-0" className="overflow-hidden">
+          <Table
+            columns={inventoryColumns}
+            data={filteredInventory}
+            rowKey="ndc"
+            emptyMessage="No formulary items match your search."
+          />
         </Card>
       )}
 
       {/* New Inpatient Rx Modal */}
       <Modal
-        variant="glass"
         open={showNewRxModal}
         onClose={() => setShowNewRxModal(false)}
-        title="Issue Inpatient E-Prescription"
-        description="Formulary orders queue directly to central dispensary"
+        title="Issue inpatient e-prescription"
+        description="Formulary orders queue directly to central dispensary."
         size="md"
         color="primary"
-        footer={
-          <div className="flex items-center justify-end gap-2.5 w-full">
-            <button
-              type="button"
-              onClick={() => setShowNewRxModal(false)}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleCreateRx}
-              className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm shadow-primary/25 cursor-pointer"
-            >
-              Issue Rx Order
-            </button>
-          </div>
-        }
+        primaryAction={{
+          label: 'Issue Rx order',
+          onClick: handleCreateRx,
+        }}
+        secondaryAction={{
+          label: 'Cancel',
+          onClick: () => setShowNewRxModal(false),
+        }}
       >
-        <form onSubmit={handleCreateRx} className="space-y-3.5 text-xs">
+        <form onSubmit={handleCreateRx} className="space-y-3.5 pt-1">
           <Input
             id="rx-medication"
-            label="Medication Name & Strength"
+            label="Medication name & strength"
             required
             placeholder="e.g. Amoxicillin / Clavulanate 875mg"
-            variant="glass"
             size="sm"
             value={newRx.medication}
             onChange={(e) => setNewRx({ ...newRx, medication: e.target.value })}
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <Input
               id="rx-patient"
-              label="Patient Name"
+              label="Patient name"
               required
               placeholder="e.g. Liam Foster"
-              variant="glass"
               size="sm"
               value={newRx.patient}
               onChange={(e) => setNewRx({ ...newRx, patient: e.target.value })}
             />
             <Input
               id="rx-ward-bed"
-              label="Ward & Bed"
+              label="Ward & bed"
               placeholder="e.g. ICU · Bed 04"
-              variant="glass"
               size="sm"
               value={newRx.wardBed}
               onChange={(e) => setNewRx({ ...newRx, wardBed: e.target.value })}
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <Input
               id="rx-dosage"
               label="Dosage"
               placeholder="e.g. 500mg"
-              variant="glass"
               size="sm"
               value={newRx.dosage}
               onChange={(e) => setNewRx({ ...newRx, dosage: e.target.value })}
@@ -574,7 +620,6 @@ const PharmacyPage = () => {
               id="rx-route"
               label="Route"
               type="select"
-              variant="glass"
               size="sm"
               value={newRx.route}
               onChange={(e) => setNewRx({ ...newRx, route: e.target.value })}
@@ -591,7 +636,6 @@ const PharmacyPage = () => {
               id="rx-category"
               label="Category"
               type="select"
-              variant="glass"
               size="sm"
               value={newRx.category}
               onChange={(e) => setNewRx({ ...newRx, category: e.target.value })}
@@ -611,10 +655,10 @@ const PharmacyPage = () => {
               id="controlledCheck"
               checked={newRx.isControlled}
               onChange={(e) => setNewRx({ ...newRx, isControlled: e.target.checked })}
-              className="rounded border-slate-300 dark:border-white/20 text-primary focus:ring-primary cursor-pointer"
+              className="rounded border-stone-300 dark:border-white/20 text-primary focus:ring-primary cursor-pointer"
             />
-            <label htmlFor="controlledCheck" className="text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
-              Controlled Substance (Requires DEA / Dual Sign-off)
+            <label htmlFor="controlledCheck" className={cx('text-xs font-medium cursor-pointer', ORGANIC_SURFACES.textSecondary)}>
+              Controlled substance (requires DEA / dual sign-off)
             </label>
           </div>
         </form>

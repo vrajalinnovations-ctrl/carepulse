@@ -169,13 +169,13 @@ export const AnimatedThemeToggler = ({
         <div className="relative w-4 h-4 flex items-center justify-center pointer-events-none">
           <Sun
             size={16}
-            className={`transition-all duration-700 ease-out transform ${
+            className={`transition duration-500 ease-out transform ${
               isDark ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"
             }`}
           />
           <Moon
             size={16}
-            className={`absolute transition-all duration-700 ease-out transform ${
+            className={`absolute transition duration-500 ease-out transform ${
               isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"
             }`}
           />

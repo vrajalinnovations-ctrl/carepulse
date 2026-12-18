@@ -1,11 +1,27 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import {
+  Home,
+  Plus,
+  Activity,
+  AlertTriangle,
+  Clock,
+  CheckCircle2,
+  MapPin,
+  Phone,
+  Radio,
+  Heart,
+  Shield,
+  TrendingUp,
+} from 'lucide-react';
 import Card from '../components/ui/card';
 import Badges from '../components/ui/badges';
 import Breadcrumb from '../components/ui/breadcrumbs';
 import Modal from '../components/ui/modals';
+import Button from '../components/ui/buttons';
+import Input from '../components/ui/input';
 import { toast } from '../context/toast-context';
-import emergencyConfig from '../mokdata/emergency.json';
-import { FiHome, FiSearch, FiPlus, FiActivity, FiAlertTriangle, FiClock, FiCheckCircle, FiMapPin,FiPhone, FiRadio, FiHeart, FiShield, FiTrendingUp,} from 'react-icons/fi';
+import emergencyConfig from '../mockdata/emergency.json';
+import { cx, FONT_DISPLAY, FONT_MONO, ORGANIC_SURFACES } from '../lib/ui-helpers';
 
 const { traumaBays: initialTraumaBays, inboundAmbulances, triageFilters } = emergencyConfig;
 
@@ -31,13 +47,13 @@ const EmergencyPage = () => {
 
   const handleBroadcast = () => {
     toast.error('CODE RED / TRAUMA ALERT broadcasted to all attending physicians and surgical teams.', {
-      title: 'Emergency Radio Broadcast',
+      title: 'Emergency radio broadcast',
     });
   };
 
   const handleRadioAmbulance = (unit) => {
     toast.info(`Patching live radio channel to ${unit.unit} (${unit.paramedicContact}).`, {
-      title: 'Ambulance Dispatch Radio',
+      title: 'Ambulance dispatch radio',
     });
   };
 
@@ -85,7 +101,7 @@ const EmergencyPage = () => {
     setShowIntakeModal(false);
     toast.success(
       `Patient ${intakeData.patient} admitted to ${intakeData.bayCode} (${newId}). Trauma team notified.`,
-      { title: 'Triage Intake Confirmed' }
+      { title: 'Triage intake confirmed' }
     );
   };
 
@@ -99,7 +115,7 @@ const EmergencyPage = () => {
               patient: null,
               id: null,
               ageGender: null,
-              complaint: 'Turnover in progress · Ready for Inbound',
+              complaint: 'Turnover in progress · Ready for inbound',
               acuity: 'Ready',
               acuityColor: 'success',
               vitals: null,
@@ -110,18 +126,19 @@ const EmergencyPage = () => {
     );
     setSelectedChartBay(null);
     toast.success(`${bay.patient} transferred from ${bay.code} to Emergency OR Suite 1.`, {
-      title: 'Patient Transferred to Surgery',
+      title: 'Patient transferred to surgery',
     });
   };
 
   const filteredBays = useMemo(() => {
+    const q = search.toLowerCase();
     return baysList.filter((bay) => {
       const matchSearch =
-        bay.name.toLowerCase().includes(search.toLowerCase()) ||
-        bay.code.toLowerCase().includes(search.toLowerCase()) ||
-        (bay.patient && bay.patient.toLowerCase().includes(search.toLowerCase())) ||
-        (bay.complaint && bay.complaint.toLowerCase().includes(search.toLowerCase())) ||
-        bay.leadDoctor.toLowerCase().includes(search.toLowerCase());
+        bay.name.toLowerCase().includes(q) ||
+        bay.code.toLowerCase().includes(q) ||
+        (bay.patient && bay.patient.toLowerCase().includes(q)) ||
+        (bay.complaint && bay.complaint.toLowerCase().includes(q)) ||
+        bay.leadDoctor.toLowerCase().includes(q);
 
       const matchFilter =
         selectedFilter === 'All Acuity' ||
@@ -141,336 +158,432 @@ const EmergencyPage = () => {
     return { totalBays, occupiedBays, availableBays, inboundUnits };
   }, [baysList, ambulancesList]);
 
-  // Available bays for intake picker
-  const availableBaysList = useMemo(() => {
-    return baysList.filter((b) => b.status === 'Available');
-  }, [baysList]);
+  const availableBaysList = useMemo(
+    () => baysList.filter((b) => b.status === 'Available'),
+    [baysList]
+  );
+
+  const kpiCards = [
+    {
+      label: 'Critical resus bays',
+      value: `${kpiData.occupiedBays} of ${kpiData.totalBays} active`,
+      sub: `${kpiData.availableBays} ready for inbound`,
+      subClass: 'text-rose-600 dark:text-rose-400',
+      icon: AlertTriangle,
+      box: 'bg-rose-500/15 border-rose-500/25 text-rose-700 dark:text-rose-300',
+    },
+    {
+      label: 'Door-to-doctor time',
+      value: '8.6 mins',
+      sub: 'Target < 15m',
+      subClass: 'text-emerald-600 dark:text-emerald-400',
+      icon: Clock,
+      box: 'bg-emerald-500/15 border-emerald-500/25 text-emerald-700 dark:text-emerald-300',
+    },
+    {
+      label: 'Inbound ambulances',
+      value: `${kpiData.inboundUnits} transit units`,
+      sub: '1 air evac flight inbound',
+      subClass: 'text-cyan-600 dark:text-cyan-400',
+      icon: Activity,
+      box: 'bg-cyan-500/15 border-cyan-500/25 text-cyan-700 dark:text-cyan-300',
+    },
+    {
+      label: 'ER waiting census',
+      value: '18 patients',
+      sub: 'All triaged & categorized',
+      subClass: 'text-primary-700 dark:text-primary-300',
+      icon: CheckCircle2,
+      box: 'bg-primary/15 border-primary/25 text-primary-700 dark:text-primary-300',
+    },
+  ];
 
   return (
-    <div className="p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 max-w-full overflow-hidden">
+    <div className="px-4 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-6 space-y-5 max-w-full">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2 truncate">
-            <span>Emergency &amp; Triage Command</span>
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0" />
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            Trauma resuscitation bay telemetry, ambulance dispatch coordination, and rapid disaster response
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1
+              className={cx(
+                FONT_DISPLAY,
+                'text-2xl sm:text-3xl font-medium tracking-tight leading-tight',
+                ORGANIC_SURFACES.textPrimary
+              )}
+            >
+              Emergency &amp; triage command
+            </h1>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" aria-hidden="true" />
+              Live telemetry
+            </span>
+          </div>
+          <p className={cx('mt-1 text-sm', ORGANIC_SURFACES.textMuted)}>
+            Trauma resuscitation bay telemetry, ambulance dispatch coordination, and triage intake
           </p>
         </div>
 
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full sm:w-auto shrink-0">
-          <button
-            type="button"
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Button
+            variant="glass"
+            color="danger"
+            size="sm"
+            rounded="full"
+            leftIcon={<Radio size={15} strokeWidth={1.5} />}
             onClick={handleBroadcast}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap"
           >
-            <FiRadio className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-            <span>Emergency Broadcast</span>
-          </button>
-          <button
-            type="button"
+            Emergency broadcast
+          </Button>
+          <Button
+            variant="solid"
+            intent="primary"
+            size="sm"
+            rounded="full"
+            leftIcon={<Plus size={15} strokeWidth={1.75} />}
             onClick={() => {
               const firstAvail = availableBaysList[0]?.code || 'TRAUMA-03';
               setIntakeData((prev) => ({ ...prev, bayCode: firstAvail }));
               setShowIntakeModal(true);
             }}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-all shadow-sm shadow-primary/25 cursor-pointer whitespace-nowrap"
           >
-            <FiPlus className="w-3.5 h-3.5 shrink-0" />
-            <span>Triage Intake</span>
-          </button>
+            Triage intake
+          </Button>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1 scrollbar-none">
-        <Breadcrumb
-          items={[
-            { label: 'Home', href: '/', icon: <FiHome className="w-3.5 h-3.5" /> },
-            { label: 'Hospital Operations' },
-            { label: 'Emergency & Triage' },
-          ]}
-        />
-      </div>
+      <Breadcrumb
+        items={[
+          { label: 'Home', href: '/', icon: <Home size={14} strokeWidth={1.5} /> },
+          { label: 'Hospital operations' },
+          { label: 'Emergency & triage' },
+        ]}
+      />
 
       {/* KPI Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">Critical Resus Bays</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">
-              {kpiData.occupiedBays} of {kpiData.totalBays} Active
-            </div>
-            <span className="text-xs text-rose-500 font-semibold truncate block">
-              {kpiData.availableBays} ready for inbound
-            </span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0 border border-rose-500/20">
-            <FiAlertTriangle className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">Door-to-Doctor Time</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">8.6 Mins</div>
-            <span className="text-xs text-emerald-500 font-semibold truncate block">Standard target &lt; 15m</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-500/20">
-            <FiClock className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">Inbound Ambulances</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">{kpiData.inboundUnits} Transit Units</div>
-            <span className="text-xs text-cyan-500 font-semibold truncate block">1 Air Evac Flight Inbound</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0 border border-cyan-500/20">
-            <FiActivity className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">ER Waiting Census</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">18 Patients</div>
-            <span className="text-xs text-primary font-semibold truncate block">All triaged &amp; categorized</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-            <FiCheckCircle className="w-5 h-5" />
-          </div>
-        </Card>
-      </div>
-
-      {/* Section 1: Inbound Emergency Units Telemetry */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-2 truncate">
-            <FiRadio className="w-4 h-4 text-rose-500 shrink-0" />
-            <span className="truncate">Inbound Transit &amp; Ambulance Telemetry</span>
-          </h2>
-          <span className="text-xs text-gray-400 truncate">Live GPS &amp; Field Bio-Telemetry</span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
-          {ambulancesList.map((unit, idx) => (
-            <Card key={idx} className="p-3.5 sm:p-4 space-y-2.5 sm:space-y-3 relative overflow-hidden border-rose-500/30">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-xs text-gray-900 dark:text-white flex items-center gap-1.5 truncate">
-                  <FiMapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                  <span className="truncate">{unit.unit}</span>
-                </span>
-                <span
-                  className={`text-xs font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                    unit.etaUrgent
-                      ? 'bg-rose-500 text-white animate-pulse'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
-                  }`}
-                >
-                  ETA {unit.eta}
-                </span>
-              </div>
-
-              <p className="text-xs font-medium text-gray-700 dark:text-gray-300 line-clamp-2">
-                {unit.patientSnippet}
-              </p>
-
-              <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-800 space-y-1 text-xs">
-                <div className="text-gray-500 dark:text-gray-400 flex items-center justify-between gap-2">
-                  <span className="shrink-0">Vitals:</span>
-                  <span className="font-mono font-bold text-gray-900 dark:text-white truncate">{unit.vitals}</span>
-                </div>
-                <div className="text-gray-500 dark:text-gray-400 flex items-center justify-between gap-2">
-                  <span className="shrink-0">Routing:</span>
-                  <span className="font-semibold text-primary truncate">{unit.assignedBay}</span>
-                </div>
-              </div>
-
-              <div className="pt-1 flex items-center justify-between text-xs text-gray-400 gap-2">
-                <span className="truncate">{unit.paramedicContact}</span>
-                <button
-                  type="button"
-                  onClick={() => handleRadioAmbulance(unit)}
-                  className="font-semibold text-primary hover:underline cursor-pointer flex items-center gap-1 shrink-0"
-                >
-                  <FiPhone className="w-3 h-3" />
-                  <span>Radio</span>
-                </button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </div>
-
-      {/* Filter Bar for Resuscitation Bays */}
-      <Card className="p-3.5 sm:p-4 space-y-3 sm:space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-          <div className="relative w-full lg:w-80 shrink-0">
-            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search bays, patient, complaint..."
-              className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-            />
-          </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none -mx-1 px-1 sm:mx-0 sm:px-0">
-            {triageFilters.map((flt) => (
-              <button
-                key={flt}
-                type="button"
-                onClick={() => setSelectedFilter(flt)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                  selectedFilter === flt
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'bg-gray-100 dark:bg-gray-800/80 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700/80'
-                }`}
-              >
-                {flt}
-              </button>
-            ))}
-          </div>
-        </div>
-      </Card>
-
-      {/* Section 2: Resuscitation & Trauma Bays Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
-        {filteredBays.map((bay) => {
-          const isOccupied = bay.status === 'Occupied';
-
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {kpiCards.map((item) => {
+          const Icon = item.icon;
           return (
-            <Card
-              key={bay.code}
-              className={`p-3.5 sm:p-4 flex flex-col justify-between space-y-3 sm:space-y-4 ${
-                isOccupied
-                  ? 'border-rose-500/20 dark:border-rose-500/20'
-                  : 'border-emerald-500/20 dark:border-emerald-500/20'
-              }`}
-            >
-              <div className="space-y-2.5 sm:space-y-3">
-                {/* Bay Header */}
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-xs text-gray-900 dark:text-white">
-                      {bay.code}
-                    </span>
-                    <Badges color={bay.acuityColor} variant="soft" size="sm" rounded="pill" className="shrink-0">
-                      {bay.acuity}
-                    </Badges>
-                  </div>
-                  {isOccupied && (
-                    <span className="text-xs text-gray-400 shrink-0">{bay.admittedAt}</span>
-                  )}
+            <Card key={item.label} padding="p-4" innerClassName="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className={cx('text-xs font-medium block truncate', ORGANIC_SURFACES.textMuted)}>
+                  {item.label}
+                </span>
+                <div className={cx('text-xl font-medium tracking-tight tabular-nums mt-0.5 truncate', ORGANIC_SURFACES.textPrimary)}>
+                  {item.value}
                 </div>
-
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white truncate" title={bay.name}>
-                  {bay.name}
-                </h3>
-
-                {isOccupied ? (
-                  <div className="space-y-2">
-                    <div className="text-xs">
-                      <span className="font-semibold text-gray-900 dark:text-white truncate">
-                        {bay.patient}
-                      </span>
-                      <span className="text-gray-400 ml-1.5 font-mono">
-                        {bay.id} · {bay.ageGender}
-                      </span>
-                    </div>
-
-                    <p className="text-xs font-medium text-rose-500 truncate" title={bay.complaint}>
-                      {bay.complaint}
-                    </p>
-
-                    {/* Vitals Bar */}
-                    {bay.vitals && (
-                      <div className="grid grid-cols-4 gap-1 p-2 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-800 text-center text-xs">
-                        <div className="min-w-0">
-                          <span className="text-gray-400 block text-xs truncate">HR</span>
-                          <span className="font-bold text-rose-500 block truncate">{bay.vitals.hr}</span>
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-gray-400 block text-xs truncate">BP</span>
-                          <span className="font-bold text-gray-900 dark:text-white block truncate">{bay.vitals.bp}</span>
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-gray-400 block text-xs truncate">SpO2</span>
-                          <span className="font-bold text-cyan-500 block truncate">{bay.vitals.spo2}</span>
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-gray-400 block text-xs truncate">GCS</span>
-                          <span className="font-bold text-gray-900 dark:text-white block truncate">{bay.vitals.gcs}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="text-xs text-gray-500 dark:text-gray-400 pt-0.5 truncate">
-                      Lead: <span className="text-gray-700 dark:text-gray-300 font-medium">{bay.leadDoctor}</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="py-6 text-center space-y-1">
-                    <div className="flex items-center justify-center gap-1.5 text-emerald-500 font-semibold text-xs">
-                      <FiCheckCircle className="w-4 h-4" />
-                      <span>Clean &amp; Ready</span>
-                    </div>
-                    <p className="text-xs text-gray-400">
-                      {bay.complaint}
-                    </p>
-                  </div>
-                )}
+                <span className={cx('text-xs font-medium block truncate mt-0.5', item.subClass)}>
+                  {item.sub}
+                </span>
               </div>
-
-              {/* Bay Card Footer */}
-              <div className="pt-2.5 sm:pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between text-xs gap-2">
-                <span className="text-gray-400 truncate max-w-44 sm:max-w-xs">{bay.team}</span>
-                {isOccupied ? (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedChartBay(bay)}
-                    className="font-semibold text-primary hover:underline cursor-pointer shrink-0"
-                  >
-                    Resus Chart
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIntakeData((prev) => ({ ...prev, bayCode: bay.code }));
-                      setShowIntakeModal(true);
-                    }}
-                    className="font-semibold text-primary hover:underline cursor-pointer shrink-0"
-                  >
-                    Assign Inbound
-                  </button>
-                )}
+              <div className={cx('w-10 h-10 rounded-xl border flex items-center justify-center shrink-0', item.box)}>
+                <Icon size={18} strokeWidth={1.5} />
               </div>
             </Card>
           );
         })}
       </div>
 
-      {filteredBays.length === 0 && (
-        <Card className="p-12 text-center text-sm text-gray-500 dark:text-gray-400">
-          No resuscitation or trauma bays match your search or filter selection.
-        </Card>
-      )}
+      {/* Command Split Workspace: Bays Workspace (8 cols) + Live Dispatch Rail (4 cols) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left: Resuscitation Bays Control & Grid */}
+        <div className="xl:col-span-8 space-y-4">
+          {/* Unified Bay Search & Acuity Toolbar */}
+          <Card padding="p-3.5 sm:p-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="w-full lg:w-72 shrink-0">
+                <Input
+                  type="search"
+                  size="sm"
+                  clearable
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search bays, patient, complaint..."
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
+                {triageFilters.map((flt) => (
+                  <button
+                    key={flt}
+                    type="button"
+                    onClick={() => setSelectedFilter(flt)}
+                    className={cx(
+                      'px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 transition duration-150 cursor-pointer',
+                      selectedFilter === flt
+                        ? 'bg-primary text-white border-primary shadow-sm shadow-primary/30'
+                        : 'bg-white/45 dark:bg-white/5 border-white/70 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-white/75 dark:hover:bg-white/10'
+                    )}
+                  >
+                    {flt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Card>
+
+          {/* Resuscitation & Trauma Bays Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {filteredBays.map((bay) => {
+              const isOccupied = bay.status === 'Occupied';
+
+              return (
+                <Card
+                  key={bay.code}
+                  padding="p-4 sm:p-5"
+                  className={cx(
+                    'h-full',
+                    isOccupied ? 'border-rose-500/25' : 'border-emerald-500/25'
+                  )}
+                  innerClassName="flex flex-col justify-between gap-3.5 h-full"
+                >
+                  <div className="space-y-3">
+                    {/* Bay Header */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <span className={cx(FONT_MONO, 'font-medium text-xs', ORGANIC_SURFACES.textPrimary)}>
+                          {bay.code}
+                        </span>
+                        <Badges color={bay.acuityColor} variant="soft" size="sm" rounded="pill" className="shrink-0">
+                          {bay.acuity}
+                        </Badges>
+                      </div>
+                      {isOccupied && (
+                        <span className={cx(FONT_MONO, 'text-xs shrink-0', ORGANIC_SURFACES.textMuted)}>
+                          {bay.admittedAt}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className={cx('text-sm font-medium truncate', ORGANIC_SURFACES.textPrimary)} title={bay.name}>
+                      {bay.name}
+                    </h3>
+
+                    {isOccupied ? (
+                      <div className="space-y-2.5">
+                        <div className="text-xs">
+                          <span className={cx('font-medium truncate', ORGANIC_SURFACES.textPrimary)}>
+                            {bay.patient}
+                          </span>
+                          <span className={cx(FONT_MONO, 'ms-1.5', ORGANIC_SURFACES.textMuted)}>
+                            {bay.id} · {bay.ageGender}
+                          </span>
+                        </div>
+
+                        <p className="text-xs font-medium text-rose-600 dark:text-rose-400 truncate" title={bay.complaint}>
+                          {bay.complaint}
+                        </p>
+
+                        {/* Vitals Bar */}
+                        {bay.vitals && (
+                          <div
+                            className={cx(
+                              'grid grid-cols-4 gap-1.5 p-2.5 rounded-xl border text-center text-xs',
+                              ORGANIC_SURFACES.raised,
+                              ORGANIC_SURFACES.hairline
+                            )}
+                          >
+                            <div className="min-w-0">
+                              <span className={cx('block text-xs truncate', ORGANIC_SURFACES.textMuted)}>HR</span>
+                              <span className={cx(FONT_MONO, 'font-medium text-rose-600 dark:text-rose-400 block tabular-nums truncate')}>
+                                {bay.vitals.hr}
+                              </span>
+                            </div>
+                            <div className="min-w-0">
+                              <span className={cx('block text-xs truncate', ORGANIC_SURFACES.textMuted)}>BP</span>
+                              <span className={cx(FONT_MONO, 'font-medium block tabular-nums truncate', ORGANIC_SURFACES.textPrimary)}>
+                                {bay.vitals.bp}
+                              </span>
+                            </div>
+                            <div className="min-w-0">
+                              <span className={cx('block text-xs truncate', ORGANIC_SURFACES.textMuted)}>SpO2</span>
+                              <span className={cx(FONT_MONO, 'font-medium text-cyan-600 dark:text-cyan-400 block tabular-nums truncate')}>
+                                {bay.vitals.spo2}
+                              </span>
+                            </div>
+                            <div className="min-w-0">
+                              <span className={cx('block text-xs truncate', ORGANIC_SURFACES.textMuted)}>GCS</span>
+                              <span className={cx(FONT_MONO, 'font-medium block tabular-nums truncate', ORGANIC_SURFACES.textPrimary)}>
+                                {bay.vitals.gcs}
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className={cx('text-xs pt-0.5 truncate', ORGANIC_SURFACES.textMuted)}>
+                          Lead: <span className={cx('font-medium', ORGANIC_SURFACES.textSecondary)}>{bay.leadDoctor}</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="py-5 text-center space-y-1.5">
+                        <div className="inline-flex items-center justify-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium text-xs">
+                          <CheckCircle2 size={15} strokeWidth={1.75} />
+                          <span>Clean &amp; ready</span>
+                        </div>
+                        <p className={cx('text-xs', ORGANIC_SURFACES.textMuted)}>{bay.complaint}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bay Card Footer */}
+                  <div className={cx('pt-3 border-t flex items-center justify-between text-xs gap-2', ORGANIC_SURFACES.hairline)}>
+                    <span className={cx('truncate max-w-44 sm:max-w-xs', ORGANIC_SURFACES.textMuted)}>{bay.team}</span>
+                    {isOccupied ? (
+                      <Button
+                        variant="soft"
+                        color="primary"
+                        size="xs"
+                        rounded="full"
+                        onClick={() => setSelectedChartBay(bay)}
+                      >
+                        Resus chart
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="glass"
+                        color="primary"
+                        size="xs"
+                        rounded="full"
+                        onClick={() => {
+                          setIntakeData((prev) => ({ ...prev, bayCode: bay.code }));
+                          setShowIntakeModal(true);
+                        }}
+                      >
+                        Assign inbound
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          {filteredBays.length === 0 && (
+            <Card padding="p-10" className={cx('text-center text-sm', ORGANIC_SURFACES.textMuted)}>
+              No resuscitation or trauma bays match your search or filter selection.
+            </Card>
+          )}
+        </div>
+
+        {/* Right: Inbound Dispatch & Live Transit Rail */}
+        <div className="xl:col-span-4 space-y-4">
+          <Card padding="p-4">
+            <div className={cx('pb-3 mb-3.5 border-b flex items-center justify-between gap-2', ORGANIC_SURFACES.hairline)}>
+              <div className="flex items-center gap-2 min-w-0">
+                <Radio size={15} strokeWidth={1.5} className="text-rose-500 shrink-0" />
+                <h2 className={cx('text-sm font-medium truncate', ORGANIC_SURFACES.textPrimary)}>
+                  Inbound transit feed
+                </h2>
+              </div>
+              <Badges color="danger" variant="soft" size="sm" rounded="pill" className="shrink-0">
+                <span className={FONT_MONO}>{ambulancesList.length} active</span>
+              </Badges>
+            </div>
+
+            <div className="space-y-3">
+              {ambulancesList.map((unit, idx) => (
+                <div
+                  key={idx}
+                  className={cx(
+                    'p-3.5 rounded-2xl border space-y-2.5 backdrop-blur-md',
+                    ORGANIC_SURFACES.raised,
+                    unit.etaUrgent ? 'border-rose-500/35' : ORGANIC_SURFACES.hairline
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={cx('font-medium text-xs flex items-center gap-1.5 truncate', ORGANIC_SURFACES.textPrimary)}>
+                      <MapPin size={14} strokeWidth={1.5} className="text-rose-500 shrink-0" />
+                      <span className="truncate">{unit.unit}</span>
+                    </span>
+                    <Badges
+                      color={unit.etaUrgent ? 'danger' : 'secondary'}
+                      variant={unit.etaUrgent ? 'solid' : 'soft'}
+                      size="sm"
+                      rounded="pill"
+                      className="shrink-0"
+                    >
+                      <span className={FONT_MONO}>ETA {unit.eta}</span>
+                    </Badges>
+                  </div>
+
+                  <p className={cx('text-xs leading-relaxed', ORGANIC_SURFACES.textSecondary)}>
+                    {unit.patientSnippet}
+                  </p>
+
+                  <div className={cx('text-xs space-y-1 pt-2 border-t', ORGANIC_SURFACES.hairline)}>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={ORGANIC_SURFACES.textMuted}>Vitals</span>
+                      <span className={cx(FONT_MONO, 'font-medium tabular-nums truncate', ORGANIC_SURFACES.textPrimary)}>
+                        {unit.vitals}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={ORGANIC_SURFACES.textMuted}>Assigned bay</span>
+                      <span className="font-medium text-primary-700 dark:text-primary-300 truncate">
+                        {unit.assignedBay}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-1 flex items-center justify-between gap-2 text-xs">
+                    <span className={cx('truncate', ORGANIC_SURFACES.textMuted)}>{unit.paramedicContact}</span>
+                    <Button
+                      variant="glass"
+                      color="primary"
+                      size="xs"
+                      rounded="full"
+                      leftIcon={<Phone size={12} strokeWidth={1.5} />}
+                      onClick={() => handleRadioAmbulance(unit)}
+                    >
+                      Radio
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card padding="p-4" className="bg-primary/10 border-primary/25">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className={cx('text-xs font-medium', ORGANIC_SURFACES.textPrimary)}>
+                Trauma bay readiness
+              </span>
+              <span className={cx(FONT_MONO, 'text-xs font-medium text-primary-700 dark:text-primary-300 tabular-nums')}>
+                {kpiData.availableBays}/{kpiData.totalBays} open
+              </span>
+            </div>
+            <p className={cx('text-xs leading-relaxed mb-3', ORGANIC_SURFACES.textSecondary)}>
+              Surgical Suite 01 and Blood Bank STAT courier stand ready for incoming Level 1 trauma admissions.
+            </p>
+            <Button
+              block
+              variant="solid"
+              intent="primary"
+              size="sm"
+              rounded="full"
+              leftIcon={<Plus size={14} strokeWidth={1.75} />}
+              onClick={() => {
+                const firstAvail = availableBaysList[0]?.code || 'TRAUMA-03';
+                setIntakeData((prev) => ({ ...prev, bayCode: firstAvail }));
+                setShowIntakeModal(true);
+              }}
+            >
+              Pre-register inbound patient
+            </Button>
+          </Card>
+        </div>
+      </div>
 
       {/* Triage Intake Modal */}
       <Modal
         open={showIntakeModal}
         onClose={() => setShowIntakeModal(false)}
-        title="Immediate Emergency Triage Intake"
-        description="Register an emergent patient and assign to a critical resuscitation trauma bay."
+        title="Immediate emergency triage intake"
+        description="Register an emergent patient and assign to a critical resuscitation bay."
         size="md"
         color="primary"
         primaryAction={{
-          label: 'Confirm Intake',
+          label: 'Confirm intake',
           onClick: handleTriageSubmit,
         }}
         secondaryAction={{
@@ -478,135 +591,93 @@ const EmergencyPage = () => {
           onClick: () => setShowIntakeModal(false),
         }}
       >
-        <form onSubmit={handleTriageSubmit} className="space-y-3 text-xs pt-1">
-          <div>
-            <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Patient Full Name <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
+        <form onSubmit={handleTriageSubmit} className="space-y-3.5 pt-1">
+          <Input
+            label="Patient full name"
+            required
+            value={intakeData.patient}
+            onChange={(e) => setIntakeData((prev) => ({ ...prev, patient: e.target.value }))}
+            placeholder="e.g. Robert Gallagher"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Age / Gender"
+              value={intakeData.ageGender}
+              onChange={(e) => setIntakeData((prev) => ({ ...prev, ageGender: e.target.value }))}
+              placeholder="e.g. 52y / Male"
+            />
+            <Input
+              type="select"
+              label="Allocated trauma bay"
               required
-              value={intakeData.patient}
-              onChange={(e) => setIntakeData((prev) => ({ ...prev, patient: e.target.value }))}
-              placeholder="e.g. Robert Gallagher"
-              className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              value={intakeData.bayCode}
+              onChange={(e) => setIntakeData((prev) => ({ ...prev, bayCode: e.target.value }))}
+              options={baysList.map((b) => ({
+                label: `${b.code} - ${b.name} (${b.status})`,
+                value: b.code,
+              }))}
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Age / Gender
-              </label>
-              <input
-                type="text"
-                value={intakeData.ageGender}
-                onChange={(e) => setIntakeData((prev) => ({ ...prev, ageGender: e.target.value }))}
-                placeholder="e.g. 52y / Male"
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              />
-            </div>
+          <Input
+            label="Chief clinical complaint"
+            required
+            value={intakeData.complaint}
+            onChange={(e) => setIntakeData((prev) => ({ ...prev, complaint: e.target.value }))}
+            placeholder="e.g. Blunt chest trauma w/ paradoxical breathing"
+          />
 
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Allocated Trauma Bay <span className="text-rose-500">*</span>
-              </label>
-              <select
-                required
-                value={intakeData.bayCode}
-                onChange={(e) => setIntakeData((prev) => ({ ...prev, bayCode: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              >
-                {baysList.map((b) => (
-                  <option key={b.code} value={b.code}>
-                    {b.code} - {b.name} ({b.status})
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Chief Clinical Complaint <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={intakeData.complaint}
-              onChange={(e) => setIntakeData((prev) => ({ ...prev, complaint: e.target.value }))}
-              placeholder="e.g. Blunt Chest Trauma w/ Paradoxical Breathing"
-              className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              type="select"
+              label="Triage acuity priority"
+              value={intakeData.acuity}
+              onChange={(e) => setIntakeData((prev) => ({ ...prev, acuity: e.target.value }))}
+              options={[
+                { label: 'Level 1 · Resuscitation (STAT)', value: 'Level 1 · Resus' },
+                { label: 'Level 2 · Emergent (< 15 mins)', value: 'Level 2 · Emergent' },
+                { label: 'Level 3 · Urgent (< 30 mins)', value: 'Level 3 · Urgent' },
+              ]}
+            />
+            <Input
+              label="Lead attending physician"
+              value={intakeData.doctor}
+              onChange={(e) => setIntakeData((prev) => ({ ...prev, doctor: e.target.value }))}
+              placeholder="e.g. Dr. Arthur Pendelton"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Triage Acuity Priority
-              </label>
-              <select
-                value={intakeData.acuity}
-                onChange={(e) => setIntakeData((prev) => ({ ...prev, acuity: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              >
-                <option value="Level 1 · Resus">Level 1 · Resuscitation (Immediate STAT)</option>
-                <option value="Level 2 · Emergent">Level 2 · Emergent (&lt; 15 mins)</option>
-                <option value="Level 3 · Urgent">Level 3 · Urgent (&lt; 30 mins)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Lead Attending Physician
-              </label>
-              <input
-                type="text"
-                value={intakeData.doctor}
-                onChange={(e) => setIntakeData((prev) => ({ ...prev, doctor: e.target.value }))}
-                placeholder="e.g. Dr. Arthur Pendelton"
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-            <div>
-              <label className="block font-medium text-gray-500 mb-0.5">Heart Rate</label>
-              <input
-                type="number"
-                value={intakeData.hr}
-                onChange={(e) => setIntakeData((prev) => ({ ...prev, hr: e.target.value }))}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-center font-mono font-bold"
-              />
-            </div>
-            <div>
-              <label className="block font-medium text-gray-500 mb-0.5">Blood Pressure</label>
-              <input
-                type="text"
-                value={intakeData.bp}
-                onChange={(e) => setIntakeData((prev) => ({ ...prev, bp: e.target.value }))}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-center font-mono font-bold"
-              />
-            </div>
-            <div>
-              <label className="block font-medium text-gray-500 mb-0.5">SpO2</label>
-              <input
-                type="text"
-                value={intakeData.spo2}
-                onChange={(e) => setIntakeData((prev) => ({ ...prev, spo2: e.target.value }))}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-center font-mono font-bold"
-              />
-            </div>
-            <div>
-              <label className="block font-medium text-gray-500 mb-0.5">GCS Score</label>
-              <input
-                type="text"
-                value={intakeData.gcs}
-                onChange={(e) => setIntakeData((prev) => ({ ...prev, gcs: e.target.value }))}
-                className="w-full px-2.5 py-1.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-center font-mono font-bold"
-              />
-            </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <Input
+              label="Heart rate"
+              size="sm"
+              type="text"
+              value={intakeData.hr}
+              onChange={(e) => setIntakeData((prev) => ({ ...prev, hr: e.target.value }))}
+              inputClassName={cx(FONT_MONO, 'text-center')}
+            />
+            <Input
+              label="Blood pressure"
+              size="sm"
+              value={intakeData.bp}
+              onChange={(e) => setIntakeData((prev) => ({ ...prev, bp: e.target.value }))}
+              inputClassName={cx(FONT_MONO, 'text-center')}
+            />
+            <Input
+              label="SpO2"
+              size="sm"
+              value={intakeData.spo2}
+              onChange={(e) => setIntakeData((prev) => ({ ...prev, spo2: e.target.value }))}
+              inputClassName={cx(FONT_MONO, 'text-center')}
+            />
+            <Input
+              label="GCS score"
+              size="sm"
+              value={intakeData.gcs}
+              onChange={(e) => setIntakeData((prev) => ({ ...prev, gcs: e.target.value }))}
+              inputClassName={cx(FONT_MONO, 'text-center')}
+            />
           </div>
         </form>
       </Modal>
@@ -614,26 +685,28 @@ const EmergencyPage = () => {
       {/* Full Resus Chart Telemetry Modal */}
       {selectedChartBay && (
         <Modal
-          open={!!selectedChartBay}
+          open={Boolean(selectedChartBay)}
           onClose={() => setSelectedChartBay(null)}
-          title={`Trauma Resuscitation Chart · ${selectedChartBay.code}`}
+          title={`Trauma resuscitation chart · ${selectedChartBay.code}`}
           description={`Patient: ${selectedChartBay.patient} (${selectedChartBay.id}) · ${selectedChartBay.ageGender}`}
           size="lg"
           color="danger"
           primaryAction={{
-            label: 'Close Chart',
+            label: 'Close chart',
             onClick: () => setSelectedChartBay(null),
           }}
           secondaryAction={{
-            label: 'Transfer to OR Suite',
+            label: 'Transfer to OR suite',
             onClick: () => handleTransferToOr(selectedChartBay),
           }}
         >
           <div className="space-y-4 text-xs pt-1">
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <span className="text-rose-500 font-bold block text-sm">{selectedChartBay.complaint}</span>
-                <p className="text-gray-600 dark:text-gray-400 mt-0.5">
+                <span className="text-rose-600 dark:text-rose-400 font-medium block text-sm">
+                  {selectedChartBay.complaint}
+                </span>
+                <p className={cx('mt-0.5', ORGANIC_SURFACES.textSecondary)}>
                   Attending: <strong>{selectedChartBay.leadDoctor}</strong> · Team: {selectedChartBay.team}
                 </p>
               </div>
@@ -643,50 +716,60 @@ const EmergencyPage = () => {
             </div>
 
             {selectedChartBay.vitals && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
-                  <div className="flex items-center gap-1.5 text-rose-500 font-semibold mb-1">
-                    <FiHeart className="w-3.5 h-3.5" />
-                    <span>Heart Rate</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className={cx('p-3 rounded-2xl border', ORGANIC_SURFACES.raised, ORGANIC_SURFACES.hairline)}>
+                  <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-medium mb-1">
+                    <Heart size={14} strokeWidth={1.5} />
+                    <span>Heart rate</span>
                   </div>
-                  <div className="text-xl font-bold text-rose-500 font-mono">{selectedChartBay.vitals.hr} bpm</div>
-                  <span className="text-gray-400 text-xs">Continuous ECG</span>
+                  <div className={cx(FONT_MONO, 'text-lg font-medium text-rose-600 dark:text-rose-400 tabular-nums')}>
+                    {selectedChartBay.vitals.hr} bpm
+                  </div>
+                  <span className={cx('text-xs', ORGANIC_SURFACES.textMuted)}>Continuous ECG</span>
                 </div>
 
-                <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
-                  <div className="flex items-center gap-1.5 text-purple-500 font-semibold mb-1">
-                    <FiActivity className="w-3.5 h-3.5" />
-                    <span>Blood Pressure</span>
+                <div className={cx('p-3 rounded-2xl border', ORGANIC_SURFACES.raised, ORGANIC_SURFACES.hairline)}>
+                  <div className="flex items-center gap-1.5 text-violet-600 dark:text-violet-400 font-medium mb-1">
+                    <Activity size={14} strokeWidth={1.5} />
+                    <span>Blood pressure</span>
                   </div>
-                  <div className="text-xl font-bold text-gray-900 dark:text-white font-mono">{selectedChartBay.vitals.bp}</div>
-                  <span className="text-gray-400 text-xs">Arterial Line</span>
+                  <div className={cx(FONT_MONO, 'text-lg font-medium tabular-nums', ORGANIC_SURFACES.textPrimary)}>
+                    {selectedChartBay.vitals.bp}
+                  </div>
+                  <span className={cx('text-xs', ORGANIC_SURFACES.textMuted)}>Arterial line</span>
                 </div>
 
-                <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
-                  <div className="flex items-center gap-1.5 text-cyan-500 font-semibold mb-1">
-                    <FiTrendingUp className="w-3.5 h-3.5" />
+                <div className={cx('p-3 rounded-2xl border', ORGANIC_SURFACES.raised, ORGANIC_SURFACES.hairline)}>
+                  <div className="flex items-center gap-1.5 text-cyan-600 dark:text-cyan-400 font-medium mb-1">
+                    <TrendingUp size={14} strokeWidth={1.5} />
                     <span>Pulse SpO2</span>
                   </div>
-                  <div className="text-xl font-bold text-cyan-500 font-mono">{selectedChartBay.vitals.spo2}</div>
-                  <span className="text-gray-400 text-xs">High-Flow O2</span>
+                  <div className={cx(FONT_MONO, 'text-lg font-medium text-cyan-600 dark:text-cyan-400 tabular-nums')}>
+                    {selectedChartBay.vitals.spo2}
+                  </div>
+                  <span className={cx('text-xs', ORGANIC_SURFACES.textMuted)}>High-flow O2</span>
                 </div>
 
-                <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
-                  <div className="flex items-center gap-1.5 text-amber-500 font-semibold mb-1">
-                    <FiShield className="w-3.5 h-3.5" />
-                    <span>GCS Score</span>
+                <div className={cx('p-3 rounded-2xl border', ORGANIC_SURFACES.raised, ORGANIC_SURFACES.hairline)}>
+                  <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-medium mb-1">
+                    <Shield size={14} strokeWidth={1.5} />
+                    <span>GCS score</span>
                   </div>
-                  <div className="text-xl font-bold text-gray-900 dark:text-white font-mono">{selectedChartBay.vitals.gcs}</div>
-                  <span className="text-gray-400 text-xs">Neurological Eye/Verbal/Motor</span>
+                  <div className={cx(FONT_MONO, 'text-lg font-medium tabular-nums', ORGANIC_SURFACES.textPrimary)}>
+                    {selectedChartBay.vitals.gcs}
+                  </div>
+                  <span className={cx('text-xs', ORGANIC_SURFACES.textMuted)}>Neurological score</span>
                 </div>
               </div>
             )}
 
-            <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/60 text-xs space-y-1.5">
-              <span className="font-bold text-gray-900 dark:text-white block">Immediate Resuscitation Protocol Active</span>
-              <ul className="list-disc list-inside text-gray-500 dark:text-gray-400 space-y-0.5">
-                <li>Two 16-gauge peripheral IV lines established; Rapid crystalloid infusion initiated.</li>
-                <li>Stat Trauma Panel &amp; Type/Screen dispatched to blood bank for 2 units packed RBCs.</li>
+            <div className={cx('p-3.5 rounded-2xl border text-xs space-y-1.5', ORGANIC_SURFACES.raised, ORGANIC_SURFACES.hairline)}>
+              <span className={cx('font-medium block', ORGANIC_SURFACES.textPrimary)}>
+                Immediate resuscitation protocol active
+              </span>
+              <ul className={cx('list-disc list-inside space-y-0.5', ORGANIC_SURFACES.textMuted)}>
+                <li>Two 16-gauge peripheral IV lines established; rapid crystalloid infusion initiated.</li>
+                <li>STAT Trauma Panel &amp; Type/Screen dispatched to blood bank for 2 units packed RBCs.</li>
                 <li>Emergency surgical team on standby in Operating Suite 01.</li>
               </ul>
             </div>

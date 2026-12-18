@@ -1,9 +1,16 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, AlignJustify } from 'lucide-react';
+import { ChevronDown, ChevronsUpDown, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import logoSm from '../../assets/logo/logo-sm.png';
-import { cx, SIDEBAR_TRANSITION, FONT_DISPLAY, FONT_MONO, FONT_BODY } from './uihelpers';
-import { menuItems } from './menuconfig';
+import {
+    cx,
+    SIDEBAR_TRANSITION,
+    EASE_ORGANIC,
+    FONT_DISPLAY,
+    FONT_BODY,
+    ORGANIC_SURFACES,
+} from '../../lib/ui-helpers';
+import { menuItems } from '../../config/menu-config';
 
 const Sidebar = ({
     isDark = true,
@@ -25,7 +32,6 @@ const Sidebar = ({
     const isOffscreen = !isLgUp && !mobileSidebar;
     const sidebarX = isOffscreen ? (direction === 'ltr' ? -300 : 300) : 0;
 
-    // Smooth motion variants for label text reveal
     const textXOffset = direction === 'rtl' ? 6 : -6;
     const labelMotion = {
         animate: {
@@ -33,10 +39,33 @@ const Sidebar = ({
             x: isSidebarExpanded ? 0 : textXOffset,
         },
         transition: {
-            duration: isSidebarExpanded ? 0.24 : 0.16,
-            ease: [0.32, 0.72, 0, 1],
+            duration: isSidebarExpanded ? 0.22 : 0.16,
+            ease: EASE_ORGANIC,
         },
     };
+
+    const navRowBase =
+        'relative flex items-center w-full h-10 px-3 rounded-full border transition-colors duration-150 group cursor-pointer text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+
+    const navRowInactive = isDark
+        ? 'border-transparent text-stone-300 hover:text-white hover:bg-white/10 hover:border-white/10'
+        : 'border-transparent text-stone-600 hover:text-stone-950 hover:bg-white/65 hover:border-white/70';
+
+    const navRowActive = 'bg-primary border-primary text-white shadow-xs';
+    const navRowParentActive =
+        'bg-primary/15 border-primary/30 text-primary-700 dark:text-primary-300';
+
+    const iconSlotClass = (isActive = false, isParentActive = false) =>
+        cx(
+            'w-6 h-6 shrink-0 flex items-center justify-center transition-colors duration-150',
+            isActive
+                ? 'text-white'
+                : isParentActive
+                    ? 'text-primary-700 dark:text-primary-300'
+                    : isDark
+                        ? 'text-stone-400 group-hover:text-primary-300'
+                        : 'text-stone-500 group-hover:text-primary-700'
+        );
 
     return (
         <motion.aside
@@ -49,170 +78,168 @@ const Sidebar = ({
             transition={SIDEBAR_TRANSITION}
             data-lenis-prevent
             className={cx(
-                'fixed z-50 lg:z-40 flex flex-col select-none overflow-hidden backdrop-blur-2xl',
-                'top-0 bottom-0 h-screen',
+                'fixed z-50 lg:z-40 flex flex-col select-none overflow-hidden top-0 bottom-0 h-screen transition-colors duration-200 backdrop-blur-2xl shadow-xs',
                 direction === 'ltr' ? 'left-0 border-r' : 'right-0 border-l',
-                isDark
-                    ? 'bg-transparent border-white/10 text-white'
-                    : 'bg-transparent border-slate-200/60 text-slate-800'
+                isDark ? 'bg-stone-950/30 text-stone-100' : 'bg-white/25 text-stone-900',
+                ORGANIC_SURFACES.hairline,
+                ORGANIC_SURFACES.glassRim
             )}
         >
-            <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-                <div className={cx("absolute top-0 bottom-0 w-px bg-gradient-to-b", direction === 'ltr' ? 'right-0' : 'left-0', isDark ? 'from-white/30 via-white/10 to-transparent' : 'from-white/90 via-white/40 to-transparent')} />
-                <div className={cx("absolute top-0 left-0 right-0 h-px", isDark ? "bg-white/20" : "bg-white/80")} />
-                <div className={cx("absolute inset-0 bg-gradient-to-b opacity-30", isDark ? "from-white/10 via-transparent to-transparent" : "from-white/50 via-transparent to-transparent")} />
-            </div>
-
-            {isDark && (
-                <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-                    <div className="absolute -top-16 -left-10 w-48 h-48 rounded-full bg-primary/10 blur-3xl transition-colors duration-500" />
-                    <div className="absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-primary/15 blur-3xl transition-colors duration-500" />
-                </div>
-            )}
-
-            <div className={cx('relative h-16 flex items-center px-3.5 shrink-0 border-b overflow-hidden', isDark ? 'border-white/10' : 'border-slate-200/60')}>
-                <div className="flex items-center flex-1 min-w-0">
-                    <div className="relative shrink-0 group cursor-pointer" onClick={() => goTo && goTo('/')}>
-                        <img
-                            src={logoSm}
-                            alt="CarePulse Logo"
-                            className="w-9 h-9 rounded-xl object-contain transition-all duration-300 group-hover:scale-105"
-                        />
-                    </div>
+            {/* Brand Header */}
+            <div
+                className={cx(
+                    'relative h-16 flex items-center px-3 shrink-0 overflow-hidden border-b',
+                    ORGANIC_SURFACES.hairline
+                )}
+            >
+                <button
+                    type="button"
+                    onClick={() => goTo && goTo('/')}
+                    className="flex items-center w-full px-2 py-1.5 rounded-xl text-start cursor-pointer transition-opacity duration-150 hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                    <img
+                        src={logoSm}
+                        alt="PulseCare"
+                        className="w-7 h-7 shrink-0 object-contain"
+                    />
 
                     {isSidebarExpanded && (
-                        <div
-                            className="ms-3 flex-1 flex flex-col justify-center cursor-pointer min-w-0"
-                            onClick={() => goTo && goTo('/')}
-                        >
-                            <div className="flex items-center gap-1.5">
-                                <span className={cx(FONT_DISPLAY, 'text-base font-bold tracking-tight text-slate-900 dark:text-white truncate')}>
-                                    CarePulse
+                        <div className="ms-2.5 flex-1 flex items-center justify-between gap-2 min-w-0">
+                            <div className="min-w-0">
+                                <span
+                                    className={cx(
+                                        FONT_DISPLAY,
+                                        'text-base font-semibold tracking-tight leading-none block truncate',
+                                        ORGANIC_SURFACES.textPrimary
+                                    )}
+                                >
+                                    PulseCare
                                 </span>
-                                <span className="px-1.5 py-0.5 text-xs font-mono font-bold rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 leading-none shrink-0">
-                                    PRO
+                                <span className="text-xs leading-none mt-1 block truncate text-stone-500 dark:text-stone-400">
+                                    Clinical console
                                 </span>
                             </div>
-                            <span className={cx(FONT_MONO, 'text-xs tracking-wider uppercase font-semibold leading-none mt-1 truncate',
-                                isDark ? 'text-zinc-400' : 'text-slate-500')}>
-                                Hospital &amp; Clinical
-                            </span>
                         </div>
                     )}
-                </div>
+                </button>
             </div>
 
-            <nav aria-label="Sidebar Menu" data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 flex flex-col gap-1 drawer-scroll scrollbar-none">
+            {/* Navigation Menu */}
+            <nav
+                aria-label="Sidebar Menu"
+                data-lenis-prevent
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 flex flex-col gap-1 drawer-scroll scrollbar-none"
+            >
                 {menuItems.map((item, index) => {
                     if (item.section) {
-                        const sectionTitle = typeof item.section === 'string' ? item.section : (item.title || '');
+                        const sectionTitle = typeof item.section === 'string' ? item.section : item.title || '';
                         return (
-                            <div key={`section-${index}`} className="pt-3 pb-1 first:pt-1">
+                            <div key={`section-${index}`} className="pt-4 pb-1 first:pt-0">
                                 {isSidebarExpanded ? (
-                                    <div className="px-3 py-1 flex items-center justify-between">
-                                        <span className={cx(FONT_MONO, 'text-xs font-bold uppercase tracking-wider block shrink-0',
-                                            isDark ? 'text-zinc-400' : 'text-slate-500')}>
-                                            {sectionTitle}
-                                        </span>
-                                        <div className={cx('flex-1 ms-3 h-px', isDark ? 'bg-white/10' : 'bg-slate-200')} />
-                                    </div>
+                                    <span className="px-3 text-xs leading-4 font-medium block truncate text-stone-500 dark:text-stone-400">
+                                        {sectionTitle}
+                                    </span>
                                 ) : (
-                                    <div className={cx('w-6 h-px mx-auto my-2', isDark ? 'bg-white/10' : 'bg-black/10')} />
+                                    <div
+                                        className={cx(
+                                            'w-5 h-px mx-auto my-2',
+                                            isDark ? 'bg-white/15' : 'bg-stone-400/40'
+                                        )}
+                                    />
                                 )}
                             </div>
                         );
                     }
 
                     const hasActiveChild = item.submenu?.some((sub) => sub.path === location.pathname);
-                    const isExpanded = expandedMenus[item.title] !== undefined
-                        ? Boolean(expandedMenus[item.title])
-                        : hasActiveChild;
+                    const isExpanded =
+                        expandedMenus[item.title] !== undefined
+                            ? Boolean(expandedMenus[item.title])
+                            : hasActiveChild;
+
+                    const labelWrapperClass = cx(
+                        'overflow-hidden whitespace-nowrap flex items-center justify-between',
+                        isSidebarExpanded ? 'ms-2.5 flex-1' : 'w-0 ms-0'
+                    );
 
                     if (item.external) {
                         return (
-                            <a key={item.path || `nav-${index}`}
+                            <a
+                                key={item.path || `nav-${index}`}
                                 href={item.path}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                                className={cx(navRowBase, navRowInactive)}
                             >
-                                <div className={cx(
-                                    'relative flex items-center w-full h-11 px-3 rounded-xl transition-all duration-200 group cursor-pointer text-start',
-                                    isDark
-                                        ? 'text-white/60 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/5'
-                                        : 'text-slate-500 hover:text-slate-900 hover:bg-black/5 border border-transparent hover:border-black/10'
-                                )}>
-                                    <span className={cx(
-                                        'w-5 h-5 shrink-0 flex items-center justify-center transition-colors duration-200',
-                                        isDark ? 'text-white/50 group-hover:text-white' : 'text-slate-400 group-hover:text-slate-700'
-                                    )}>
-                                        {item.icon}
+                                <span className={iconSlotClass(false, false)}>{item.icon}</span>
+                                <motion.div
+                                    initial={false}
+                                    {...labelMotion}
+                                    className={labelWrapperClass}
+                                >
+                                    <span className={cx(FONT_BODY, 'text-sm truncate font-normal')}>
+                                        {item.title}
                                     </span>
-                                    <motion.div initial={false} {...labelMotion}
-                                        className="overflow-hidden whitespace-nowrap ms-3 flex-1 flex items-center justify-between">
-                                        <span className={cx(FONT_BODY, 'text-sm truncate font-normal')}>
-                                            {item.title}
+                                    {item.badge && (
+                                        <span className="ms-2 text-xs font-mono tabular-nums text-stone-400 dark:text-stone-500">
+                                            {item.badge}
                                         </span>
-                                        {item.badge && (
-                                            <span className="ms-2 px-1.5 py-0.5 text-xs font-mono font-bold rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 leading-none">
-                                                {item.badge}
-                                            </span>
-                                        )}
-                                    </motion.div>
-                                </div>
+                                    )}
+                                </motion.div>
                             </a>
                         );
                     }
+
                     if (!item.submenu) {
                         return (
-                            <NavLink key={item.path || `nav-${index}`}
+                            <NavLink
+                                key={item.path || `nav-${index}`}
                                 to={item.path}
                                 onClick={() => goTo && goTo(item.path)}
-                                className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                                className="block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                             >
                                 {({ isActive }) => (
-                                    <div className={cx(
-                                        'relative flex items-center w-full h-11 px-3 rounded-xl transition-all duration-200 group cursor-pointer text-start',
-                                        isActive
-                                            ? isDark
-                                                ? 'bg-white/10 border border-white/15 text-white shadow-sm backdrop-blur-md'
-                                                : 'bg-slate-900/10 border border-slate-900/10 text-slate-900 shadow-sm font-medium'
-                                            : isDark
-                                                ? 'text-white/60 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/5'
-                                                : 'text-slate-500 hover:text-slate-900 hover:bg-black/5 border border-transparent hover:border-black/10'
-                                    )}>
-                                        <span className={cx(
-                                            'w-5 h-5 shrink-0 flex items-center justify-center transition-colors duration-200',
-                                            isActive
-                                                ? isDark ? 'text-white' : 'text-slate-900'
-                                                : isDark ? 'text-white/50 group-hover:text-white' : 'text-slate-400 group-hover:text-slate-700'
-                                        )}>
-                                            {item.icon}
-                                        </span>
+                                    <div
+                                        className={cx(
+                                            navRowBase,
+                                            isActive ? navRowActive : navRowInactive
+                                        )}
+                                    >
+                                        <span className={iconSlotClass(isActive, false)}>{item.icon}</span>
 
                                         <motion.div
                                             initial={false}
                                             {...labelMotion}
-                                            className="overflow-hidden whitespace-nowrap ms-3 flex-1 flex items-center justify-between"
+                                            className={labelWrapperClass}
                                         >
-                                            <span className={cx(FONT_BODY, 'text-sm truncate', isActive ? 'font-semibold' : 'font-normal')}>
+                                            <span
+                                                className={cx(
+                                                    FONT_BODY,
+                                                    'text-sm truncate',
+                                                    isActive ? 'font-medium' : 'font-normal'
+                                                )}
+                                            >
                                                 {item.title}
                                             </span>
-                                            <div className="flex items-center gap-1.5 ms-2 shrink-0">
-                                                {item.badge && (
-                                                    <span className={cx(
-                                                        "px-1.5 py-0.5 text-xs font-mono font-bold rounded-md leading-none",
+                                            {item.badge && (
+                                                <span
+                                                    className={cx(
+                                                        'ms-2 inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-full shrink-0',
                                                         isActive
-                                                            ? "bg-white/20 text-white"
-                                                            : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                                                    )}>
-                                                        {item.badge}
-                                                    </span>
-                                                )}
-                                                {isActive && (
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-white/80 shadow-sm" aria-hidden="true" />
-                                                )}
-                                            </div>
+                                                            ? 'bg-white/20 text-white'
+                                                            : 'bg-primary/15 text-primary-700 dark:text-primary-300'
+                                                    )}
+                                                >
+                                                    <span
+                                                        className={cx(
+                                                            'w-1.5 h-1.5 rounded-full',
+                                                            isActive ? 'bg-white' : 'bg-primary'
+                                                        )}
+                                                        aria-hidden="true"
+                                                    />
+                                                    <span>{item.badge}</span>
+                                                </span>
+                                            )}
                                         </motion.div>
                                     </div>
                                 )}
@@ -220,7 +247,6 @@ const Sidebar = ({
                         );
                     }
 
-                    // Collapsible dropdown menu
                     return (
                         <div key={`dropdown-${item.title || index}`}>
                             <button
@@ -229,28 +255,36 @@ const Sidebar = ({
                                 aria-haspopup="true"
                                 onClick={() => toggleMenu && toggleMenu(item.title)}
                                 className={cx(
-                                    'relative flex items-center w-full h-11 px-3 rounded-xl transition-all duration-200 group focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 cursor-pointer text-start',
-                                    isDark
-                                        ? 'text-white/60 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/5'
-                                        : 'text-slate-500 hover:text-slate-900 hover:bg-black/5 border border-transparent hover:border-black/10'
+                                    navRowBase,
+                                    hasActiveChild ? navRowParentActive : navRowInactive
                                 )}
                             >
-                                <span className={cx('w-5 h-5 shrink-0 flex items-center justify-center transition-colors', isDark ? 'text-white/50 group-hover:text-white' : 'text-slate-400 group-hover:text-slate-700')}>
-                                    {item.icon}
-                                </span>
+                                <span className={iconSlotClass(false, hasActiveChild)}>{item.icon}</span>
 
                                 <motion.div
                                     initial={false}
                                     {...labelMotion}
-                                    className="overflow-hidden whitespace-nowrap ms-3 flex-1 flex items-center justify-between"
+                                    className={labelWrapperClass}
                                 >
-                                    <span className={cx(FONT_BODY, 'text-sm truncate font-normal')}>
+                                    <span
+                                        className={cx(
+                                            FONT_BODY,
+                                            'text-sm truncate',
+                                            hasActiveChild ? 'font-medium' : 'font-normal'
+                                        )}
+                                    >
                                         {item.title}
                                     </span>
                                     <ChevronDown
-                                        size={14}
-                                        className={cx('transition-transform duration-300 shrink-0 ms-2', isExpanded ? 'rotate-180' : 'rotate-0',
-                                            isDark ? 'text-white/40' : 'text-slate-400')}
+                                        size={16}
+                                        strokeWidth={1.5}
+                                        className={cx(
+                                            'transition-transform duration-200 shrink-0 ms-2',
+                                            isExpanded ? 'rotate-180' : 'rotate-0',
+                                            hasActiveChild
+                                                ? 'text-primary-700 dark:text-primary-300'
+                                                : ORGANIC_SURFACES.textMuted
+                                        )}
                                         aria-hidden="true"
                                     />
                                 </motion.div>
@@ -262,41 +296,40 @@ const Sidebar = ({
                                         initial={{ height: 0, opacity: 0 }}
                                         animate={{ height: 'auto', opacity: 1 }}
                                         exit={{ height: 0, opacity: 0 }}
-                                        transition={{ duration: 0.25, ease: 'easeInOut' }}
+                                        transition={{ duration: 0.22, ease: EASE_ORGANIC }}
                                         className="overflow-hidden"
                                     >
-                                        <div className={cx(
-                                            'ms-6 border-s ps-3 mt-1 flex flex-col gap-0.5 pb-1',
-                                            isDark ? 'border-white/10' : 'border-slate-200'
-                                        )}>
+                                        <div
+                                            className={cx(
+                                                'ms-6 border-s ps-2.5 mt-1 mb-1 flex flex-col gap-0.5',
+                                                ORGANIC_SURFACES.hairline
+                                            )}
+                                        >
                                             {item.submenu.map((sub, sIdx) => (
                                                 <NavLink
                                                     key={sub.path || `sub-${sIdx}`}
                                                     to={sub.path}
                                                     onClick={() => goTo && goTo(sub.path)}
-                                                    className="block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                                                    className="block rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                                 >
                                                     {({ isActive }) => (
-                                                        <div className={cx(
-                                                            'relative px-3 py-2 rounded-lg text-sm transition-all duration-200 text-start',
-                                                            isActive
-                                                                ? isDark
-                                                                    ? 'text-white bg-white/10 font-medium'
-                                                                    : 'text-slate-900 bg-black/5 font-medium'
-                                                                : isDark
-                                                                    ? 'text-white/50 hover:text-white hover:bg-white/5'
-                                                                    : 'text-slate-500 hover:text-slate-800 hover:bg-black/5'
-                                                        )}>
+                                                        <div
+                                                            className={cx(
+                                                                'relative h-8 px-3 rounded-full flex items-center justify-between text-xs transition-colors duration-150 text-start',
+                                                                isActive
+                                                                    ? 'text-primary-700 dark:text-primary-300 bg-primary/15 font-medium'
+                                                                    : isDark
+                                                                        ? 'text-stone-400 hover:text-white hover:bg-white/10'
+                                                                        : 'text-stone-600 hover:text-stone-950 hover:bg-white/65'
+                                                            )}
+                                                        >
+                                                            <span className="truncate">{sub.title}</span>
                                                             {isActive && (
                                                                 <span
-                                                                    className={cx(
-                                                                        'absolute start-0 top-1/2 -translate-y-1/2 w-0.5 h-3 ltr:rounded-r-full rtl:rounded-l-full',
-                                                                        isDark ? 'bg-white' : 'bg-slate-900'
-                                                                    )}
+                                                                    className="w-1.5 h-1.5 rounded-full bg-primary shrink-0"
                                                                     aria-hidden="true"
                                                                 />
                                                             )}
-                                                            {sub.title}
                                                         </div>
                                                     )}
                                                 </NavLink>
@@ -310,42 +343,88 @@ const Sidebar = ({
                 })}
             </nav>
 
-            {/* User Profile Footer Section */}
-            <div className={cx(
-                'mt-auto p-3 border-t overflow-hidden shrink-0 backdrop-blur-md',
-                isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50/50'
-            )}>
+            {/* Shift Highlight Card (visible when expanded) */}
+            {isSidebarExpanded && (
+                <div className="px-3 pb-2.5 shrink-0">
+                    <div
+                        className={cx(
+                            'p-3.5 rounded-2xl border backdrop-blur-xl',
+                            ORGANIC_SURFACES.glassRim,
+                            isDark
+                                ? 'bg-primary/15 border-primary/25'
+                                : 'bg-primary/10 border-primary/25 shadow-xs'
+                        )}
+                    >
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-medium text-stone-900 dark:text-stone-100">
+                                Day shift coverage
+                            </span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                        </div>
+                        <p className="text-xs text-stone-600 dark:text-stone-300 mt-1 leading-relaxed">
+                            48 specialists on duty across 6 active hospital units.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => goTo && goTo('/emergency')}
+                            className="mt-3 w-full h-8 rounded-full bg-primary text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
+                        >
+                            <span>Emergency board</span>
+                            <ArrowUpRight size={14} strokeWidth={1.75} />
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* User Profile Footer */}
+            <div className={cx('p-3 border-t overflow-hidden shrink-0', ORGANIC_SURFACES.hairline)}>
                 <button
                     type="button"
                     onClick={() => goTo && goTo('/settings')}
                     aria-label="Open facility and account settings"
                     className={cx(
-                        'w-full flex items-center gap-3 p-1.5 rounded-2xl transition-colors duration-200 cursor-pointer group',
-                        isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'
+                        'w-full flex items-center p-1.5 rounded-full border transition-colors duration-150 cursor-pointer group backdrop-blur-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                        ORGANIC_SURFACES.glassRim,
+                        isDark
+                            ? 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-primary/40'
+                            : 'bg-white/45 border-white/70 hover:bg-white/70 hover:border-primary/40 shadow-xs'
                     )}
                 >
                     <div className="relative shrink-0">
-                        <div className="w-9 h-9 rounded-xl bg-linear-to-br from-emerald-500 via-teal-500 to-cyan-500 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-emerald-500/30">
-                            Dr
+                        <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-medium">
+                            SM
                         </div>
-                        <span className="absolute bottom-0 end-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-dark-surface" />
+                        <span
+                            className={cx(
+                                'absolute -bottom-0.5 -end-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2',
+                                isDark ? 'ring-stone-950' : 'ring-white'
+                            )}
+                            aria-hidden="true"
+                        />
                     </div>
+
                     <motion.div
                         initial={false}
                         {...labelMotion}
-                        className="overflow-hidden whitespace-nowrap flex-1 flex items-center justify-between text-start"
+                        className={cx(
+                            'overflow-hidden whitespace-nowrap flex items-center justify-between text-start',
+                            isSidebarExpanded ? 'ms-2.5 pe-1.5 flex-1' : 'w-0 ms-0'
+                        )}
                     >
                         <div className="min-w-0 pe-2">
-                            <p className="text-sm font-semibold truncate dark:text-white leading-tight">
+                            <p className={cx('text-xs font-medium truncate leading-tight', ORGANIC_SURFACES.textPrimary)}>
                                 Dr. Sarah Mitchell
                             </p>
-                            <p className="text-xs dark:text-white/50 truncate leading-tight mt-0.5">
-                                Chief Medical Officer · #CP-9082
+                            <p className={cx('text-xs truncate leading-tight mt-0.5', ORGANIC_SURFACES.textMuted)}>
+                                Chief Medical Officer
                             </p>
                         </div>
-                        <div className="dark:text-white/50 group-hover:text-white shrink-0">
-                            <AlignJustify size={16} />
-                        </div>
+                        <ChevronsUpDown
+                            size={16}
+                            strokeWidth={1.5}
+                            className={cx('shrink-0 transition-colors group-hover:text-primary', ORGANIC_SURFACES.textMuted)}
+                            aria-hidden="true"
+                        />
                     </motion.div>
                 </button>
             </div>

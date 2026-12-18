@@ -3,7 +3,7 @@ import { flushSync } from "react-dom"
 
 const EXPO_OUT = "cubic-bezier(0.25, 0.8, 0.25, 1)"
 const STYLE_ID = "theme-transition-styles"
-const DEFAULT_PRIMARY = "#22c55e"
+const DEFAULT_PRIMARY = "#0369a1"
 
 const ThemeContext = createContext(undefined)
 
@@ -58,12 +58,12 @@ const ensureCircleBlurTransitionStyles = () => {
     ::view-transition-new(root) {
       mask: url('${svg}') top right / 0 0 no-repeat;
       -webkit-mask: url('${svg}') top right / 0 0 no-repeat;
-      animation: carepulse-theme-reveal 1.2s ${EXPO_OUT} both;
+      animation: pulsecare-theme-reveal 1.2s ${EXPO_OUT} both;
       transform-origin: top right;
       z-index: 2;
     }
     ::view-transition-old(root) { animation: none; z-index: 1; }
-    @keyframes carepulse-theme-reveal {
+    @keyframes pulsecare-theme-reveal {
       from { mask-size: 0 0; -webkit-mask-size: 0 0; }
       to { mask-size: 350vmax 350vmax; -webkit-mask-size: 350vmax 350vmax; }
     }

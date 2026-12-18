@@ -1,4 +1,4 @@
-import React from 'react';
+import { cx, ORGANIC_SURFACES } from '../../lib/ui-helpers';
 
 const Table = ({
   columns = [],
@@ -14,26 +14,33 @@ const Table = ({
   const getAlignClass = (align) => {
     switch (align) {
       case 'right':
-        return 'text-right';
+      case 'end':
+        return 'text-end';
       case 'center':
         return 'text-center';
       default:
-        return 'text-left';
+        return 'text-start';
     }
   };
 
   return (
-    <div className={`w-full overflow-hidden ${className}`}>
+    <div className={cx('w-full overflow-hidden', className)}>
       <div className="w-full overflow-x-auto">
-        <table className="w-full text-sm text-left border-collapse">
+        <table className="w-full text-sm text-start border-collapse">
           <thead>
             <tr
-              className={`border-b border-gray-200 dark:border-gray-800 bg-gray-50/75 dark:bg-gray-900/50 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 ${headerClassName}`}
+              className={cx(
+                'border-b text-xs font-medium',
+                'bg-white/40 dark:bg-white/5',
+                ORGANIC_SURFACES.hairline,
+                ORGANIC_SURFACES.textMuted,
+                headerClassName
+              )}
             >
               {columns.map((col, idx) => (
                 <th
                   key={`${col.key || idx}`}
-                  className={`${cellPadding} ${getAlignClass(col.align)} ${col.className || ''}`}
+                  className={cx(cellPadding, getAlignClass(col.align), 'whitespace-nowrap', col.className)}
                 >
                   {col.title}
                 </th>
@@ -41,20 +48,22 @@ const Table = ({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-gray-200 dark:divide-gray-800 text-gray-700 dark:text-gray-300">
+          <tbody className={cx('divide-y divide-stone-200/60 dark:divide-white/10', ORGANIC_SURFACES.textSecondary)}>
             {data.length > 0 ? (
               data.map((row, rowIndex) => (
                 <tr
                   key={row[rowKey] ?? rowIndex}
                   onClick={() => onRowClick?.(row)}
-                  className={`transition-colors hover:bg-gray-50/80 dark:hover:bg-gray-800/50 ${
-                    onRowClick ? 'cursor-pointer' : ''
-                  } ${rowClassName}`}
+                  className={cx(
+                    'transition-colors duration-150 hover:bg-primary/5 dark:hover:bg-white/5',
+                    onRowClick && 'cursor-pointer',
+                    rowClassName
+                  )}
                 >
                   {columns.map((col, colIndex) => (
                     <td
                       key={`${col.key || colIndex}`}
-                      className={`${cellPadding} ${getAlignClass(col.align)} ${col.className || ''}`}
+                      className={cx(cellPadding, getAlignClass(col.align), col.className)}
                     >
                       {col.render ? col.render(row[col.key], row, rowIndex) : row[col.key]}
                     </td>
@@ -65,7 +74,7 @@ const Table = ({
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="px-4 py-12 text-center text-sm text-gray-500 dark:text-gray-400"
+                  className={cx('px-4 py-12 text-center text-sm', ORGANIC_SURFACES.textMuted)}
                 >
                   {emptyMessage}
                 </td>

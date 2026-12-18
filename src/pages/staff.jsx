@@ -1,20 +1,32 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import {
+  Home,
+  Plus,
+  Phone,
+  Mail,
+  Calendar,
+  Users,
+  Activity,
+  Clock,
+  CheckCircle2,
+  Shield,
+} from 'lucide-react';
 import Card from '../components/ui/card';
 import Badges from '../components/ui/badges';
 import Breadcrumb from '../components/ui/breadcrumbs';
 import Avatar from '../components/ui/avatars';
 import Modal from '../components/ui/modals';
+import Button from '../components/ui/buttons';
+import Input from '../components/ui/input';
 import { toast } from '../context/toast-context';
-import { FiHome, FiSearch, FiPlus, FiPhone, FiMail, FiCalendar, FiUsers, FiActivity, FiClock, FiCheckCircle, FiShield, } from 'react-icons/fi';
 import avatar1 from '../assets/user/1.png';
 import avatar2 from '../assets/user/2.png';
 import avatar3 from '../assets/user/3.png';
 import avatar4 from '../assets/user/4.png';
 import avatar5 from '../assets/user/5.png';
 import avatar6 from '../assets/user/6.png';
-const avatar7 = avatar1;
-const avatar8 = avatar2;
-import staffData from '../mokdata/staff.json';
+import staffData from '../mockdata/staff.json';
+import { cx, FONT_DISPLAY, FONT_MONO, ORGANIC_SURFACES } from '../lib/ui-helpers';
 
 const avatarMap = {
   'avatar-1': avatar1,
@@ -23,8 +35,8 @@ const avatarMap = {
   'avatar-4': avatar4,
   'avatar-5': avatar5,
   'avatar-6': avatar6,
-  'avatar-7': avatar7,
-  'avatar-8': avatar8,
+  'avatar-7': avatar1,
+  'avatar-8': avatar2,
 };
 
 const initialStaffMembers = staffData.staffMembers.map((doc) => ({
@@ -43,7 +55,6 @@ const StaffPage = () => {
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
 
-  // New Staff Registration form state
   const [newStaff, setNewStaff] = useState({
     name: '',
     role: '',
@@ -56,7 +67,7 @@ const StaffPage = () => {
   const handlePageDoctor = (doc) => {
     setPagedDoctors((prev) => ({ ...prev, [doc.id]: true }));
     toast.info(`Radio pager alert broadcasted to ${doc.name} at ${doc.room}.`, {
-      title: 'Physician Radio Paged',
+      title: 'Physician radio paged',
     });
     setTimeout(() => {
       setPagedDoctors((prev) => ({ ...prev, [doc.id]: false }));
@@ -64,7 +75,7 @@ const StaffPage = () => {
   };
 
   const handleAddStaffSubmit = (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     if (!newStaff.name.trim() || !newStaff.role.trim()) {
       toast.error('Please specify both the doctor name and clinical role.');
       return;
@@ -83,7 +94,7 @@ const StaffPage = () => {
       patientsCount: Math.floor(Math.random() * 12) + 2,
       shift: '07:00 - 19:00',
       room: newStaff.room.trim() || 'General Care Ward',
-      email: `${newStaff.name.toLowerCase().replace(/[^a-z]/g, '')}@carepulse.health`,
+      email: `${newStaff.name.toLowerCase().replace(/[^a-z]/g, '')}@pulsecare.health`,
       phone: newStaff.phone.trim() || '+1 (555) 234-9988',
       specialties: newStaff.specialties
         ? newStaff.specialties.split(',').map((s) => s.trim()).filter(Boolean)
@@ -101,18 +112,19 @@ const StaffPage = () => {
       specialties: '',
     });
     toast.success(`${created.name} registered to ${created.department} department roster!`, {
-      title: 'Staff Member Enrolled',
+      title: 'Staff member enrolled',
     });
   };
 
   const filteredStaff = useMemo(() => {
+    const q = search.toLowerCase();
     return staffList.filter((doc) => {
       const matchSearch =
-        doc.name.toLowerCase().includes(search.toLowerCase()) ||
-        doc.role.toLowerCase().includes(search.toLowerCase()) ||
-        doc.department.toLowerCase().includes(search.toLowerCase()) ||
-        doc.id.toLowerCase().includes(search.toLowerCase()) ||
-        doc.specialties.some((s) => s.toLowerCase().includes(search.toLowerCase()));
+        doc.name.toLowerCase().includes(q) ||
+        doc.role.toLowerCase().includes(q) ||
+        doc.department.toLowerCase().includes(q) ||
+        doc.id.toLowerCase().includes(q) ||
+        doc.specialties.some((s) => s.toLowerCase().includes(q));
 
       const matchDept = selectedDept === 'All' || doc.department === selectedDept;
       const matchStatus = selectedStatus === 'All' || doc.status === selectedStatus;
@@ -129,123 +141,146 @@ const StaffPage = () => {
     return { total, onDuty, inSurgery, onCall };
   }, [staffList]);
 
+  const kpiCards = [
+    {
+      label: 'Total staff roster',
+      value: `${kpiData.total} active`,
+      sub: '+4 onboarding',
+      subClass: 'text-emerald-600 dark:text-emerald-400',
+      icon: Users,
+      box: 'bg-primary/15 border-primary/25 text-primary-700 dark:text-primary-300',
+    },
+    {
+      label: 'On shift now',
+      value: `${kpiData.onDuty} staff`,
+      sub: '100% floor coverage',
+      subClass: 'text-cyan-600 dark:text-cyan-400',
+      icon: CheckCircle2,
+      box: 'bg-cyan-500/15 border-cyan-500/25 text-cyan-700 dark:text-cyan-300',
+    },
+    {
+      label: 'In surgery / ICU',
+      value: `${kpiData.inSurgery} specialists`,
+      sub: '6 OR suites engaged',
+      subClass: 'text-rose-600 dark:text-rose-400',
+      icon: Activity,
+      box: 'bg-rose-500/15 border-rose-500/25 text-rose-700 dark:text-rose-300',
+    },
+    {
+      label: 'On call standby',
+      value: `${kpiData.onCall} physicians`,
+      sub: 'Response under 15m',
+      subClass: 'text-amber-600 dark:text-amber-400',
+      icon: Clock,
+      box: 'bg-amber-500/15 border-amber-500/25 text-amber-700 dark:text-amber-300',
+    },
+  ];
+
   return (
-    <div className="p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 max-w-full overflow-hidden">
+    <div className="px-4 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-6 space-y-5 max-w-full">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white truncate">
-            Physicians & Medical Staff Directory
+          <h1
+            className={cx(
+              FONT_DISPLAY,
+              'text-2xl sm:text-3xl font-medium tracking-tight leading-tight truncate',
+              ORGANIC_SURFACES.textPrimary
+            )}
+          >
+            Physicians &amp; medical staff
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            Roster of on-duty surgeons, resident doctors, attending physicians, and specialized clinical staff
+          <p className={cx('mt-1 text-sm', ORGANIC_SURFACES.textMuted)}>
+            Roster of on-duty surgeons, attending physicians, resident doctors, and clinical specialists
           </p>
         </div>
 
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full sm:w-auto shrink-0">
-          <button
-            type="button"
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Button
+            variant="glass"
+            color="secondary"
+            size="sm"
+            rounded="full"
+            leftIcon={<Calendar size={15} strokeWidth={1.5} />}
             onClick={() => setShowScheduleModal(true)}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap"
           >
-            <FiCalendar className="w-3.5 h-3.5 shrink-0" />
-            <span>Shift Schedule</span>
-          </button>
-          <button
-            type="button"
+            Shift schedule
+          </Button>
+          <Button
+            variant="solid"
+            intent="primary"
+            size="sm"
+            rounded="full"
+            leftIcon={<Plus size={15} strokeWidth={1.75} />}
             onClick={() => setShowAddModal(true)}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-all shadow-sm shadow-primary/25 cursor-pointer whitespace-nowrap"
           >
-            <FiPlus className="w-3.5 h-3.5 shrink-0" />
-            <span>Add Staff Member</span>
-          </button>
+            Add staff member
+          </Button>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1 scrollbar-none">
-        <Breadcrumb
-          items={[
-            { label: 'Home', href: '/', icon: <FiHome className="w-3.5 h-3.5" /> },
-            { label: 'Hospital Operations' },
-            { label: 'Physicians & Staff' },
-          ]}
-        />
-      </div>
+      <Breadcrumb
+        items={[
+          { label: 'Home', href: '/', icon: <Home size={14} strokeWidth={1.5} /> },
+          { label: 'Hospital operations' },
+          { label: 'Physicians & staff' },
+        ]}
+      />
 
       {/* KPI Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">Total Staff Roster</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">{kpiData.total} Active</div>
-            <span className="text-xs text-emerald-500 font-semibold truncate block">+4 onboarding</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-            <FiUsers className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">On Shift Now</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">{kpiData.onDuty} Staff</div>
-            <span className="text-xs text-cyan-500 font-semibold truncate block">100% floor coverage</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0 border border-cyan-500/20">
-            <FiCheckCircle className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">In Surgery / ICU</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">{kpiData.inSurgery} Specialists</div>
-            <span className="text-xs text-rose-500 font-semibold truncate block">6 OR suites engaged</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0 border border-rose-500/20">
-            <FiActivity className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">On Call Standby</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">{kpiData.onCall} Physicians</div>
-            <span className="text-xs text-amber-500 font-semibold truncate block">Response under 15m</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20">
-            <FiClock className="w-5 h-5" />
-          </div>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {kpiCards.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Card key={item.label} padding="p-4" innerClassName="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className={cx('text-xs font-medium block truncate', ORGANIC_SURFACES.textMuted)}>
+                  {item.label}
+                </span>
+                <div className={cx('text-xl font-medium tracking-tight tabular-nums mt-0.5 truncate', ORGANIC_SURFACES.textPrimary)}>
+                  {item.value}
+                </div>
+                <span className={cx('text-xs font-medium block truncate mt-0.5', item.subClass)}>
+                  {item.sub}
+                </span>
+              </div>
+              <div className={cx('w-10 h-10 rounded-xl border flex items-center justify-center shrink-0', item.box)}>
+                <Icon size={18} strokeWidth={1.5} />
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
       {/* Directory Filter Bar */}
-      <Card className="p-3.5 sm:p-4 space-y-3 sm:space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-          {/* Search Input */}
-          <div className="relative w-full lg:w-80 shrink-0">
-            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
+      <Card padding="p-4" innerClassName="space-y-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+          <div className="w-full lg:w-80 shrink-0">
+            <Input
+              type="search"
+              size="sm"
+              clearable
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by physician, specialty, ID..."
-              className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
             />
           </div>
 
-          {/* Status Filter */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none -mx-1 px-1 sm:mx-0 sm:px-0">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium shrink-0 mr-1">Status:</span>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
+            <span className={cx('text-xs font-medium me-1 shrink-0', ORGANIC_SURFACES.textMuted)}>
+              Status:
+            </span>
             {['All', 'On Duty', 'In Surgery', 'On Call', 'Off Duty'].map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setSelectedStatus(st)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${selectedStatus === st
-                  ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-xs'
-                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800/60'
-                  }`}
+                className={cx(
+                  'px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition duration-150 cursor-pointer',
+                  selectedStatus === st
+                    ? 'bg-stone-900 dark:bg-white text-white dark:text-stone-900 shadow-xs'
+                    : 'text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10'
+                )}
               >
                 {st}
               </button>
@@ -253,17 +288,18 @@ const StaffPage = () => {
           </div>
         </div>
 
-        {/* Department Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 scrollbar-none -mx-1 px-1 sm:mx-0 sm:px-0">
+        <div className={cx('flex items-center gap-1.5 overflow-x-auto pt-3 border-t scrollbar-none', ORGANIC_SURFACES.hairline)}>
           {departments.map((dept) => (
             <button
               key={dept}
               type="button"
               onClick={() => setSelectedDept(dept)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${selectedDept === dept
-                ? 'bg-primary text-white shadow-xs'
-                : 'bg-gray-100 dark:bg-gray-800/80 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700/80'
-                }`}
+              className={cx(
+                'px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 transition duration-150 cursor-pointer',
+                selectedDept === dept
+                  ? 'bg-primary text-white border-primary shadow-sm shadow-primary/30'
+                  : 'bg-white/45 dark:bg-white/5 border-white/70 dark:border-white/15 text-stone-600 dark:text-stone-300 hover:bg-white/75 dark:hover:bg-white/10'
+              )}
             >
               {dept}
             </button>
@@ -272,70 +308,77 @@ const StaffPage = () => {
       </Card>
 
       {/* Staff Profile Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-5">
         {filteredStaff.map((doc) => (
-          <Card key={doc.id} className="flex flex-col justify-between p-3.5 sm:p-4 relative overflow-hidden">
+          <Card
+            key={doc.id}
+            padding="p-4 sm:p-5"
+            className="h-full"
+            innerClassName="flex flex-col justify-between gap-3.5 h-full"
+          >
             <div className="space-y-3">
-              {/* Top row: Status Badge & ID */}
+              {/* Status Badge & ID */}
               <div className="flex items-center justify-between gap-2">
-                <Badges
-                  color={doc.statusColor}
-                  variant="soft"
-                  size="sm"
-                  rounded="pill"
-                >
-                  <span className="flex items-center gap-1">
-                    {doc.status === 'On Duty' && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />}
+                <Badges color={doc.statusColor} variant="soft" size="sm" rounded="pill">
+                  <span className="inline-flex items-center gap-1.5">
+                    {doc.status === 'On Duty' && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                    )}
                     {doc.status}
                   </span>
                 </Badges>
-                <span className="text-xs text-gray-400 font-mono shrink-0">{doc.id}</span>
+                <span className={cx(FONT_MONO, 'text-xs shrink-0', ORGANIC_SURFACES.textMuted)}>{doc.id}</span>
               </div>
 
               {/* Profile Bio */}
-              <div className="flex items-start gap-3 pt-1">
-                <Avatar
-                  src={doc.avatar}
-                  name={doc.name}
-                  size="lg"
-                  rounded="full"
-                  className="shrink-0"
-                />
+              <div className="flex items-start gap-3 pt-0.5">
+                <Avatar src={doc.avatar} name={doc.name} size="lg" rounded="full" className="shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-bold text-gray-900 dark:text-white truncate" title={doc.name}>
+                  <h2 className={cx('text-sm font-medium truncate', ORGANIC_SURFACES.textPrimary)} title={doc.name}>
                     {doc.name}
-                  </h3>
-                  <p className="text-xs text-primary font-medium truncate mt-0.5">
+                  </h2>
+                  <p className="text-xs text-primary-700 dark:text-primary-300 font-medium truncate mt-0.5">
                     {doc.role}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                  <p className={cx('text-xs mt-0.5 truncate', ORGANIC_SURFACES.textMuted)}>
                     {doc.department} · {doc.experience}
                   </p>
                 </div>
               </div>
 
               {/* Clinical Details */}
-              <div className="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-800/80 text-xs">
+              <div
+                className={cx(
+                  'grid grid-cols-2 gap-2.5 p-3 rounded-2xl border text-xs',
+                  ORGANIC_SURFACES.raised,
+                  ORGANIC_SURFACES.hairline
+                )}
+              >
                 <div className="min-w-0">
-                  <span className="text-gray-400 block text-xs truncate">Patients</span>
-                  <span className="font-bold text-gray-900 dark:text-white mt-0.5 block truncate">
-                    {doc.patientsCount} Assigned
+                  <span className={cx('block text-xs truncate', ORGANIC_SURFACES.textMuted)}>Patients</span>
+                  <span className={cx(FONT_MONO, 'font-medium mt-0.5 block tabular-nums truncate', ORGANIC_SURFACES.textPrimary)}>
+                    {doc.patientsCount} assigned
                   </span>
                 </div>
                 <div className="min-w-0">
-                  <span className="text-gray-400 block text-xs truncate">Station</span>
-                  <span className="font-semibold text-gray-900 dark:text-white mt-0.5 block truncate" title={doc.room}>
+                  <span className={cx('block text-xs truncate', ORGANIC_SURFACES.textMuted)}>Station</span>
+                  <span className={cx('font-medium mt-0.5 block truncate', ORGANIC_SURFACES.textPrimary)} title={doc.room}>
                     {doc.room}
                   </span>
                 </div>
               </div>
 
               {/* Specialties Pills */}
-              <div className="flex flex-wrap gap-1 max-h-16 overflow-hidden">
+              <div className="flex flex-wrap gap-1.5">
                 {doc.specialties.map((spec, i) => (
                   <span
                     key={i}
-                    className="px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs truncate max-w-full"
+                    className={cx(
+                      'px-2.5 py-0.5 rounded-full border text-xs truncate max-w-full',
+                      ORGANIC_SURFACES.raised,
+                      ORGANIC_SURFACES.hairline,
+                      ORGANIC_SURFACES.textSecondary
+                    )}
                   >
                     {spec}
                   </span>
@@ -344,41 +387,54 @@ const StaffPage = () => {
             </div>
 
             {/* Footer Contact & Action Buttons */}
-            <div className="pt-3 mt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-gray-400 shrink-0">
+            <div className={cx('pt-3 border-t flex items-center justify-between gap-2', ORGANIC_SURFACES.hairline)}>
+              <div className="flex items-center gap-1.5 shrink-0">
                 <a
                   href={`mailto:${doc.email}`}
                   title={doc.email}
-                  className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-primary transition-colors"
+                  aria-label={`Email ${doc.name}`}
+                  className={cx(
+                    'w-8 h-8 rounded-full border inline-flex items-center justify-center transition-colors',
+                    ORGANIC_SURFACES.raised,
+                    ORGANIC_SURFACES.hairline,
+                    ORGANIC_SURFACES.textMuted,
+                    'hover:text-primary hover:border-primary/40'
+                  )}
                 >
-                  <FiMail className="w-4 h-4" />
+                  <Mail size={14} strokeWidth={1.5} />
                 </a>
                 <a
                   href={`tel:${doc.phone}`}
                   title={doc.phone}
-                  className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-primary transition-colors"
+                  aria-label={`Call ${doc.name}`}
+                  className={cx(
+                    'w-8 h-8 rounded-full border inline-flex items-center justify-center transition-colors',
+                    ORGANIC_SURFACES.raised,
+                    ORGANIC_SURFACES.hairline,
+                    ORGANIC_SURFACES.textMuted,
+                    'hover:text-primary hover:border-primary/40'
+                  )}
                 >
-                  <FiPhone className="w-4 h-4" />
+                  <Phone size={14} strokeWidth={1.5} />
                 </a>
               </div>
 
-              <button
-                type="button"
+              <Button
+                variant={pagedDoctors[doc.id] ? 'solid' : 'soft'}
+                color={pagedDoctors[doc.id] ? 'success' : 'primary'}
+                size="xs"
+                rounded="full"
                 onClick={() => handlePageDoctor(doc)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer shrink-0 ${pagedDoctors[doc.id]
-                  ? 'bg-emerald-500/20 text-emerald-500 font-bold'
-                  : 'bg-primary/10 hover:bg-primary/20 text-primary'
-                  }`}
               >
-                {pagedDoctors[doc.id] ? 'Paged' : 'Page Doctor'}
-              </button>
+                {pagedDoctors[doc.id] ? 'Paged' : 'Page doctor'}
+              </Button>
             </div>
           </Card>
         ))}
       </div>
 
       {filteredStaff.length === 0 && (
-        <Card className="p-12 text-center text-sm text-gray-500 dark:text-gray-400">
+        <Card padding="p-10" className={cx('text-center text-sm', ORGANIC_SURFACES.textMuted)}>
           No medical staff members match your selected search or filter criteria.
         </Card>
       )}
@@ -387,40 +443,56 @@ const StaffPage = () => {
       <Modal
         open={showScheduleModal}
         onClose={() => setShowScheduleModal(false)}
-        title="Clinical Shift & Rotation Schedule"
+        title="Clinical shift & rotation schedule"
         description="Daily operational duty rota across surgical suites, emergency bays, and inpatient wards."
         size="lg"
         color="primary"
         primaryAction={{
-          label: 'Close Rota',
+          label: 'Close rota',
           onClick: () => setShowScheduleModal(false),
         }}
       >
         <div className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/40">
-              <span className="font-semibold text-emerald-500 block">Day Shift (07:00 - 15:00)</span>
-              <p className="text-gray-900 dark:text-white font-bold text-sm mt-1">32 Physicians Active</p>
-              <p className="text-gray-500 dark:text-gray-400 mt-1">Chief surgical rotations, outpatient consultations, and morning ICU rounds.</p>
+            <div className={cx('p-3.5 rounded-2xl border', ORGANIC_SURFACES.raised, ORGANIC_SURFACES.hairline)}>
+              <span className={cx(FONT_MONO, 'font-medium text-emerald-600 dark:text-emerald-400 block')}>
+                Day shift (07:00 - 15:00)
+              </span>
+              <p className={cx('font-medium text-sm mt-1', ORGANIC_SURFACES.textPrimary)}>32 physicians active</p>
+              <p className={cx('mt-1 leading-relaxed', ORGANIC_SURFACES.textMuted)}>
+                Chief surgical rotations, outpatient consultations, and morning ICU rounds.
+              </p>
             </div>
-            <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/40">
-              <span className="font-semibold text-cyan-500 block">Evening Shift (15:00 - 23:00)</span>
-              <p className="text-gray-900 dark:text-white font-bold text-sm mt-1">28 Staff Members</p>
-              <p className="text-gray-500 dark:text-gray-400 mt-1">Trauma admissions, urgent bedside procedures, and attending changeover.</p>
+            <div className={cx('p-3.5 rounded-2xl border', ORGANIC_SURFACES.raised, ORGANIC_SURFACES.hairline)}>
+              <span className={cx(FONT_MONO, 'font-medium text-cyan-600 dark:text-cyan-400 block')}>
+                Evening shift (15:00 - 23:00)
+              </span>
+              <p className={cx('font-medium text-sm mt-1', ORGANIC_SURFACES.textPrimary)}>28 staff members</p>
+              <p className={cx('mt-1 leading-relaxed', ORGANIC_SURFACES.textMuted)}>
+                Trauma admissions, urgent bedside procedures, and attending changeover.
+              </p>
             </div>
-            <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/40">
-              <span className="font-semibold text-purple-500 block">Night Watch (23:00 - 07:00)</span>
-              <p className="text-gray-900 dark:text-white font-bold text-sm mt-1">14 Emergency Staff</p>
-              <p className="text-gray-500 dark:text-gray-400 mt-1">Telemetry oversight, critical response, code-blue response teams.</p>
+            <div className={cx('p-3.5 rounded-2xl border', ORGANIC_SURFACES.raised, ORGANIC_SURFACES.hairline)}>
+              <span className={cx(FONT_MONO, 'font-medium text-violet-600 dark:text-violet-400 block')}>
+                Night watch (23:00 - 07:00)
+              </span>
+              <p className={cx('font-medium text-sm mt-1', ORGANIC_SURFACES.textPrimary)}>14 emergency staff</p>
+              <p className={cx('mt-1 leading-relaxed', ORGANIC_SURFACES.textMuted)}>
+                Telemetry oversight, critical response, and Code Blue resuscitation teams.
+              </p>
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-primary/10 border border-primary/20 text-slate-800 dark:text-white flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <FiShield className="w-4 h-4 text-primary shrink-0" />
-              <span>Trauma On-Call Backstop: <strong>Dr. Arthur Pendelton</strong> &amp; <strong>Dr. Elena Rostova</strong></span>
+          <div className="p-3.5 rounded-2xl bg-primary/10 border border-primary/25 flex flex-wrap items-center justify-between gap-3">
+            <div className={cx('flex items-center gap-2', ORGANIC_SURFACES.textPrimary)}>
+              <Shield size={16} strokeWidth={1.5} className="text-primary shrink-0" />
+              <span>
+                Trauma on-call backstop: <strong>Dr. Arthur Pendelton</strong> &amp; <strong>Dr. Elena Rostova</strong>
+              </span>
             </div>
-            <span className="text-primary font-bold shrink-0">Priority Pager Active</span>
+            <Badges color="primary" variant="soft" size="sm" rounded="pill">
+              Priority pager active
+            </Badges>
           </div>
         </div>
       </Modal>
@@ -429,12 +501,12 @@ const StaffPage = () => {
       <Modal
         open={showAddModal}
         onClose={() => setShowAddModal(false)}
-        title="Enroll New Medical Staff Member"
-        description="Register a doctor or clinical specialist to the active electronic hospital roster."
+        title="Enroll new medical staff member"
+        description="Register a doctor or clinical specialist to the active hospital roster."
         size="md"
         color="primary"
         primaryAction={{
-          label: 'Register Staff',
+          label: 'Register staff',
           onClick: handleAddStaffSubmit,
         }}
         secondaryAction={{
@@ -442,94 +514,54 @@ const StaffPage = () => {
           onClick: () => setShowAddModal(false),
         }}
       >
-        <form onSubmit={handleAddStaffSubmit} className="space-y-3 text-xs pt-1">
-          <div>
-            <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Physician Full Name <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
+        <form onSubmit={handleAddStaffSubmit} className="space-y-3.5 pt-1">
+          <Input
+            label="Physician full name"
+            required
+            value={newStaff.name}
+            onChange={(e) => setNewStaff((prev) => ({ ...prev, name: e.target.value }))}
+            placeholder="e.g. Dr. Jonathan Vance, MD"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Clinical role"
               required
-              value={newStaff.name}
-              onChange={(e) => setNewStaff((prev) => ({ ...prev, name: e.target.value }))}
-              placeholder="e.g. Dr. Jonathan Vance, MD"
-              className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              value={newStaff.role}
+              onChange={(e) => setNewStaff((prev) => ({ ...prev, role: e.target.value }))}
+              placeholder="e.g. Attending Cardiologist"
+            />
+            <Input
+              type="select"
+              label="Department"
+              value={newStaff.department}
+              onChange={(e) => setNewStaff((prev) => ({ ...prev, department: e.target.value }))}
+              options={departments.filter((d) => d !== 'All')}
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Clinical Role <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={newStaff.role}
-                onChange={(e) => setNewStaff((prev) => ({ ...prev, role: e.target.value }))}
-                placeholder="e.g. Attending Cardiologist"
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              />
-            </div>
-
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Department
-              </label>
-              <select
-                value={newStaff.department}
-                onChange={(e) => setNewStaff((prev) => ({ ...prev, department: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              >
-                {departments.filter((d) => d !== 'All').map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Assigned Station / Room
-              </label>
-              <input
-                type="text"
-                value={newStaff.room}
-                onChange={(e) => setNewStaff((prev) => ({ ...prev, room: e.target.value }))}
-                placeholder="e.g. Wing B, Suite 402"
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              />
-            </div>
-
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Direct Contact Phone
-              </label>
-              <input
-                type="text"
-                value={newStaff.phone}
-                onChange={(e) => setNewStaff((prev) => ({ ...prev, phone: e.target.value }))}
-                placeholder="e.g. +1 (555) 345-6789"
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Clinical Specialties (comma-separated)
-            </label>
-            <input
-              type="text"
-              value={newStaff.specialties}
-              onChange={(e) => setNewStaff((prev) => ({ ...prev, specialties: e.target.value }))}
-              placeholder="e.g. Echocardiography, Valvular Disease"
-              className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Assigned station / room"
+              value={newStaff.room}
+              onChange={(e) => setNewStaff((prev) => ({ ...prev, room: e.target.value }))}
+              placeholder="e.g. Wing B, Suite 402"
+            />
+            <Input
+              label="Direct contact phone"
+              value={newStaff.phone}
+              onChange={(e) => setNewStaff((prev) => ({ ...prev, phone: e.target.value }))}
+              placeholder="e.g. +1 (555) 345-6789"
+              inputClassName={FONT_MONO}
             />
           </div>
+
+          <Input
+            label="Clinical specialties (comma-separated)"
+            value={newStaff.specialties}
+            onChange={(e) => setNewStaff((prev) => ({ ...prev, specialties: e.target.value }))}
+            placeholder="e.g. Echocardiography, Valvular Disease"
+          />
         </form>
       </Modal>
     </div>

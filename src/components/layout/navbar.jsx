@@ -1,37 +1,109 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Bell, Mail, Settings, Command, X, User, Shield, Sliders, CreditCard, LogOut, ShieldAlert, Activity, Maximize2, Minimize2, ArrowRight } from 'lucide-react';
+import {
+    Search,
+    Bell,
+    Mail,
+    Settings,
+    X,
+    User,
+    Shield,
+    Sliders,
+    CreditCard,
+    LogOut,
+    ShieldAlert,
+    Activity,
+    Maximize2,
+    Minimize2,
+    ArrowRight,
+    PanelLeftClose,
+    PanelLeftOpen,
+    ChevronDown,
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import logoSm from '../../assets/logo/logo-sm.png';
 import { useTheme } from '../../context/theme-context';
 import { toast } from '../../context/toast-context';
-import { cx, FONT_MONO } from './uihelpers';
-import AnimatedThemeToggler from '@/components/ui/animated-theme-toggler';
+import {
+    cx,
+    FONT_MONO,
+    POPOVER_TRANSITION,
+    ORGANIC_SURFACES,
+    iconButtonClass,
+} from '../../lib/ui-helpers';
+import AnimatedThemeToggler from '../ui/animated-theme-toggler';
 
 const QUICK_ROUTES = [
-    { label: 'Clinical Overview', category: 'Dashboard', path: '/' },
-    { label: 'Patient Directory & Registry', category: 'Patients', path: '/patients' },
-    { label: 'Appointments & Consultations', category: 'Schedule', path: '/appointments' },
-    { label: 'Vitals & Bedside Telemetry', category: 'Telemetry', path: '/vitals' },
-    { label: 'Physicians & Staff Roster', category: 'Staff', path: '/staff' },
-    { label: 'Wards & Bed Capacity', category: 'Facilities', path: '/wards' },
-    { label: 'Lab Diagnostics & Pathology', category: 'Diagnostics', path: '/lab-results' },
-    { label: 'Hospital Pharmacy & Dispensary', category: 'Pharmacy', path: '/pharmacy' },
-    { label: 'Emergency & Trauma Triage', category: 'Emergency', path: '/emergency' },
-    { label: 'Facility & Network Settings', category: 'Settings', path: '/settings' },
-    { label: 'Clinical Epidemiology Charts', category: 'Analytics', path: '/charts' },
-    { label: 'Master Records Table', category: 'Records', path: '/tables' },
+    { label: 'Clinical overview', category: 'Dashboard', path: '/' },
+    { label: 'Patient directory & registry', category: 'Patients', path: '/patients' },
+    { label: 'Appointments & consultations', category: 'Schedule', path: '/appointments' },
+    { label: 'Vitals & bedside telemetry', category: 'Telemetry', path: '/vitals' },
+    { label: 'Physicians & staff roster', category: 'Staff', path: '/staff' },
+    { label: 'Wards & bed capacity', category: 'Facilities', path: '/wards' },
+    { label: 'Lab diagnostics & pathology', category: 'Diagnostics', path: '/lab-results' },
+    { label: 'Hospital pharmacy & dispensary', category: 'Pharmacy', path: '/pharmacy' },
+    { label: 'Emergency & trauma triage', category: 'Emergency', path: '/emergency' },
+    { label: 'Facility & network settings', category: 'Settings', path: '/settings' },
+    { label: 'Clinical epidemiology charts', category: 'Analytics', path: '/charts' },
+    { label: 'Master records table', category: 'Records', path: '/tables' },
 ];
 
 const INITIAL_MESSAGES = [
-    { id: 'msg-1', initials: 'AP', color: 'bg-emerald-500/20 text-emerald-400', sender: 'Dr. Arthur Pendelton', time: '10m ago', text: 'STAT Troponin I panel requested for Bay 01.', path: '/lab-results', unread: true },
-    { id: 'msg-2', initials: 'ER', color: 'bg-cyan-500/20 text-cyan-400', sender: 'Nurse Elena Rostova', time: '35m ago', text: 'ICU Bed 02 arterial line recalibrated.', path: '/vitals', unread: true },
-    { id: 'msg-3', initials: 'RX', color: 'bg-primary/20 text-primary', sender: 'Central Pharmacy', time: '1h ago', text: 'Batch RX-7041 Atorvastatin ready.', path: '/pharmacy', unread: true },
+    {
+        id: 'msg-1',
+        initials: 'AP',
+        sender: 'Dr. Arthur Pendelton',
+        time: '10m ago',
+        text: 'STAT Troponin I panel requested for Bay 01',
+        path: '/lab-results',
+        unread: true,
+    },
+    {
+        id: 'msg-2',
+        initials: 'ER',
+        sender: 'Nurse Elena Rostova',
+        time: '35m ago',
+        text: 'ICU Bed 02 arterial line recalibrated',
+        path: '/vitals',
+        unread: true,
+    },
+    {
+        id: 'msg-3',
+        initials: 'RX',
+        sender: 'Central Pharmacy',
+        time: '1h ago',
+        text: 'Batch RX-7041 Atorvastatin ready',
+        path: '/pharmacy',
+        unread: true,
+    },
 ];
 
 const INITIAL_ALERTS = [
-    { id: 'alt-1', icon: 'alert', color: 'bg-red-500/20 text-red-400', title: 'ICU-04 Telemetry Alert', text: 'Patient SpO2 dropped below 91% in Room 4B', time: '2 min ago', path: '/vitals', unread: true },
-    { id: 'alt-2', icon: 'activity', color: 'bg-primary/20 text-primary', title: 'Diagnostic Lab Results Ready', text: 'Cardiology panel completed for Patient #892', time: '25 min ago', path: '/lab-results', unread: true },
+    {
+        id: 'alt-1',
+        icon: 'alert',
+        title: 'ICU-04 Telemetry Alert',
+        text: 'Patient SpO2 dropped below 91% in Room 4B',
+        time: '2 min ago',
+        path: '/vitals',
+        unread: true,
+    },
+    {
+        id: 'alt-2',
+        icon: 'activity',
+        title: 'Diagnostic Lab Results Ready',
+        text: 'Cardiology panel completed for Patient #892',
+        time: '25 min ago',
+        path: '/lab-results',
+        unread: true,
+    },
+];
+
+const PROFILE_LINKS = [
+    { label: 'My profile', path: '/staff', meta: 'View', Icon: User },
+    { label: 'Security & 2FA', path: '/settings', meta: 'Active', metaTone: 'positive', Icon: Shield },
+    { label: 'Preferences', action: 'settings', Icon: Sliders },
+    { label: 'Billing & claims', path: '/tables', Icon: CreditCard },
 ];
 
 const Navbar = ({
@@ -84,13 +156,9 @@ const Navbar = ({
 
     const toggleFullscreen = () => {
         if (!document.fullscreenElement) {
-            if (document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(() => { });
-            }
+            document.documentElement.requestFullscreen?.().catch(() => {});
         } else {
-            if (document.exitFullscreen) {
-                document.exitFullscreen().catch(() => { });
-            }
+            document.exitFullscreen?.().catch(() => {});
         }
     };
 
@@ -139,7 +207,7 @@ const Navbar = ({
             setSearchFocused(false);
             searchInputRef.current?.blur();
         } else if (searchValue.trim()) {
-            toast.info(`No module matched "${searchValue.trim()}". Try Patients, Vitals, Wards, or Lab.`);
+            toast.info(`No module matched "${searchValue.trim()}"`);
         }
     };
 
@@ -151,210 +219,289 @@ const Navbar = ({
 
     const handleMarkAllMessagesRead = () => {
         setMessages((prev) => prev.map((m) => ({ ...m, unread: false })));
-        toast.info('All clinical messages marked as read.');
+        toast.info('All clinical messages marked as read');
     };
 
     const handleMarkAllAlertsRead = () => {
         setAlerts((prev) => prev.map((a) => ({ ...a, unread: false })));
-        toast.info('All clinical alerts acknowledged.');
+        toast.info('All clinical alerts acknowledged');
     };
 
+    const popoverSurface = cx(
+        'absolute end-0 top-full mt-2 rounded-2xl p-1.5 border backdrop-blur-2xl z-50',
+        'bg-white/75 dark:bg-stone-950/80',
+        ORGANIC_SURFACES.hairlineStrong,
+        ORGANIC_SURFACES.glassRim,
+        ORGANIC_SURFACES.popoverShadow
+    );
+
+    const popoverRowClass =
+        'w-full text-start p-2.5 rounded-xl text-xs flex items-start gap-2.5 transition-colors duration-150 cursor-pointer hover:bg-primary/15';
+
+    const dockItemClass = (active) =>
+        cx(
+            'relative w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer',
+            active
+                ? 'bg-primary text-white shadow-xs'
+                : isDark
+                    ? 'text-stone-300 hover:text-white hover:bg-white/10'
+                    : 'text-stone-600 hover:text-stone-950 hover:bg-white/75'
+        );
+
     return (
-        <header role="banner" className={cx(navbarPosition === 'sticky' ? 'sticky top-0 z-40' : 'relative z-20', 'h-16 flex items-center justify-between border-b transition-colors backdrop-blur-2xl relative', isDark ? 'bg-transparent border-white/10' : 'bg-transparent border-slate-200/60')}>
-
-            <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-                <div className={cx("absolute top-0 left-0 right-0 h-px bg-gradient-to-r", isDark ? "from-transparent via-white/40 to-transparent" : "from-transparent via-white to-transparent")} />
-                <div className={cx("absolute inset-0 bg-gradient-to-b opacity-30", isDark ? "from-white/10 via-transparent to-transparent" : "from-white/60 via-transparent to-transparent")} />
-                <div className={cx("absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r", isDark ? "from-white/5 via-white/15 to-white/5" : "from-black/5 via-black/10 to-black/5")} />
-            </div>
-
-            <div className="flex items-center gap-2.5 ps-2 lg:ps-4 shrink-0">
-                <button type="button" aria-label={sidebarOpen ? 'Collapse navigation sidebar' : 'Expand navigation sidebar'} aria-expanded={isSidebarExpanded} onClick={() => {
-                    if (window.innerWidth < 1024) {
-                        setMobileSidebar && setMobileSidebar((prev) => !prev);
-                    } else {
-                        setSidebarOpen && setSidebarOpen(!sidebarOpen);
-                    }
-                }}
-                    className={cx(
-                        'group w-9 h-9 rounded-xl flex flex-col items-center justify-center gap-1.5 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer',
-                        isDark
-                            ? 'text-white/70 hover:text-white hover:bg-white/10 border border-white/10 hover:border-white/20 backdrop-blur-md'
-                            : 'text-slate-700 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-sm'
-                    )}
+        <header
+            role="banner"
+            className={cx(
+                navbarPosition === 'sticky' ? 'sticky top-0 z-40' : 'relative z-20',
+                'h-16 px-4 sm:px-5 lg:px-6 flex items-center justify-between gap-3 sm:gap-4 border-b transition-colors duration-200 backdrop-blur-2xl shadow-xs',
+                isDark ? 'bg-stone-950/30' : 'bg-white/25',
+                ORGANIC_SURFACES.hairline,
+                ORGANIC_SURFACES.glassRim
+            )}
+        >
+            {/* Left: Sidebar Toggle, Mobile Brand & Left-Aligned Command Search */}
+            <div className="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+                <button
+                    type="button"
+                    aria-label={sidebarOpen ? 'Collapse navigation sidebar' : 'Expand navigation sidebar'}
+                    aria-expanded={isSidebarExpanded}
+                    onClick={() => {
+                        if (window.innerWidth < 1024) {
+                            setMobileSidebar && setMobileSidebar((prev) => !prev);
+                        } else {
+                            setSidebarOpen && setSidebarOpen(!sidebarOpen);
+                        }
+                    }}
+                    className={cx(iconButtonClass(isDark, false), 'rounded-full shrink-0')}
                 >
-                    <span className={cx('h-0.5 rounded-full bg-current transition-all duration-300 ease-out', isSidebarExpanded ? 'w-4 translate-x-0' : 'w-3 -translate-x-0.5 group-hover:w-4 group-hover:translate-x-0')} aria-hidden="true" />
-                    <span className={cx('h-0.5 rounded-full bg-current transition-all duration-300 ease-out', isSidebarExpanded ? 'w-3 translate-x-0.5 group-hover:w-4 group-hover:translate-x-0' : 'w-4 translate-x-0')} aria-hidden="true" />
-                </button>
-
-                {/* Mobile Brand Logo */}
-                <button type="button" onClick={() => navigate('/')} className="lg:hidden flex items-center gap-1.5 cursor-pointer">
-                    <img src={logoSm} alt="CarePulse Logo" className="w-8 h-8 rounded-lg object-contain" />
-                </button>
-            </div>
-
-            {/* ─── CENTER: Command Palette Search ─── */}
-            <div ref={searchContainerRef} className="relative flex-1 flex justify-center px-2 sm:px-4 max-w-xl mx-auto min-w-0">
-                <form role="search" aria-label="Console search" onSubmit={handleSearchSubmit} className={cx('group relative w-full flex items-center gap-2.5 rounded-2xl px-3.5 py-2 transition-all duration-300', searchFocused ? isDark ? 'bg-white/10 border border-primary/50 shadow-lg shadow-primary/10 ring-2 ring-primary/20 backdrop-blur-md' : 'bg-white border border-primary/60 shadow-lg shadow-primary/10 ring-2 ring-primary/20' : isDark ? 'bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 backdrop-blur-md' : 'bg-white/80 border border-slate-200 hover:bg-white hover:border-slate-300 shadow-sm')}>
-                    <Search size={15} className={cx('shrink-0 transition-colors duration-200', searchFocused ? 'text-primary' : isDark ? 'text-white/30' : 'text-slate-400')} aria-hidden="true" />
-                    <input
-                        ref={searchInputRef}
-                        type="search"
-                        placeholder="Search modules, patients, vitals, wards…"
-                        aria-label="Search modules, patients, doctors, and medical records"
-                        value={searchValue}
-                        onChange={(e) => setSearchValue(e.target.value)}
-                        onFocus={() => setSearchFocused(true)}
-                        className={cx('bg-transparent outline-none w-full text-sm font-medium placeholder:transition-colors placeholder:truncate text-start', isDark ? 'text-white' : 'text-slate-800')}
-                    />
-
-                    {/* Clear button */}
-                    {searchValue && (
-                        <button type="button" aria-label="Clear search input" onClick={() => setSearchValue('')} className={cx('shrink-0 transition-colors p-0.5 rounded cursor-pointer', isDark ? 'text-white/40 hover:text-white' : 'text-slate-400 hover:text-slate-700')}>
-                            <X size={13} />
-                        </button>
+                    {isSidebarExpanded ? (
+                        <PanelLeftClose size={16} strokeWidth={1.5} className="rtl:rotate-180" />
+                    ) : (
+                        <PanelLeftOpen size={16} strokeWidth={1.5} className="rtl:rotate-180" />
                     )}
+                </button>
 
-                    {/* Keyboard shortcut badge */}
-                    {!searchFocused && !searchValue && (
-                        <div className={cx('hidden sm:flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md border', isDark ? 'bg-white/5 border-white/10' : 'bg-slate-100 border-slate-200')} aria-hidden="true">
-                            <Command size={10} className={isDark ? 'text-white/30' : 'text-slate-400'} />
-                            <span className={cx(FONT_MONO, 'text-xs', isDark ? 'text-white/30' : 'text-slate-400')}>K</span>
+                <button
+                    type="button"
+                    onClick={() => navigate('/')}
+                    className="lg:hidden flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary p-1 shrink-0"
+                >
+                    <img src={logoSm} alt="PulseCare" className="w-7 h-7 object-contain" />
+                </button>
+
+                {/* Command Search */}
+                <div ref={searchContainerRef} className="relative flex-1 max-w-sm md:max-w-md min-w-0">
+                    <form
+                        role="search"
+                        aria-label="Console search"
+                        onSubmit={handleSearchSubmit}
+                        className={cx(
+                            'relative w-full h-10 flex items-center gap-2.5 rounded-full px-3.5 border transition-colors duration-150 backdrop-blur-xl',
+                            ORGANIC_SURFACES.glassRim,
+                            searchFocused
+                                ? isDark
+                                    ? 'bg-white/15 border-primary ring-2 ring-primary/20'
+                                    : 'bg-white/75 border-primary ring-2 ring-primary/20 shadow-xs'
+                                : isDark
+                                    ? 'bg-white/5 border-white/10 hover:border-primary/40 hover:bg-white/10'
+                                    : 'bg-white/45 border-white/70 hover:border-primary/40 hover:bg-white/65 shadow-xs'
+                        )}
+                    >
+                        <Search
+                            size={16}
+                            strokeWidth={1.5}
+                            className={cx(
+                                'shrink-0 transition-colors duration-150',
+                                searchFocused ? 'text-primary' : ORGANIC_SURFACES.textMuted
+                            )}
+                            aria-hidden="true"
+                        />
+                        <input
+                            ref={searchInputRef}
+                            type="search"
+                            placeholder="Search patients, wards, labs..."
+                            aria-label="Search modules, patients, doctors, and medical records"
+                            value={searchValue}
+                            onChange={(e) => setSearchValue(e.target.value)}
+                            onFocus={() => setSearchFocused(true)}
+                            className={cx(
+                                'bg-transparent outline-none w-full text-sm font-normal text-start',
+                                isDark
+                                    ? 'text-stone-100 placeholder:text-stone-400'
+                                    : 'text-stone-900 placeholder:text-stone-500'
+                            )}
+                        />
+
+                        {searchValue && (
+                            <button
+                                type="button"
+                                aria-label="Clear search input"
+                                onClick={() => setSearchValue('')}
+                                className={cx(
+                                    'shrink-0 p-1 rounded-full transition-colors cursor-pointer',
+                                    ORGANIC_SURFACES.textMuted,
+                                    isDark ? 'hover:bg-white/10 hover:text-white' : 'hover:bg-white/70 hover:text-primary'
+                                )}
+                            >
+                                <X size={14} strokeWidth={1.5} />
+                            </button>
+                        )}
+
+                        {!searchFocused && !searchValue && (
+                            <kbd
+                                className={cx(
+                                    FONT_MONO,
+                                    'hidden sm:inline-flex items-center gap-1 shrink-0 px-2 py-0.5 rounded-full border text-xs leading-none',
+                                    isDark
+                                        ? 'bg-white/5 border-white/10 text-stone-400'
+                                        : 'bg-white/70 border-white/80 text-stone-500'
+                                )}
+                                aria-hidden="true"
+                            >
+                                ⌘K
+                            </kbd>
+                        )}
+                    </form>
+
+                    {searchFocused && searchValue.trim().length > 0 && (
+                        <div
+                            className={cx(
+                                'absolute inset-x-0 top-full mt-2 rounded-2xl p-1.5 border backdrop-blur-2xl z-50',
+                                'bg-white/75 dark:bg-stone-950/80',
+                                ORGANIC_SURFACES.hairlineStrong,
+                                ORGANIC_SURFACES.glassRim,
+                                ORGANIC_SURFACES.popoverShadow
+                            )}
+                        >
+                            {searchResults.length > 0 ? (
+                                <div className="space-y-0.5">
+                                    {searchResults.map((item) => (
+                                        <button
+                                            key={item.path}
+                                            type="button"
+                                            onClick={() => handleSelectRoute(item.path)}
+                                            className="w-full h-9 flex items-center justify-between px-3 rounded-xl text-xs transition-colors duration-150 cursor-pointer text-start hover:bg-primary/10 group"
+                                        >
+                                            <span className={cx('font-medium truncate group-hover:text-primary-700 dark:group-hover:text-primary-400', ORGANIC_SURFACES.textPrimary)}>
+                                                {item.label}
+                                            </span>
+                                            <span className={cx('flex items-center gap-2 shrink-0', ORGANIC_SURFACES.textMuted)}>
+                                                <span>{item.category}</span>
+                                                <ArrowRight size={14} strokeWidth={1.5} className="rtl:rotate-180 group-hover:text-primary" />
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className={cx('px-3 py-2 text-xs', ORGANIC_SURFACES.textMuted)}>
+                                    No modules match "{searchValue}"
+                                </div>
+                            )}
                         </div>
                     )}
-                </form>
-
-                {/* Quick Jump Search Results Dropdown */}
-                {searchFocused && searchValue.trim().length > 0 && (
-                    <div className={cx(
-                        'absolute inset-x-2 sm:inset-x-4 top-full mt-2 rounded-2xl p-2 shadow-2xl backdrop-blur-2xl border z-50',
-                        isDark ? 'bg-zinc-900/95 border-white/10 text-white' : 'bg-white/95 border-slate-200 text-slate-800'
-                    )}>
-                        {searchResults.length > 0 ? (
-                            <div className="space-y-1">
-                                {searchResults.map((item) => (
-                                    <button
-                                        key={item.path}
-                                        type="button"
-                                        onClick={() => handleSelectRoute(item.path)}
-                                        className={cx(
-                                            'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer text-start',
-                                            isDark ? 'hover:bg-white/10 text-white/90' : 'hover:bg-slate-100 text-slate-800'
-                                        )}
-                                    >
-                                        <span className="font-semibold truncate">{item.label}</span>
-                                        <span className="flex items-center gap-1.5 text-slate-400 shrink-0">
-                                            <span>{item.category}</span>
-                                            <ArrowRight size={12} className="rtl:rotate-180" />
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="px-3 py-2.5 text-xs text-slate-400">
-                                No matching clinical module found for "{searchValue}".
-                            </div>
-                        )}
-                    </div>
-                )}
+                </div>
             </div>
 
-            {/* ─── RIGHT: Actions ─── */}
-            <div className="flex items-center gap-1.5 pe-4 shrink-0">
-                {/* System status badge */}
-                <div className={cx('hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border me-1', isDark ? 'bg-emerald-500/10 border-emerald-500/20 backdrop-blur-md' : 'bg-emerald-50 border-emerald-200 shadow-sm')}>
-                    <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    </span>
-                    <span className={cx(FONT_MONO, 'text-xs font-medium', isDark ? 'text-emerald-400' : 'text-emerald-700')}>
-                        Clinical Active
+            {/* Right: Telemetry Chip, Frosted Utility Dock & Profile Pill */}
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <div
+                    className={cx(
+                        'hidden xl:flex items-center gap-2 h-9 px-3 rounded-full border backdrop-blur-xl',
+                        ORGANIC_SURFACES.glassRim,
+                        isDark
+                            ? 'bg-primary/15 border-primary/30'
+                            : 'bg-primary/10 border-primary/25'
+                    )}
+                >
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                    <span className={cx(FONT_MONO, 'text-xs font-medium text-primary-700 dark:text-primary-300')}>
+                        Clinical active
                     </span>
                 </div>
 
-                {/* Fullscreen mode toggle */}
-                <button type="button" aria-label={isFullscreen ? 'Exit fullscreen mode' : 'Enter fullscreen mode'} onClick={toggleFullscreen} className={cx('hidden md:flex w-9 h-9 rounded-xl items-center justify-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer', isFullscreen ? isDark ? 'bg-primary/20 border border-primary/40 text-primary backdrop-blur-md' : 'bg-primary/10 border border-primary/30 text-primary shadow-sm' : isDark ? 'text-white/60 hover:text-white hover:bg-white/10 border border-white/10 hover:border-white/20 backdrop-blur-md' : 'text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-sm')}>
-                    {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-                </button>
-
-                {/* Theme mode toggle */}
-                <AnimatedThemeToggler
-                    aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                    theme={isDark ? 'dark' : 'light'}
-                    blur={90}
-                    duration={1400}
-                    onThemeChange={(newTheme) => {
-                        if (themeCtx?.setTheme) {
-                            themeCtx.setTheme(newTheme);
-                        } else if (toggleTheme) {
-                            toggleTheme();
-                        }
-                    }}
+                {/* Grouped Frosted Utility Dock */}
+                <div
                     className={cx(
-                        'hidden md:flex w-9 h-9 rounded-xl items-center justify-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer',
+                        'flex items-center gap-0.5 p-1 rounded-full border backdrop-blur-xl',
+                        ORGANIC_SURFACES.glassRim,
                         isDark
-                            ? 'text-white/60 hover:text-white hover:bg-white/10 border border-white/10 hover:border-white/20 backdrop-blur-md'
-                            : 'text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-sm'
+                            ? 'bg-white/5 border-white/10'
+                            : 'bg-white/45 border-white/70 shadow-xs'
                     )}
-                />
-
-                {/* Messages / Mail Dropdown */}
-                <div className="relative hidden md:block" ref={messagesRef}>
+                >
                     <button
                         type="button"
-                        aria-label="View messages"
-                        aria-expanded={messagesOpen}
-                        onClick={() => setMessagesOpen(!messagesOpen)}
-                        className={cx(
-                            'relative w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer',
-                            messagesOpen
-                                ? isDark
-                                    ? 'bg-primary/20 border border-primary/40 text-primary backdrop-blur-md'
-                                    : 'bg-primary/10 border border-primary/30 text-primary shadow-sm'
-                                : isDark
-                                    ? 'text-white/60 hover:text-white hover:bg-white/10 border border-white/10 hover:border-white/20 backdrop-blur-md'
-                                    : 'text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-sm'
-                        )}
+                        aria-label={isFullscreen ? 'Exit fullscreen mode' : 'Enter fullscreen mode'}
+                        onClick={toggleFullscreen}
+                        className={cx('hidden md:flex', dockItemClass(isFullscreen))}
                     >
-                        <Mail size={16} />
-                        {unreadMessagesCount > 0 && (
-                            <span className="absolute top-2 end-2 w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-sm" aria-hidden="true" />
+                        {isFullscreen ? (
+                            <Minimize2 size={16} strokeWidth={1.5} />
+                        ) : (
+                            <Maximize2 size={16} strokeWidth={1.5} />
                         )}
                     </button>
+
+                    <AnimatedThemeToggler
+                        aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                        theme={isDark ? 'dark' : 'light'}
+                        blur={90}
+                        duration={1400}
+                        onThemeChange={(newTheme) => {
+                            if (themeCtx?.setTheme) {
+                                themeCtx.setTheme(newTheme);
+                            } else if (toggleTheme) {
+                                toggleTheme();
+                            }
+                        }}
+                        className={cx('hidden md:flex', dockItemClass(false))}
+                    />
+
+                    {/* Messages Dropdown */}
+                    <div className="relative hidden md:block" ref={messagesRef}>
+                        <button
+                            type="button"
+                            aria-label="View messages"
+                            aria-expanded={messagesOpen}
+                            onClick={() => setMessagesOpen(!messagesOpen)}
+                            className={dockItemClass(messagesOpen)}
+                        >
+                            <Mail size={16} strokeWidth={1.5} />
+                            {unreadMessagesCount > 0 && (
+                                <span className="absolute top-1.5 end-1.5 w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true" />
+                            )}
+                        </button>
 
                     <AnimatePresence>
                         {messagesOpen && (
                             <motion.div
-                                initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                                transition={{ duration: 0.15, ease: 'easeOut' }}
-                                className={cx(
-                                    'absolute end-0 top-full mt-2 w-80 rounded-2xl p-3 shadow-2xl backdrop-blur-2xl border z-50',
-                                    isDark
-                                        ? 'bg-zinc-900/95 border-white/10 shadow-black/60 text-white'
-                                        : 'bg-white/95 border-slate-200 shadow-slate-300/50 text-slate-800'
-                                )}
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 6 }}
+                                transition={POPOVER_TRANSITION}
+                                className={cx(popoverSurface, 'w-80')}
                             >
-                                <div className={cx('flex items-center justify-between pb-2 mb-2 border-b', isDark ? 'border-white/10' : 'border-slate-200')}>
+                                <div className={cx('flex items-center justify-between px-2 py-2 mb-1 border-b', ORGANIC_SURFACES.hairline)}>
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-xs font-bold tracking-wide">Clinical Messages</h3>
+                                        <h3 className={cx('text-xs font-medium', ORGANIC_SURFACES.textPrimary)}>
+                                            Clinical messages
+                                        </h3>
                                         {unreadMessagesCount > 0 && (
-                                            <span className="px-1.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-400">
-                                                {unreadMessagesCount} New
+                                            <span className={cx(FONT_MONO, 'text-xs tabular-nums px-1.5 py-0.5 rounded-full bg-primary/10 text-primary-700 dark:text-primary-400')}>
+                                                {unreadMessagesCount} unread
                                             </span>
                                         )}
                                     </div>
                                     <button
                                         type="button"
-                                        className="text-xs text-primary hover:underline font-medium cursor-pointer"
+                                        className="text-xs text-primary-700 dark:text-primary-400 hover:underline font-medium cursor-pointer"
                                         onClick={handleMarkAllMessagesRead}
                                     >
                                         Mark all read
                                     </button>
                                 </div>
 
-                                <div className="space-y-1.5">
+                                <div className="space-y-0.5">
                                     {messages.map((msg) => (
                                         <button
                                             key={msg.id}
@@ -366,37 +513,39 @@ const Navbar = ({
                                                 setMessagesOpen(false);
                                                 navigate(msg.path);
                                             }}
-                                            className={cx(
-                                                'w-full text-start p-2.5 rounded-xl text-xs flex items-start gap-2.5 transition-colors cursor-pointer',
-                                                isDark ? 'hover:bg-white/10 bg-white/5' : 'hover:bg-slate-100 bg-slate-50/70',
-                                                !msg.unread && 'opacity-70'
-                                            )}
+                                            className={cx(popoverRowClass, !msg.unread && 'opacity-65')}
                                         >
-                                            <div className={cx('w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs', msg.color)}>
+                                            <div className="w-8 h-8 rounded-full border border-primary/20 bg-primary/10 text-primary-700 dark:text-primary-400 flex items-center justify-center shrink-0 font-medium text-xs">
                                                 {msg.initials}
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <p className="font-semibold text-xs leading-tight truncate">{msg.sender}</p>
-                                                    <span className="text-xs text-slate-400 shrink-0">{msg.time}</span>
+                                                    <p className={cx('font-medium text-xs leading-tight truncate', ORGANIC_SURFACES.textPrimary)}>
+                                                        {msg.sender}
+                                                    </p>
+                                                    <span className={cx(FONT_MONO, 'text-xs shrink-0', ORGANIC_SURFACES.textMuted)}>
+                                                        {msg.time}
+                                                    </span>
                                                 </div>
-                                                <p className="text-xs text-slate-400 truncate mt-0.5">{msg.text}</p>
+                                                <p className={cx('text-xs truncate mt-0.5', ORGANIC_SURFACES.textSecondary)}>
+                                                    {msg.text}
+                                                </p>
                                             </div>
                                         </button>
                                     ))}
                                 </div>
 
-                                <div className={cx('mt-2 pt-2 border-t text-center', isDark ? 'border-white/10' : 'border-slate-200')}>
+                                <div className={cx('mt-1 pt-2 pb-1 border-t text-center', ORGANIC_SURFACES.hairline)}>
                                     <button
                                         type="button"
                                         onClick={() => {
                                             setMessagesOpen(false);
                                             navigate('/staff');
                                         }}
-                                        className="text-xs font-semibold text-primary hover:underline cursor-pointer inline-flex items-center gap-1"
+                                        className="text-xs font-medium text-primary-700 dark:text-primary-400 hover:underline cursor-pointer inline-flex items-center gap-1.5"
                                     >
                                         <span>View clinical staff roster</span>
-                                        <span className="inline-block rtl:rotate-180">&rarr;</span>
+                                        <ArrowRight size={14} strokeWidth={1.5} className="rtl:rotate-180" />
                                     </button>
                                 </div>
                             </motion.div>
@@ -404,122 +553,119 @@ const Navbar = ({
                     </AnimatePresence>
                 </div>
 
-                {/* Notifications Dropdown */}
-                <div className="relative hidden sm:block" ref={notificationsRef}>
-                    <button
-                        type="button"
-                        aria-label="View notifications"
-                        aria-expanded={notificationsOpen}
-                        onClick={() => setNotificationsOpen(!notificationsOpen)}
-                        className={cx(
-                            'relative w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer',
-                            notificationsOpen
-                                ? isDark
-                                    ? 'bg-primary/20 border border-primary/40 text-primary backdrop-blur-md'
-                                    : 'bg-primary/10 border border-primary/30 text-primary shadow-sm'
-                                : isDark
-                                    ? 'text-white/60 hover:text-white hover:bg-white/10 border border-white/10 hover:border-white/20 backdrop-blur-md'
-                                    : 'text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-sm'
-                        )}
-                    >
-                        <Bell size={16} />
-                        {unreadAlertsCount > 0 && (
-                            <span className="absolute top-2 end-2 w-1.5 h-1.5 rounded-full bg-red-500 shadow-sm" aria-hidden="true" />
-                        )}
-                    </button>
+                    {/* Notifications Dropdown */}
+                    <div className="relative hidden sm:block" ref={notificationsRef}>
+                        <button
+                            type="button"
+                            aria-label="View notifications"
+                            aria-expanded={notificationsOpen}
+                            onClick={() => setNotificationsOpen(!notificationsOpen)}
+                            className={dockItemClass(notificationsOpen)}
+                        >
+                            <Bell size={16} strokeWidth={1.5} />
+                            {unreadAlertsCount > 0 && (
+                                <span
+                                    className="absolute top-1.5 end-1.5 w-1.5 h-1.5 rounded-full bg-red-600 dark:bg-red-500"
+                                    aria-hidden="true"
+                                />
+                            )}
+                        </button>
 
                     <AnimatePresence>
                         {notificationsOpen && (
                             <motion.div
-                                initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                                transition={{ duration: 0.15, ease: 'easeOut' }}
-                                className={cx(
-                                    'absolute end-0 top-full mt-2 w-80 rounded-2xl p-3 shadow-2xl backdrop-blur-2xl border z-50',
-                                    isDark
-                                        ? 'bg-zinc-900/95 border-white/10 shadow-black/60 text-white'
-                                        : 'bg-white/95 border-slate-200 shadow-slate-300/50 text-slate-800'
-                                )}
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 6 }}
+                                transition={POPOVER_TRANSITION}
+                                className={cx(popoverSurface, 'w-80')}
                             >
-                                <div className={cx('flex items-center justify-between pb-2 mb-2 border-b', isDark ? 'border-white/10' : 'border-slate-200')}>
+                                <div className={cx('flex items-center justify-between px-2 py-2 mb-1 border-b', ORGANIC_SURFACES.hairline)}>
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-xs font-bold tracking-wide">Clinical Alerts</h3>
+                                        <h3 className={cx('text-xs font-medium', ORGANIC_SURFACES.textPrimary)}>
+                                            Clinical alerts
+                                        </h3>
                                         {unreadAlertsCount > 0 && (
-                                            <span className="px-1.5 py-0.5 rounded-full text-xs font-semibold bg-primary/20 text-primary">
-                                                {unreadAlertsCount} New
+                                            <span className={cx(FONT_MONO, 'text-xs tabular-nums px-1.5 py-0.5 rounded-full bg-primary/10 text-primary-700 dark:text-primary-400')}>
+                                                {unreadAlertsCount} active
                                             </span>
                                         )}
                                     </div>
                                     <button
                                         type="button"
-                                        className="text-xs text-primary hover:underline font-medium cursor-pointer"
+                                        className="text-xs text-primary-700 dark:text-primary-400 hover:underline font-medium cursor-pointer"
                                         onClick={handleMarkAllAlertsRead}
                                     >
                                         Mark all read
                                     </button>
                                 </div>
 
-                                <div className="space-y-1.5">
-                                    {alerts.map((alert) => (
-                                        <button
-                                            key={alert.id}
-                                            type="button"
-                                            onClick={() => {
-                                                setAlerts((prev) =>
-                                                    prev.map((a) => (a.id === alert.id ? { ...a, unread: false } : a))
-                                                );
-                                                setNotificationsOpen(false);
-                                                navigate(alert.path);
-                                            }}
-                                            className={cx(
-                                                'w-full text-start p-2.5 rounded-xl text-xs flex items-start gap-2.5 transition-colors cursor-pointer',
-                                                isDark ? 'hover:bg-white/10 bg-white/5' : 'hover:bg-slate-100 bg-slate-50/70',
-                                                !alert.unread && 'opacity-70'
-                                            )}
-                                        >
-                                            <div className={cx('w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5', alert.color)}>
-                                                {alert.icon === 'alert' ? <ShieldAlert size={14} /> : <Activity size={14} />}
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <p className="font-semibold text-xs leading-tight">{alert.title}</p>
-                                                <p className="text-xs text-slate-400 truncate">{alert.text}</p>
-                                                <span className="text-xs text-slate-400 mt-1 inline-block">{alert.time}</span>
-                                            </div>
-                                        </button>
-                                    ))}
+                                <div className="space-y-0.5">
+                                    {alerts.map((alert) => {
+                                        const isUrgent = alert.icon === 'alert';
+                                        return (
+                                            <button
+                                                key={alert.id}
+                                                type="button"
+                                                onClick={() => {
+                                                    setAlerts((prev) =>
+                                                        prev.map((a) => (a.id === alert.id ? { ...a, unread: false } : a))
+                                                    );
+                                                    setNotificationsOpen(false);
+                                                    navigate(alert.path);
+                                                }}
+                                                className={cx(popoverRowClass, !alert.unread && 'opacity-65')}
+                                            >
+                                                <div
+                                                    className={cx(
+                                                        'w-8 h-8 rounded-lg border flex items-center justify-center shrink-0',
+                                                        isUrgent
+                                                            ? 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-900 text-red-600 dark:text-red-400'
+                                                            : 'bg-primary/10 border-primary/20 text-primary-700 dark:text-primary-400'
+                                                    )}
+                                                >
+                                                    {isUrgent ? (
+                                                        <ShieldAlert size={16} strokeWidth={1.5} />
+                                                    ) : (
+                                                        <Activity size={16} strokeWidth={1.5} />
+                                                    )}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className={cx('font-medium text-xs leading-tight', ORGANIC_SURFACES.textPrimary)}>
+                                                        {alert.title}
+                                                    </p>
+                                                    <p className={cx('text-xs truncate mt-0.5', ORGANIC_SURFACES.textSecondary)}>
+                                                        {alert.text}
+                                                    </p>
+                                                    <span className={cx(FONT_MONO, 'text-xs mt-1 inline-block', ORGANIC_SURFACES.textMuted)}>
+                                                        {alert.time}
+                                                    </span>
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </motion.div>
                         )}
                     </AnimatePresence>
                 </div>
 
-                {/* Settings Drawer Toggle Button */}
-                <button
-                    type="button"
-                    aria-label="Open customization settings"
-                    aria-expanded={settingsOpen}
-                    onClick={() => setSettingsOpen && setSettingsOpen(!settingsOpen)}
-                    className={cx(
-                        'w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer',
-                        settingsOpen
-                            ? isDark
-                                ? 'bg-primary/20 border border-primary/40 text-primary shadow-sm shadow-primary/10 backdrop-blur-md'
-                                : 'bg-primary/10 border border-primary/30 text-primary shadow-sm shadow-primary/10'
-                            : isDark
-                                ? 'text-white/60 hover:text-white hover:bg-white/10 border border-white/10 hover:border-white/20 backdrop-blur-md'
-                                : 'text-slate-600 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-sm'
-                    )}
-                >
-                    <Settings
-                        size={16}
-                        className={cx('transition-transform duration-300', settingsOpen ? 'rotate-90 text-primary' : 'rotate-0')}
-                        aria-hidden="true"
-                    />
-                </button>
-
-                {/* Divider */}
-                <div className={cx('w-px h-5 mx-1', isDark ? 'bg-white/10' : 'bg-slate-200')} aria-hidden="true" />
+                    {/* Settings Drawer Toggle */}
+                    <button
+                        type="button"
+                        aria-label="Open customization settings"
+                        aria-expanded={settingsOpen}
+                        onClick={() => setSettingsOpen && setSettingsOpen(!settingsOpen)}
+                        className={dockItemClass(settingsOpen)}
+                    >
+                        <Settings
+                            size={16}
+                            strokeWidth={1.5}
+                            className={cx('transition-transform duration-200', settingsOpen ? 'rotate-45' : 'rotate-0')}
+                            aria-hidden="true"
+                        />
+                    </button>
+                </div>
 
                 {/* User Profile Dropdown */}
                 <div className="relative" ref={profileRef}>
@@ -529,148 +675,145 @@ const Navbar = ({
                         aria-expanded={profileOpen}
                         onClick={() => setProfileOpen(!profileOpen)}
                         className={cx(
-                            'relative w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 group border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer',
+                            'group relative isolate overflow-hidden flex items-center gap-2 h-10 p-1 xl:pe-3 rounded-full border transition duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-95 backdrop-blur-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 cursor-pointer',
                             profileOpen
-                                ? isDark
-                                    ? 'bg-primary/20 border-primary/40 text-primary backdrop-blur-md shadow-sm shadow-primary/10'
-                                    : 'bg-primary/10 border-primary/30 text-primary shadow-sm'
+                                ? 'bg-linear-to-b from-primary-400 via-primary to-primary-600 text-white border-primary-400/60 ring-1 ring-inset ring-white/35 shadow-lg shadow-primary/35'
                                 : isDark
-                                    ? 'text-white/70 hover:text-white hover:bg-white/10 border border-white/10 hover:border-white/20 backdrop-blur-md'
-                                    : 'text-slate-700 hover:text-slate-900 bg-white/80 hover:bg-white border border-slate-200 shadow-sm'
+                                    ? 'bg-white/10 border-white/20 text-stone-100 ring-1 ring-inset ring-white/20 shadow-lg shadow-primary/15 hover:bg-primary/15 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/30'
+                                    : 'bg-white/55 border-white/80 text-stone-900 ring-1 ring-inset ring-white/80 shadow-lg shadow-primary/15 hover:bg-primary/15 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/30'
                         )}
                     >
-                        <User size={16} />
-                        <span className="absolute top-2 end-2 w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm" aria-hidden="true" />
+                        <span
+                            className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-linear-to-r from-transparent via-white/25 to-transparent"
+                            aria-hidden="true"
+                        />
+                        <span
+                            className={cx(
+                                'relative z-10 w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0',
+                                profileOpen
+                                    ? 'bg-white/20 text-white'
+                                    : 'bg-primary text-white shadow-sm shadow-primary/30'
+                            )}
+                        >
+                            SM
+                            <span
+                                className={cx(
+                                    'absolute -bottom-0.5 -end-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2',
+                                    isDark ? 'ring-stone-950' : 'ring-white'
+                                )}
+                                aria-hidden="true"
+                            />
+                        </span>
+                        <span className="relative z-10 hidden xl:block text-xs font-medium truncate">
+                            Dr. Sarah
+                        </span>
+                        <ChevronDown
+                            size={15}
+                            strokeWidth={1.5}
+                            className={cx(
+                                'relative z-10 hidden xl:block shrink-0 transition-transform duration-200',
+                                profileOpen ? 'rotate-180 text-white/90' : cx('rotate-0', ORGANIC_SURFACES.textMuted)
+                            )}
+                            aria-hidden="true"
+                        />
                     </button>
 
                     <AnimatePresence>
                         {profileOpen && (
                             <motion.div
-                                initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                                transition={{ duration: 0.15, ease: 'easeOut' }}
-                                className={cx(
-                                    'absolute end-0 top-full mt-2 w-64 rounded-2xl p-2 shadow-2xl backdrop-blur-2xl border z-50',
-                                    isDark
-                                        ? 'bg-zinc-900/95 border-white/10 shadow-black/60 text-white'
-                                        : 'bg-white/95 border-slate-200 shadow-slate-300/50 text-slate-800'
-                                )}
+                                initial={{ opacity: 0, scale: 0.95, y: 4 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.95, y: 4 }}
+                                transition={POPOVER_TRANSITION}
+                                className={cx(popoverSurface, 'w-64 ltr:origin-top-right rtl:origin-top-left')}
                             >
-                                {/* User Info Header */}
-                                <div className={cx(
-                                    'p-3 rounded-xl border mb-2',
-                                    isDark ? 'bg-linear-to-br from-primary/15 via-primary/5 to-transparent border-primary/20' : 'bg-primary/5 border-primary/15'
-                                )}>
-                                    <div className="flex items-center gap-3">
-                                        <div className="relative">
-                                            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-emerald-500 via-teal-500 to-cyan-500 flex items-center justify-center text-white text-xs font-bold shadow-md shadow-emerald-500/30">
-                                                Dr
+                                <div className="p-2.5 rounded-xl border border-primary/25 bg-primary/10 mb-1.5">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="relative shrink-0">
+                                            <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center text-xs font-medium shadow-sm shadow-primary/30">
+                                                SM
                                             </div>
-                                            <span className="absolute -bottom-0.5 -end-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-zinc-900" aria-hidden="true" />
+                                            <span
+                                                className={cx(
+                                                    'absolute -bottom-0.5 -end-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2',
+                                                    isDark ? 'ring-stone-950' : 'ring-white'
+                                                )}
+                                                aria-hidden="true"
+                                            />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <p className="text-xs font-bold truncate">Dr. Sarah Mitchell</p>
-                                                <span className="text-xs uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                                                    CMO
-                                                </span>
-                                            </div>
-                                            <p className="text-xs text-slate-400 truncate">s.mitchell@carepulse.health</p>
+                                            <p className={cx('text-xs font-medium truncate', ORGANIC_SURFACES.textPrimary)}>
+                                                Dr. Sarah Mitchell
+                                            </p>
+                                            <p className="text-xs truncate text-primary-700 dark:text-primary-300 font-medium">
+                                                Chief Medical Officer
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Menu Items */}
                                 <div className="space-y-0.5">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setProfileOpen(false);
-                                            navigate('/staff');
-                                        }}
-                                        className={cx('w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer', isDark ? 'hover:bg-white/10 text-white/80 hover:text-white' : 'hover:bg-slate-100 text-slate-700 hover:text-slate-900')}
-                                    >
-                                        <div className="flex items-center gap-2.5">
-                                            <User size={15} className="text-primary" />
-                                            <span>My Profile</span>
-                                        </div>
-                                        <span className="text-xs text-slate-400">View</span>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setProfileOpen(false);
-                                            navigate('/settings');
-                                        }}
-                                        className={cx(
-                                            'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer',
-                                            isDark ? 'hover:bg-white/10 text-white/80 hover:text-white' : 'hover:bg-slate-100 text-slate-700 hover:text-slate-900'
-                                        )}
-                                    >
-                                        <div className="flex items-center gap-2.5">
-                                            <Shield size={15} className="text-emerald-400" />
-                                            <span>Security &amp; 2FA</span>
-                                        </div>
-                                        <span className="text-xs font-semibold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">
-                                            Active
-                                        </span>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setProfileOpen(false);
-                                            setSettingsOpen && setSettingsOpen(true);
-                                        }}
-                                        className={cx(
-                                            'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer',
-                                            isDark ? 'hover:bg-white/10 text-white/80 hover:text-white' : 'hover:bg-slate-100 text-slate-700 hover:text-slate-900'
-                                        )}
-                                    >
-                                        <div className="flex items-center gap-2.5">
-                                            <Sliders size={15} className="text-amber-400" />
-                                            <span>Preferences</span>
-                                        </div>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setProfileOpen(false);
-                                            navigate('/tables');
-                                        }}
-                                        className={cx(
-                                            'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer',
-                                            isDark ? 'hover:bg-white/10 text-white/80 hover:text-white' : 'hover:bg-slate-100 text-slate-700 hover:text-slate-900'
-                                        )}
-                                    >
-                                        <div className="flex items-center gap-2.5">
-                                            <CreditCard size={15} className="text-blue-400" />
-                                            <span>Billing &amp; Claims</span>
-                                        </div>
-                                        <span className="text-xs font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded-md">
-                                            Pro
-                                        </span>
-                                    </button>
+                                    {PROFILE_LINKS.map((entry) => {
+                                        const Icon = entry.Icon;
+                                        return (
+                                            <button
+                                                key={entry.label}
+                                                type="button"
+                                                onClick={() => {
+                                                    setProfileOpen(false);
+                                                    if (entry.action === 'settings') {
+                                                        setSettingsOpen && setSettingsOpen(true);
+                                                    } else if (entry.path) {
+                                                        navigate(entry.path);
+                                                    }
+                                                }}
+                                                className={cx(
+                                                    'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer text-start group',
+                                                    isDark
+                                                        ? 'text-stone-200 hover:bg-primary/25 hover:text-primary-200'
+                                                        : 'text-stone-700 hover:bg-primary/15 hover:text-primary-700'
+                                                )}
+                                            >
+                                                <Icon
+                                                    size={15}
+                                                    strokeWidth={1.5}
+                                                    className={cx(
+                                                        'shrink-0 opacity-85 transition-colors',
+                                                        isDark ? 'group-hover:text-primary-200' : 'group-hover:text-primary-700'
+                                                    )}
+                                                />
+                                                <span className="flex-1 truncate">{entry.label}</span>
+                                                {entry.meta && (
+                                                    <span
+                                                        className={cx(
+                                                            FONT_MONO,
+                                                            'text-xs px-1.5 py-0.5 rounded-md border shrink-0',
+                                                            entry.metaTone === 'positive'
+                                                                ? 'border-primary/25 bg-primary/10 text-primary-700 dark:text-primary-300'
+                                                                : 'border-stone-200/80 dark:border-white/10 text-stone-500 dark:text-stone-400'
+                                                        )}
+                                                    >
+                                                        {entry.meta}
+                                                    </span>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
 
-                                {/* Divider */}
-                                <div className={cx('my-1.5 h-px', isDark ? 'bg-white/10' : 'bg-slate-200')} />
+                                <div className="my-1.5 h-px bg-stone-200/70 dark:bg-white/10" />
 
-                                {/* Logout */}
                                 <button
                                     type="button"
                                     onClick={() => {
                                         setProfileOpen(false);
-                                        toast.info('Signed out of CarePulse clinical session.');
+                                        toast.info('Signed out of PulseCare clinical session');
                                         navigate('/login');
                                     }}
-                                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"
+                                    className="w-full text-start flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 hover:text-rose-700 dark:hover:bg-rose-500/25 dark:hover:text-rose-200"
                                 >
-                                    <LogOut size={15} />
-                                    <span>Sign Out</span>
+                                    <LogOut size={15} strokeWidth={1.5} className="shrink-0 opacity-85" />
+                                    <span className="flex-1 truncate">Sign out</span>
                                 </button>
                             </motion.div>
                         )}

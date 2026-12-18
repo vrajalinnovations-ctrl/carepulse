@@ -12,22 +12,18 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /* Theme Dynamic Primary Palette */
-  --color-primary: var(--primary-color, #22c55e);
-  --color-primary-50: var(--primary-50, #f0fdf4);
-  --color-primary-100: var(--primary-100, #dcfce7);
-  --color-primary-200: var(--primary-200, #bbf7d0);
-  --color-primary-300: var(--primary-300, #86efac);
-  --color-primary-400: var(--primary-400, #4ade80);
-  --color-primary-500: var(--primary-500, #22c55e);
-  --color-primary-600: var(--primary-600, #16a34a);
-  --color-primary-700: var(--primary-700, #15803d);
-  --color-primary-800: var(--primary-800, #166534);
-  --color-primary-900: var(--primary-900, #14532d);
-  --color-primary-950: var(--primary-950, #052e16);
-
-  /* Theme Surface Tokens */
-  --color-dark-bg: #0c0d12;
-  --color-dark-surface: #14151b;
+  --color-primary: var(--primary-color, #0369a1);
+  --color-primary-50: var(--primary-50, #f2f8fa);
+  --color-primary-100: var(--primary-100, #e6f0f6);
+  --color-primary-200: var(--primary-200, #c0dae8);
+  --color-primary-300: var(--primary-300, #9ac3d9);
+  --color-primary-400: var(--primary-400, #4f96bd);
+  --color-primary-500: var(--primary-500, #0369a1);
+  --color-primary-600: var(--primary-600, #035c8e);
+  --color-primary-700: var(--primary-700, #024f79);
+  --color-primary-800: var(--primary-800, #023f61);
+  --color-primary-900: var(--primary-900, #012a40);
+  --color-primary-950: var(--primary-950, #011a28);
 }
 
 @layer base {
@@ -38,14 +34,14 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #fafaf9;
+    color: #1c1917;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   .dark body {
-    background-color: #0c0d12;
-    color: #ffffff;
+    background-color: #0c0a09;
+    color: #f5f5f4;
   }
 
   #root {
@@ -53,12 +49,11 @@
     width: 100%;
   }
 
-  /* Hide scrollbars completely for sidebars and drawers while preserving full scrolling */
+  /* Hide scrollbars for sidebars and drawers while preserving scrolling */
   aside,
   aside *,
   .drawer-scroll,
   .scrollbar-none {
-    -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
@@ -67,95 +62,48 @@
   .drawer-scroll::-webkit-scrollbar,
   .scrollbar-none::-webkit-scrollbar {
     display: none;
-    width: 0;
-    height: 0;
   }
 
-  /* Frosted Glass Form Controls for Cards & Modals */
+  /* Form controls used by Input component */
   .glass-input {
-    background-color: rgba(241, 245, 249, 0.7);
-    border: 1px solid rgba(226, 232, 240, 0.9);
-    color: #0f172a;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transition: all 0.2s ease;
+    background-color: rgba(245, 245, 244, 0.85);
+    border: 1px solid #e7e5e4;
+    color: #1c1917;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
   }
   .glass-input::placeholder {
-    color: #94a3b8;
+    color: #78716c;
   }
   .glass-input:hover {
-    border-color: rgba(203, 213, 225, 1);
-    background-color: rgba(241, 245, 249, 0.85);
+    border-color: #d6d3d1;
+    background-color: #f5f5f4;
   }
   .glass-input:focus {
     background-color: #ffffff;
-    border-color: var(--primary-color, #22c55e);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, #22c55e) 22%, transparent);
+    border-color: var(--primary-color, #0369a1);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, #0369a1) 22%, transparent);
     outline: none;
   }
 
   .dark .glass-input {
-    background-color: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
+    background-color: #1c1917;
+    border-color: #292524;
+    color: #f5f5f4;
   }
   .dark .glass-input::placeholder {
-    color: #71717a;
+    color: #a8a29e;
   }
   .dark .glass-input:hover {
-    border-color: rgba(255, 255, 255, 0.2);
-    background-color: rgba(255, 255, 255, 0.08);
+    border-color: #44403c;
+    background-color: #292524;
   }
   .dark .glass-input:focus {
-    background-color: rgba(255, 255, 255, 0.1);
-    border-color: var(--primary-color, #22c55e);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, #22c55e) 25%, transparent);
+    background-color: #292524;
+    border-color: var(--primary-color, #0369a1);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color, #0369a1) 25%, transparent);
   }
   .dark .glass-input option {
-    background-color: #14151b;
-    color: #ffffff;
+    background-color: #1c1917;
+    color: #f5f5f4;
   }
 }
-
-/* Magic UI Animated Theme Toggler - View Transitions & Smooth Blurred Circle */
-@property --mask-size {
-  syntax: '<length-percentage>';
-  inherits: true;
-  initial-value: 0px;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-@keyframes carepulse-ecg-sweep {
-  from {
-    left: 0%;
-  }
-  to {
-    left: 100%;
-  }
-}
-
-.ecg-sweep-bar {
-  animation: carepulse-ecg-sweep 10s linear infinite;
-}
-
-@keyframes rainbow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 200% 50%; }
-}
-
-.animate-rainbow {
-  animation: rainbow 3s linear infinite;
-}
-
-.bg-rainbow-gradient {
-  background-image: linear-gradient(90deg, #00d2ff, #7928ca, #ff0080, #ff4d4d, #f5a623, #50e3c2, #00d2ff);
-  background-size: 200% auto;
-}
-
-

@@ -1,335 +1,443 @@
-import React from 'react';
+import { motion } from 'framer-motion';
+import { cx, ORGANIC_SURFACES } from '../../lib/ui-helpers';
 
-// Palette tokens aligned with Button
 const palette = {
   primary: 'text-primary',
-  secondary: 'text-slate-500 dark:text-slate-400',
+  secondary: 'text-stone-500 dark:text-stone-400',
   success: 'text-emerald-500',
+  emerald: 'text-emerald-500',
   danger: 'text-rose-500',
+  rose: 'text-rose-500',
   warning: 'text-amber-500',
+  amber: 'text-amber-500',
   info: 'text-cyan-500',
-  purple: 'text-purple-500',
+  cyan: 'text-cyan-500',
+  purple: 'text-violet-500',
   pink: 'text-pink-500',
   teal: 'text-teal-500',
   indigo: 'text-indigo-500',
 };
 
-const sizeMap = {
-  xs: 14,
-  sm: 18,
-  md: 22,
-  lg: 28,
-  xl: 36,
+const sizeClasses = {
+  xs: { box: 'w-4 h-4', wide: 'w-7 h-4', dot: 'w-1 h-1', bar: 'w-0.5', gap: 'gap-0.5' },
+  sm: { box: 'w-5 h-5', wide: 'w-9 h-4', dot: 'w-1.5 h-1.5', bar: 'w-1', gap: 'gap-0.5' },
+  md: { box: 'w-6 h-6', wide: 'w-11 h-5', dot: 'w-1.5 h-1.5', bar: 'w-1', gap: 'gap-1' },
+  lg: { box: 'w-8 h-8', wide: 'w-14 h-6', dot: 'w-2 h-2', bar: 'w-1.5', gap: 'gap-1' },
+  xl: { box: 'w-10 h-10', wide: 'w-16 h-8', dot: 'w-2.5 h-2.5', bar: 'w-1.5', gap: 'gap-1.5' },
 };
 
 const Spinner = ({
   type = 'ring',
-  color = 'indigo',
+  color = 'primary',
   size = 'md',
   speed = 1,
   label,
   showLabel = false,
   className = '',
 }) => {
-  const px = sizeMap[size] || sizeMap.md;
-  const colorCls = palette[color] || palette.indigo;
+  const sz = sizeClasses[size] || sizeClasses.md;
+  const colorCls = palette[color] || palette.primary;
+  const safeSpeed = Math.max(0.25, Number(speed) || 1);
 
   const labelNode = showLabel && (
-    <span className="text-sm font-medium text-gray-900 dark:text-white">{label ?? 'Loading...'}</span>
+    <span className={cx('text-xs sm:text-sm font-medium', ORGANIC_SURFACES.textPrimary)}>
+      {label ?? 'Loading...'}
+    </span>
   );
 
-  // Individual renderers
+  const spinLoop = (dur = 1, reverse = false) => ({
+    rotate: reverse ? -360 : 360,
+    transition: { duration: dur / safeSpeed, ease: 'linear', repeat: Infinity },
+  });
+
   const render = {
     ring: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className={`absolute inset-0 rounded-full border-2 opacity-30 border-current`} />
-        <div className={`absolute inset-0 rounded-full border-2 border-t-transparent border-current`} style={{ animation: `spin360 ${1 / speed}s linear infinite` }} />
+      <div className={cx('relative', sz.box, colorCls)}>
+        <div className="absolute inset-0 rounded-full border-2 border-current opacity-20" />
+        <motion.div
+          animate={spinLoop(0.95)}
+          className="absolute inset-0 rounded-full border-2 border-current border-t-transparent drop-shadow-xs"
+        />
       </div>
     ),
-    hologram: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px, }}>
-        {[0, 1, 2].map(i => (
-          <span key={i} className="absolute inset-0 border border-current rounded-2xl" style={{ animation: `hologram ${1.8 / speed}s ease-out ${i * 0.4}s infinite`, opacity: 0, }}></span>
-        ))}
-      </div>
-    ),
+
     'dual-ring': () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className={`absolute inset-0 rounded-full border-2 border-t-transparent border-current`} style={{ animation: `spin360 ${1 / speed}s linear infinite` }} />
-        <div className={`absolute inset-1 rounded-full border-2 border-b-transparent border-current opacity-60`} style={{ animation: `spin-rev ${1 / speed}s linear infinite` }} />
+      <div className={cx('relative', sz.box, colorCls)}>
+        <motion.div
+          animate={spinLoop(1)}
+          className="absolute inset-0 rounded-full border-2 border-current border-t-transparent"
+        />
+        <motion.div
+          animate={spinLoop(1.1, true)}
+          className="absolute inset-1 rounded-full border-2 border-current border-b-transparent opacity-60"
+        />
       </div>
     ),
+
+    hologram: () => (
+      <div className={cx('relative', sz.box, colorCls)}>
+        {[0, 0.4, 0.8].map((delay, i) => (
+          <motion.span
+            key={i}
+            initial={{ scale: 0.55, opacity: 0.85 }}
+            animate={{ scale: 1.35, opacity: 0 }}
+            transition={{
+              duration: 1.8 / safeSpeed,
+              delay: delay / safeSpeed,
+              ease: 'easeOut',
+              repeat: Infinity,
+            }}
+            className="absolute inset-0 rounded-xl border border-current"
+          />
+        ))}
+      </div>
+    ),
+
     dots: () => (
-      <div className={`flex ${colorCls}`} style={{ gap: px / 6 }}>
-        {[0, 1, 2].map(i => (
-          <span key={i} className={`rounded-full bg-current`} style={{ width: px / 4, height: px / 4, animation: `dots 1s ease-in-out ${i * 0.15}s infinite` }} />
+      <div className={cx('flex items-center', sz.gap, colorCls)}>
+        {[0, 0.15, 0.3].map((delay, i) => (
+          <motion.span
+            key={i}
+            animate={{ scale: [0.4, 1, 0.4], opacity: [0.35, 1, 0.35] }}
+            transition={{
+              duration: 1 / safeSpeed,
+              delay: delay / safeSpeed,
+              ease: 'easeInOut',
+              repeat: Infinity,
+            }}
+            className={cx('rounded-full bg-current', sz.dot)}
+          />
         ))}
       </div>
     ),
+
     bounce: () => (
-      <div className={`flex items-end ${colorCls}`} style={{ gap: px / 6, height: px }}>
-        {[0, 1, 2].map(i => (
-          <span key={i} className="bg-current rounded-full" style={{ width: px / 5, height: px / 2, animation: `bounce ${0.9 / speed}s ease-in-out ${i * 0.1}s infinite` }} />
+      <div className={cx('flex items-center', sz.box, sz.gap, 'justify-center', colorCls)}>
+        {[0, 0.12, 0.24].map((delay, i) => (
+          <motion.span
+            key={i}
+            animate={{ y: [3, -4, 3] }}
+            transition={{
+              duration: 0.85 / safeSpeed,
+              delay: delay / safeSpeed,
+              ease: 'easeInOut',
+              repeat: Infinity,
+            }}
+            className={cx('rounded-full bg-current', sz.dot)}
+          />
         ))}
       </div>
     ),
+
     stock: () => (
-      <div className={`flex items-end ${colorCls}`} style={{ gap: px / 8, height: px }}>
-        {[40, 65, 45, 80, 60, 95, 75].map((h, i) => (
-          <span key={i} className="bg-current rounded-t-md" style={{ width: px / 10, height: `${h}%`, animation: `stockJump ${1.2 / speed}s ease-in-out ${i * 0.08}s infinite alternate` }}
+      <div className={cx('flex items-end justify-center', sz.box, sz.gap, colorCls)}>
+        {[0.4, 0.75, 0.5, 0.9, 0.65].map((h, i) => (
+          <motion.span
+            key={i}
+            animate={{ scaleY: [0.35, h, 0.45] }}
+            transition={{
+              duration: 1.1 / safeSpeed,
+              delay: (i * 0.08) / safeSpeed,
+              ease: 'easeInOut',
+              repeat: Infinity,
+            }}
+            className={cx('h-full rounded-t-sm bg-current origin-bottom', sz.bar)}
           />
         ))}
       </div>
     ),
+
     neural: () => (
-      <div
-        className={`relative ${colorCls}`}
-        style={{
-          width: px,
-          height: px,
-        }}
-      >
-        {[20, 50, 80].map((x, i) => (
-          <span key={i} className="absolute bg-current rounded-full" style={{
-            width: px / 8, height: px / 8, left: `${x}%`, top: `${20 + i * 25}%`, transform: "translate(-50%, -50%)", animation: `neural ${1.2 / speed}s ease-in-out ${i * 0.1
-              }s infinite alternate`, boxShadow: "0 0 14px currentColor",
-          }}></span>
+      <svg viewBox="0 0 36 36" className={cx(sz.box, colorCls)} fill="none">
+        <line x1="8" y1="9" x2="18" y2="18" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.35" />
+        <line x1="18" y1="18" x2="28" y2="27" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.35" />
+        <line x1="28" y1="9" x2="18" y2="18" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.25" />
+        {[
+          { cx: 8, cy: 9, d: 0 },
+          { cx: 18, cy: 18, d: 0.18 },
+          { cx: 28, cy: 27, d: 0.36 },
+          { cx: 28, cy: 9, d: 0.25 },
+        ].map((n, i) => (
+          <motion.circle
+            key={i}
+            cx={n.cx}
+            cy={n.cy}
+            r="3"
+            fill="currentColor"
+            animate={{ opacity: [0.35, 1, 0.35], scale: [0.8, 1.2, 0.8] }}
+            transition={{ duration: 1.2 / safeSpeed, delay: n.d / safeSpeed, repeat: Infinity }}
+          />
         ))}
-
-        <svg
-          className="absolute inset-0 w-full h-full opacity-40"
-          viewBox="0 0 100 100"
-        >
-          <line x1="20" y1="20" x2="50" y2="45" stroke="currentColor" />
-          <line x1="50" y1="45" x2="80" y2="70" stroke="currentColor" />
-        </svg>
-      </div>
+      </svg>
     ),
+
     wave: () => (
-      <div className={`flex items-center ${colorCls}`} style={{ gap: px / 8, height: px }}>
-        {[0, 1, 2, 3, 4].map(i => (
-          <span key={i} className="bg-current rounded-full" style={{ width: px / 8, height: px / 8, animation: `wave ${1 / speed}s ease-in-out ${i * 0.1}s infinite` }} />
+      <div className={cx('flex items-center justify-center', sz.box, sz.gap, colorCls)}>
+        {[0, 0.1, 0.2, 0.3].map((delay, i) => (
+          <motion.span
+            key={i}
+            animate={{ y: [0, -5, 0], opacity: [0.5, 1, 0.5] }}
+            transition={{
+              duration: 0.9 / safeSpeed,
+              delay: delay / safeSpeed,
+              ease: 'easeInOut',
+              repeat: Infinity,
+            }}
+            className={cx('rounded-full bg-current', sz.dot)}
+          />
         ))}
       </div>
     ),
+
     pulseBars: () => (
-      <div
-        className={`flex items-end ${colorCls}`}
-        style={{ gap: px / 10, height: px }}
-      >
-        {[50, 80, 60, 90].map((h, i) => (
-          <span
+      <div className={cx('flex items-end justify-center', sz.box, sz.gap, colorCls)}>
+        {[0.55, 0.85, 0.65, 0.95].map((h, i) => (
+          <motion.span
             key={i}
-            className="bg-current rounded-md"
-            style={{
-              width: px / 7,
-              height: `${h}%`,
-              animation: `pulseBars ${0.8 / speed}s ease-in-out ${i * 0.12
-                }s infinite alternate`,
+            animate={{ scaleY: [0.3, h, 0.3] }}
+            transition={{
+              duration: 0.85 / safeSpeed,
+              delay: (i * 0.12) / safeSpeed,
+              ease: 'easeInOut',
+              repeat: Infinity,
             }}
+            className={cx('h-full rounded-full bg-current origin-bottom', sz.bar)}
           />
         ))}
       </div>
     ),
+
     modernStock: () => (
-      <div
-        className={`relative flex items-end ${colorCls}`}
-        style={{
-          gap: px / 9,
-          height: px,
-          paddingInline: px / 12,
-        }}
-      >
-        {[35, 75, 55, 95, 70].map((h, i) => (
-          <span
+      <div className={cx('flex items-end justify-center', sz.box, sz.gap, colorCls)}>
+        {[0.4, 0.8, 0.55, 1, 0.7].map((h, i) => (
+          <motion.span
             key={i}
-            className="bg-current rounded-full"
-            style={{
-              width: px / 8,
-              height: `${h}%`,
-              opacity: 0.9,
-              filter: "blur(0.2px)",
-              boxShadow: "0 0 12px currentColor",
-              animation: `modernStock ${1.4 / speed}s cubic-bezier(.4,0,.2,1) ${i * 0.12
-                }s infinite alternate`,
+            animate={{ scaleY: [0.35, h, 0.35], opacity: [0.45, 1, 0.45] }}
+            transition={{
+              duration: 1.3 / safeSpeed,
+              delay: (i * 0.12) / safeSpeed,
+              ease: 'easeInOut',
+              repeat: Infinity,
             }}
+            className={cx('h-full rounded-full bg-current origin-bottom drop-shadow-xs', sz.bar)}
           />
         ))}
       </div>
     ),
+
     bars: () => (
-      <div className={`flex items-end ${colorCls}`} style={{ gap: px / 6, height: px }}>
-        {[0, 1, 2, 3, 4].map(i => (
-          <span key={i} className="bg-current rounded" style={{ width: px / 8, height: px / 2, animation: `bar ${1 / speed}s ease-in-out ${i * 0.06}s infinite`, transformOrigin: 'center bottom' }} />
-        ))}
-      </div>
-    ),
-    pulse: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className={`absolute inset-0 rounded-full bg-current`} style={{ opacity: .4 }} />
-        <div className={`absolute inset-0 rounded-full bg-current`} style={{ animation: `pulse ${1.2 / speed}s ease-in-out infinite` }} />
-      </div>
-    ),
-    ripple: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className={`absolute inset-0 rounded-full border-2 border-current`} style={{ animation: `ripple ${1.4 / speed}s ease-out infinite` }} />
-        <div className={`absolute inset-2 rounded-full border-2 border-current opacity-60`} style={{ animation: `ripple ${1.6 / speed}s ease-out .2s infinite` }} />
-      </div>
-    ),
-    cube: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className={`w-full h-full bg-current`} style={{ transformOrigin: 'center', animation: `flip ${1.2 / speed}s ease-in-out infinite` }} />
-      </div>
-    ),
-    grid: () => (
-      <div className={`grid grid-cols-3 grid-rows-3 ${colorCls}`} style={{ width: px, height: px, gap: 2 }}>
-        {Array.from({ length: 9 }).map((_, i) => (
-          <span key={i} className={`w-full h-full bg-current`} style={{ opacity: (i % 2 ? .6 : .9), animation: `pulse ${1 / speed}s ease-in-out ${i * 0.04}s infinite` }} />
-        ))}
-      </div>
-    ),
-    matrix: () => (
-      <div
-        className={`relative overflow-hidden ${colorCls}`}
-        style={{
-          width: px,
-          height: px,
-        }}
-      >
-        {[0, 1, 2, 3, 4].map(i => (
-          <span
+      <div className={cx('flex items-center justify-center', sz.box, sz.gap, colorCls)}>
+        {[0, 0.08, 0.16, 0.24].map((delay, i) => (
+          <motion.span
             key={i}
-            className="absolute bg-current rounded-full"
-            style={{
-              width: 2,
-              height: px / 3,
-              left: `${i * 20}%`,
-              opacity: 0.7,
-              filter: "blur(0.4px)",
-              animation: `matrix ${1 / speed}s linear ${i * 0.15
-                }s infinite`,
+            animate={{ scaleY: [0.3, 1, 0.3] }}
+            transition={{
+              duration: 0.95 / safeSpeed,
+              delay: delay / safeSpeed,
+              ease: 'easeInOut',
+              repeat: Infinity,
             }}
+            className={cx('h-full rounded-sm bg-current', sz.bar)}
           />
         ))}
       </div>
     ),
+
+    pulse: () => (
+      <div className={cx('relative', sz.box, colorCls)}>
+        <div className="absolute inset-0 rounded-full bg-current opacity-30" />
+        <motion.div
+          animate={{ scale: [0.65, 1, 0.65], opacity: [0.95, 0.35, 0.95] }}
+          transition={{ duration: 1.2 / safeSpeed, ease: 'easeInOut', repeat: Infinity }}
+          className="absolute inset-0 rounded-full bg-current"
+        />
+      </div>
+    ),
+
+    ripple: () => (
+      <div className={cx('relative', sz.box, colorCls)}>
+        {[0, 0.45].map((delay, i) => (
+          <motion.div
+            key={i}
+            initial={{ scale: 0.35, opacity: 0.9 }}
+            animate={{ scale: 1.15, opacity: 0 }}
+            transition={{
+              duration: 1.4 / safeSpeed,
+              delay: delay / safeSpeed,
+              ease: 'easeOut',
+              repeat: Infinity,
+            }}
+            className="absolute inset-0 rounded-full border-2 border-current"
+          />
+        ))}
+      </div>
+    ),
+
+    cube: () => (
+      <motion.div
+        animate={{ rotateX: [0, 180, 180], rotateY: [0, 0, 180] }}
+        transition={{ duration: 1.3 / safeSpeed, ease: 'easeInOut', repeat: Infinity }}
+        className={cx(sz.box, colorCls, 'rounded-md bg-current opacity-90')}
+      />
+    ),
+
+    grid: () => (
+      <div className={cx('grid grid-cols-3 grid-rows-3 gap-0.5', sz.box, colorCls)}>
+        {Array.from({ length: 9 }).map((_, i) => (
+          <motion.span
+            key={i}
+            animate={{ opacity: [0.25, 1, 0.25], scale: [0.85, 1, 0.85] }}
+            transition={{
+              duration: 1.1 / safeSpeed,
+              delay: (i * 0.08) / safeSpeed,
+              ease: 'easeInOut',
+              repeat: Infinity,
+            }}
+            className="w-full h-full rounded-xs bg-current"
+          />
+        ))}
+      </div>
+    ),
+
+    matrix: () => (
+      <div className={cx('relative overflow-hidden flex items-stretch justify-between', sz.box, colorCls)}>
+        {[0, 0.15, 0.3, 0.45].map((delay, i) => (
+          <motion.span
+            key={i}
+            initial={{ y: '-100%', opacity: 0 }}
+            animate={{ y: '140%', opacity: [0, 1, 0] }}
+            transition={{
+              duration: 1 / safeSpeed,
+              delay: delay / safeSpeed,
+              ease: 'linear',
+              repeat: Infinity,
+            }}
+            className="w-0.5 h-1/2 rounded-full bg-current"
+          />
+        ))}
+      </div>
+    ),
+
     orbit: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className="absolute inset-0 rounded-full border-2 opacity-30 border-current" />
-        <div className="absolute inset-0" style={{ animation: `spin360 ${1.2 / speed}s linear infinite` }}>
-          <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" style={{ width: px / 4.5, height: px / 4.5 }} />
-        </div>
+      <div className={cx('relative', sz.box, colorCls)}>
+        <div className="absolute inset-0 rounded-full border-2 border-current opacity-20" />
+        <motion.div animate={spinLoop(1.15)} className="absolute inset-0">
+          <span className={cx('absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current', sz.dot)} />
+        </motion.div>
       </div>
     ),
+
     comet: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className="absolute inset-0 rounded-full border-2 opacity-30 border-current" />
-        <div className="absolute inset-0" style={{ animation: `spin360 ${1 / speed}s linear infinite` }}>
-          <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-current" style={{ width: px / 5.5, height: px / 5.5, boxShadow: '0 0 10px currentColor' }} />
-        </div>
+      <div className={cx('relative', sz.box, colorCls)}>
+        <div className="absolute inset-0 rounded-full border-2 border-current opacity-15" />
+        <motion.div animate={spinLoop(0.9)} className="absolute inset-0 rounded-full border-2 border-current border-t-transparent border-e-transparent drop-shadow-xs">
+          <span className={cx('absolute right-0.5 top-0.5 rounded-full bg-current', sz.dot)} />
+        </motion.div>
       </div>
     ),
+
     hourglass: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className='w-full h-full border-2 border-current' style={{ clipPath: 'polygon(0 0, 100% 0, 65% 35%, 65% 65%, 100% 100%, 0 100%, 35% 65%, 35% 35%)', animation: `spin360 ${1.2 / speed}s linear infinite` }} />
-      </div>
-    ),
-    infinity: () => (
-      <div
-        className={`relative ${colorCls}`}
-        style={{ width: px, height: px / 2 }}
+      <motion.svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        animate={{ rotate: [0, 180, 180, 360] }}
+        transition={{ duration: 1.8 / safeSpeed, ease: 'easeInOut', repeat: Infinity }}
+        className={cx(sz.box, colorCls)}
       >
-        <span
-          className="absolute inset-0 border-2 border-current rounded-full opacity-20"
-          style={{
-            clipPath: "inset(0 50% 0 0)",
-          }}
-        />
-
-        <span
-          className="absolute inset-0 border-2 border-current rounded-full opacity-20"
-          style={{
-            clipPath: "inset(0 0 0 50%)",
-            transform: `translateX(${px / 3}px)`,
-          }}
-        />
-
-        <span
-          className="absolute bg-current rounded-full"
-          style={{
-            width: px / 6,
-            height: px / 6,
-            animation: `infinity ${2 / speed}s linear infinite`,
-            boxShadow: "0 0 10px currentColor",
-          }}
-        />
-      </div>
+        <path d="M5 4h14l-5 8 5 8H5l5-8-5-8Z" />
+      </motion.svg>
     ),
+
+    infinity: () => (
+      <svg viewBox="0 0 44 24" fill="none" className={cx(sz.wide, colorCls)}>
+        <path
+          d="M14 6c-3.3 0-6 2.7-6 6s2.7 6 6 6c4.5 0 7.5-6 8-6s3.5 6 8 6c3.3 0 6-2.7 6-6s-2.7-6-6-6c-4.5 0-7.5 6-8 6s-3.5-6-8-6Z"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeOpacity="0.22"
+        />
+        <motion.path
+          d="M14 6c-3.3 0-6 2.7-6 6s2.7 6 6 6c4.5 0 7.5-6 8-6s3.5 6 8 6c3.3 0 6-2.7 6-6s-2.7-6-6-6c-4.5 0-7.5 6-8 6s-3.5-6-8-6Z"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray="18 54"
+          animate={{ strokeDashoffset: [0, -72] }}
+          transition={{ duration: 1.6 / safeSpeed, ease: 'linear', repeat: Infinity }}
+        />
+      </svg>
+    ),
+
     'circle-dots': () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        {Array.from({ length: 8 }).map((_, i) => {
-          const angle = (i / 8) * 2 * Math.PI
-          const r = px / 2
-          const x = r + (r - 2) * Math.cos(angle)
-          const y = r + (r - 2) * Math.sin(angle)
-          return <span key={i} className='absolute rounded-full bg-current' style={{ width: px / 8, height: px / 8, left: x - px / 16, top: y - px / 16, opacity: .3 + i * 0.08, animation: `pulse ${1 / speed}s ease-in-out ${i * 0.05}s infinite` }} />
-        })}
-      </div>
+      <motion.svg viewBox="0 0 32 32" animate={spinLoop(1.4)} className={cx(sz.box, colorCls)}>
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, i) => (
+          <g key={deg} transform={`rotate(${deg} 16 16)`}>
+            <circle cx="16" cy="4.5" r="2.2" fill="currentColor" fillOpacity={0.25 + i * 0.1} />
+          </g>
+        ))}
+      </motion.svg>
     ),
-    arc: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className='absolute inset-0 rounded-full border-2 border-current border-t-transparent' style={{ clipPath: 'inset(0 0 50% 0)', animation: `spin360 ${0.8 / speed}s linear infinite` }} />
-      </div>
-    ),
-    radar: () => (
-      <div className={`relative ${colorCls}`} style={{ width: px, height: px }}>
-        <div className='absolute inset-0 rounded-full border-2 border-current opacity-20' />
-        <div className='absolute inset-0 rounded-full' style={{ background: 'conic-gradient(from 0deg, currentColor, transparent 60%)', animation: `radar ${1.2 / speed}s linear infinite` }} />
-      </div>
-    ),
-    helix: () => (
-      <div className={`relative overflow-hidden ${colorCls}`} style={{ width: px * 1.8, height: px / 1.2 }}>
-        <div className='absolute inset-0 flex items-center' style={{ animation: `helix ${1.2 / speed}s linear infinite` }}>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <span key={i} className='mx-0.5 rounded-full bg-current' style={{ width: px / 8, height: px / 8, opacity: .4 + (i % 2) * .4 }} />
-          ))}
-        </div>
-      </div>
-    ),
-    aurora: () => (
-      <div className={`relative rounded ${colorCls}`} style={{ width: px * 2, height: px / 1.2, background: 'linear-gradient(90deg, currentColor, transparent, currentColor)', backgroundSize: '200% 100%', animation: `aurora ${2 / speed}s ease-in-out infinite` }} />
-    ),
-  }
 
-  const View = render[type] || render.ring
+    arc: () => (
+      <motion.svg viewBox="0 0 32 32" fill="none" animate={spinLoop(0.8)} className={cx(sz.box, colorCls)}>
+        <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="3" strokeOpacity="0.15" />
+        <path d="M16 4 A12 12 0 0 1 28 16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      </motion.svg>
+    ),
+
+    radar: () => (
+      <div className={cx('relative', sz.box, colorCls)}>
+        <div className="absolute inset-0 rounded-full border-2 border-current opacity-20" />
+        <div className="absolute inset-1.5 rounded-full border border-current opacity-20" />
+        <motion.div
+          animate={spinLoop(1.1)}
+          className="absolute inset-0 rounded-full border-2 border-transparent border-t-current"
+        />
+        <span className="absolute inset-0 m-auto w-1.5 h-1.5 rounded-full bg-current" />
+      </div>
+    ),
+
+    helix: () => (
+      <div className={cx('flex items-center justify-center', sz.wide, sz.gap, colorCls)}>
+        {[0, 0.15, 0.3, 0.45, 0.6].map((delay, i) => (
+          <motion.span
+            key={i}
+            animate={{ y: [-4, 4, -4], scale: [0.8, 1.15, 0.8], opacity: [0.45, 1, 0.45] }}
+            transition={{
+              duration: 1.1 / safeSpeed,
+              delay: delay / safeSpeed,
+              ease: 'easeInOut',
+              repeat: Infinity,
+            }}
+            className={cx('rounded-full bg-current', sz.dot)}
+          />
+        ))}
+      </div>
+    ),
+
+    aurora: () => (
+      <div className={cx('relative overflow-hidden rounded-full bg-current/15', sz.wide, colorCls)}>
+        <motion.div
+          animate={{ x: ['-100%', '150%'] }}
+          transition={{ duration: 1.5 / safeSpeed, ease: 'easeInOut', repeat: Infinity }}
+          className="h-full w-1/2 rounded-full bg-current opacity-80 blur-xs"
+        />
+      </div>
+    ),
+  };
+
+  const View = render[type] || render.ring;
 
   return (
-    <div className={`inline-flex items-center gap-2.5 ${className}`}>
-      <style>{`
-        @keyframes spin360 { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes spin-rev { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
-        @keyframes hologram { 0% { transform: scale(0.6); opacity: 0.85; } 100% { transform: scale(1.45); opacity: 0; } }
-        @keyframes dots { 0%, 100% { transform: scale(0.3); opacity: 0.3; } 50% { transform: scale(1); opacity: 1; } }
-        @keyframes stockJump { 0% { transform: scaleY(0.35); } 100% { transform: scaleY(1); } }
-        @keyframes neural { 0% { transform: translate(-50%, -50%) scale(0.75); opacity: 0.35; } 100% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; } }
-        @keyframes wave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-50%); } }
-        @keyframes pulseBars { 0% { transform: scaleY(0.3); } 100% { transform: scaleY(1); } }
-        @keyframes modernStock { 0% { transform: scaleY(0.35); opacity: 0.45; } 100% { transform: scaleY(1); opacity: 1; } }
-        @keyframes bar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
-        @keyframes ripple { 0% { transform: scale(0.75); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
-        @keyframes flip { 0% { transform: perspective(120px) rotateX(0deg) rotateY(0deg); } 50% { transform: perspective(120px) rotateX(-180.1deg) rotateY(0deg); } 100% { transform: perspective(120px) rotateX(-180deg) rotateY(-179.9deg); } }
-        @keyframes matrix { 0% { transform: translateY(-100%); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(220%); opacity: 0; } }
-        @keyframes orbit { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes comet { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes infinity { 0% { transform: translateX(0) scale(0.85); } 50% { transform: translateX(110%) scale(1.2); } 100% { transform: translateX(0) scale(0.85); } }
-        @keyframes radar { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes helix { 0% { transform: translateX(0); } 50% { transform: translateX(-24%); } 100% { transform: translateX(0); } }
-        @keyframes aurora { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-      `}</style>
+    <div className={cx('inline-flex items-center gap-2.5', className)} role="status" aria-live="polite">
       {View()}
       {labelNode}
     </div>
-  )
-}
+  );
+};
 
 export default Spinner;

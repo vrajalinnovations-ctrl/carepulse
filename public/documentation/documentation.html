@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="apple-mobile-web-app-title" content="PulseCare Docs" />
+  <meta name="theme-color" content="#0c0a09" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="./images/logo-sm.png" />
+  <title>Documentation — PulseCare React.js 19 Hospital &amp; Clinical Operations Dashboard</title>
+  <meta name="description"
+    content="Official PulseCare documentation covering installation, deployment, theme customization, Organic Modern glass layout architecture, routing, UI library primitives, charts, and support." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+
+<body>
+  <!-- Sticky Top Navbar -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand-link" aria-label="PulseCare">
+        <img src="./images/logo-sm.png" alt="PulseCare" style="width: 28px; height: 28px; object-fit: contain;" />
+        <span>PulseCare</span>
+      </a>
+
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="./index.html#dashboards" class="top-nav-link">Dashboards</a>
+        <a href="./index.html#prebuilt-apps" class="top-nav-link">Apps</a>
+        <a href="./index.html#features" class="top-nav-link">Features</a>
+        <a href="./documentation.html" class="top-nav-link active">Documentation</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="version-chip">v1.0</span>
+        <a href="/" target="_blank" rel="noopener" class="btn btn-header">Open Live App</a>
+        <button type="button" class="mobile-menu-btn" id="mobileNavBtn" aria-label="Toggle navigation"
+          aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav-panel" id="mobileNavPanel">
+      <a href="./index.html#dashboards">Dashboards</a>
+      <a href="./index.html#prebuilt-apps">Apps</a>
+      <a href="./index.html#features">Features</a>
+      <a href="./documentation.html">Documentation</a>
+    </div>
+  </header>
+
+  <!-- Compact Docs Hero Banner -->
+  <section id="top" class="hero-section hero-section--compact">
+    <svg class="hero-wave" viewBox="0 0 1440 320" fill="none" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-120 250C200 150 480 280 820 190C1100 115 1300 70 1560 130" stroke="rgba(255,255,255,0.68)"
+        stroke-width="52" />
+    </svg>
+    <div class="hero-content">
+      <div class="hero-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        </svg>
+        <span>Introduction &amp; Developer Handbook</span>
+      </div>
+
+      <h1 class="hero-heading">
+        PulseCare Documentation &amp;
+        <span class="hero-heading-gradient">Architecture Guide</span>
+      </h1>
+
+      <p class="hero-description">
+        Step-by-step guidance for installing, configuring, theming, and extending PulseCare across your hospital
+        command center, emergency triage, bedside telemetry, and clinical operations portal.
+      </p>
+
+      <div class="hero-cta-row">
+        <a href="#doc-install" class="btn btn-hero-primary">Installation Guide</a>
+        <a href="./index.html" class="btn btn-hero-secondary">Back to Showcase</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dedicated Documentation Workspace -->
+  <section id="documentation" class="section-block subtle-bg">
+    <div class="container">
+      <div class="docs-layout">
+        <!-- Categorized Left Sidebar TOC -->
+        <aside class="docs-rail" aria-label="Documentation table of contents">
+          <div class="docs-rail-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>Documentation</span>
+          </div>
+
+          <div class="docs-search-wrap">
+            <input type="search" id="docSearch" class="docs-search" placeholder="Filter topics..."
+              aria-label="Filter documentation topics" />
+          </div>
+
+          <!-- Group 1: Introduction & Setup -->
+          <div class="docs-rail-group">
+            <p class="docs-rail-heading">Introduction &amp; Setup</p>
+            <ul class="docs-toc">
+              <li><a href="#doc-overview" class="docs-toc-link active"><span>Product Overview</span></a></li>
+              <li><a href="#doc-license" class="docs-toc-link"><span>License &amp; Usage</span></a></li>
+              <li><a href="#doc-changelog" class="docs-toc-link"><span>Changelog</span></a></li>
+              <li><a href="#doc-structure" class="docs-toc-link"><span>File Structure</span></a></li>
+              <li><a href="#doc-install" class="docs-toc-link"><span>Installation Guide</span></a></li>
+              <li><a href="#doc-deployment" class="docs-toc-link"><span>Deployment</span></a></li>
+            </ul>
+          </div>
+
+          <!-- Group 2: Customization -->
+          <div class="docs-rail-group">
+            <p class="docs-rail-heading">Customization</p>
+            <ul class="docs-toc">
+              <li><a href="#doc-theme" class="docs-toc-link"><span>Theme &amp; Dark Mode</span></a></li>
+              <li><a href="#doc-colors" class="docs-toc-link"><span>Color Customization</span></a></li>
+              <li><a href="#doc-fonts" class="docs-toc-link"><span>Font Customization</span></a></li>
+              <li><a href="#doc-rtl" class="docs-toc-link"><span>RTL &amp; Direction</span></a></li>
+              <li><a href="#doc-layout" class="docs-toc-link"><span>Layout Architecture</span></a></li>
+              <li><a href="#doc-routing" class="docs-toc-link"><span>Routing Setup</span></a></li>
+            </ul>
+          </div>
+
+          <!-- Group 3: Components -->
+          <div class="docs-rail-group">
+            <p class="docs-rail-heading">Components</p>
+            <ul class="docs-toc">
+              <li><a href="#doc-ui-components" class="docs-toc-link"><span>UI Components Library</span></a></li>
+              <li><a href="#doc-charts" class="docs-toc-link"><span>Analytics &amp; Data Charts</span></a></li>
+              <li><a href="#doc-tables" class="docs-toc-link"><span>Tables &amp; Mock Data</span></a></li>
+            </ul>
+          </div>
+
+          <!-- Group 4: Support -->
+          <div class="docs-rail-group">
+            <p class="docs-rail-heading">Support</p>
+            <ul class="docs-toc">
+              <li><a href="#doc-faq" class="docs-toc-link"><span>FAQ</span></a></li>
+              <li><a href="#doc-credits" class="docs-toc-link"><span>Credits &amp; Sources</span></a></li>
+              <li><a href="#doc-support" class="docs-toc-link"><span>Support &amp; Contact</span></a></li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- Documentation Articles -->
+        <div class="docs-articles">
+          <div class="doc-intro-banner">
+            <h2>Welcome to PulseCare — Organic Modern Hospital &amp; Clinical React Admin Documentation</h2>
+            <p>
+              This guide walks through local setup, production deployment, runtime theming, layout composition,
+              routing, and reusable frosted-glass UI primitives engineered for modern healthcare operations.
+            </p>
+          </div>
+
+          <div id="docEmptyState" class="doc-empty-state">No documentation topics match your filter.</div>
+
+          <!-- 1. Product Overview -->
+          <article id="doc-overview" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">01</span>
+              <h2 class="doc-card-title">1. Product Overview: PulseCare Clinical Command Center</h2>
+            </div>
+            <p class="doc-lead">
+              <strong>PulseCare</strong> is an Organic Modern hospital operations dashboard built with
+              <strong>React 19</strong>, <strong>Tailwind CSS v4</strong>, and <strong>Vite 8</strong>. Designed around
+              transparent frosted glass surfaces (<code class="inline-code">backdrop-blur-2xl</code>), warm <code
+                class="inline-code">stone-*</code> neutrals, and dynamic primary accents, PulseCare accelerates delivery
+              for inpatient EHRs, trauma triage, ICU telemetry, ward censuses, and diagnostics.
+            </p>
+
+            <h3 class="doc-subhead">Key Highlights</h3>
+            <ul class="changelog-list">
+              <li><strong>Modern Core Stack:</strong> Built on React 19, Tailwind CSS v4 (<code
+                  class="inline-code">@tailwindcss/vite</code>), Vite 8, Framer Motion, and Lenis.</li>
+              <li><strong>33+ Pre-built Clinical Views:</strong> Hospital overview, patient directory, appointments,
+                vitals &amp; telemetry, emergency triage, wards &amp; beds, physicians &amp; staff, lab results,
+                pharmacy, clinical charts, master tables, split-card auth flows, 404/500 pages, and 14 UI component
+                showcases.</li>
+              <li><strong>Dual Theme Mode:</strong> Dark default with subtle primary edge luminescence and crisp Light
+                mode powered by <code class="inline-code">ThemeProvider</code> and View Transitions API.</li>
+              <li><strong>Bi-directional (LTR &amp; RTL):</strong> Instant left-to-right and right-to-left switching
+                with logical Tailwind spacing (<code class="inline-code">start-*</code>, <code
+                  class="inline-code">end-*</code>, <code class="inline-code">ps-*</code>, <code
+                  class="inline-code">pe-*</code>).</li>
+              <li><strong>8-Color Organic Accent Engine + Hex Picker:</strong> Real-time shade generation (<code
+                  class="inline-code">--primary-50</code> to <code class="inline-code">--primary-950</code>) inside the
+                slide-over Settings Drawer.</li>
+              <li><strong>Lenis Smooth Scrolling &amp; Boot Splash:</strong> Root smooth scrolling with route reset plus
+                an orbital ECG <code class="inline-code">InitialLoader</code> splash screen.</li>
+              <li><strong>Lightweight Custom SVG Charts:</strong> Zero heavy charting bundle bloat — built-in SVG
+                sparklines, area, monthly bar, donut, and performance radar cards.</li>
+              <li><strong>Clean Component Library:</strong> Frosted <code class="inline-code">Card</code>, glowing
+                bevel <code class="inline-code">Button</code>, <code class="inline-code">Table</code>, <code
+                  class="inline-code">Modal</code>, <code class="inline-code">Input</code>, and zero ESLint warnings.
+              </li>
+            </ul>
+
+            <h3 class="doc-subhead">Technology Stack</h3>
+            <div class="table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>Technology</th>
+                    <th>Version</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>React</strong> &amp; <strong>React DOM</strong></td>
+                    <td><span class="ver-pill">^19.2.8</span></td>
+                    <td>Modern component runtime and concurrent DOM rendering</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tailwind CSS</strong></td>
+                    <td><span class="ver-pill">^4.3.3</span></td>
+                    <td>Built-in Tailwind CSS v4 utilities with <code class="inline-code">stone-*</code> neutrals &amp;
+                      <code class="inline-code">@theme</code> primary palette</td>
+                  </tr>
+                  <tr>
+                    <td><strong>@tailwindcss/vite</strong></td>
+                    <td><span class="ver-pill">^4.3.3</span></td>
+                    <td>Official Tailwind CSS v4 Vite integration plugin</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Vite</strong></td>
+                    <td><span class="ver-pill">^8.2.0</span></td>
+                    <td>Fast HMR dev server and production bundler</td>
+                  </tr>
+                  <tr>
+                    <td><strong>React Router DOM</strong></td>
+                    <td><span class="ver-pill">^7.18.2</span></td>
+                    <td>Declarative client routing with main &amp; split-auth layout isolation</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Custom SVG Charts</strong></td>
+                    <td><span class="ver-pill">Built-in</span></td>
+                    <td>Responsive SVG sparklines, monthly bars, donuts, area &amp; radar cards</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Framer Motion</strong></td>
+                    <td><span class="ver-pill">^12.43.0</span></td>
+                    <td>Smooth sidebar transitions, accordion panels, drawers &amp; loader motion</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Lenis</strong></td>
+                    <td><span class="ver-pill">^1.3.27</span></td>
+                    <td>Smooth wheel scrolling with route-reset hooks</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Lucide React</strong></td>
+                    <td><span class="ver-pill">^1.28.0</span></td>
+                    <td>Unified outline SVG icons across navigation, KPIs, and actions</td>
+                  </tr>
+                  <tr>
+                    <td><strong>@headlessui/react</strong></td>
+                    <td><span class="ver-pill">^2.2.10</span></td>
+                    <td>Accessible Dialog, Menu, and disclosure primitives</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ToastContext</strong></td>
+                    <td><span class="ver-pill">Built-in</span></td>
+                    <td>Non-blocking frosted toast &amp; clinical alert manager</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- 2. License & Usage -->
+          <article id="doc-license" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">02</span>
+              <h2 class="doc-card-title">2. License &amp; Usage Terms</h2>
+            </div>
+            <p class="doc-lead">Review the licensing terms governing commercial and internal deployments of the PulseCare
+              codebase:</p>
+            <div class="grid-2">
+              <div class="doc-license-card">
+                <h3>Standard License</h3>
+                <p>Covers a single end product for personal, internal business, or client work where end-users are not
+                  charged for access.</p>
+              </div>
+              <div class="doc-license-card">
+                <h3>License Add-ons</h3>
+                <p>Add <strong>Unlimited Projects</strong> to deploy across multiple client applications, or the
+                  <strong>Commercial Add-on</strong> for paid SaaS subscriptions and monetized portals.</p>
+              </div>
+            </div>
+            <div class="doc-callout">
+              <strong>Important Notice:</strong> You may not redistribute, resell, sub-license, or open-source the
+              template files or reusable components as a competing product. Review full terms via <a
+                href="https://wrapmarket.com/help/licenses" target="_blank" rel="noopener" class="doc-link">WrapMarket
+                License Terms</a>.
+            </div>
+          </article>
+
+          <!-- 3. Changelog -->
+          <article id="doc-changelog" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">03</span>
+              <h2 class="doc-card-title">3. Changelog</h2>
+            </div>
+            <p class="doc-lead">Track version milestones, architectural upgrades, and UI refinements in PulseCare.</p>
+            <div
+              style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9;">
+              <strong style="font-size: 15.5px; color: var(--text-dark);">v1.0 — Organic Modern Glass &amp; PulseCare
+                Release</strong>
+              <span class="ver-pill">Current Release</span>
+            </div>
+            <ul class="changelog-list">
+              <li><strong>PulseCare Rebrand &amp; Visual Upgrade:</strong> Updated all layouts, clinical pages, auth
+                views, error pages, and documentation to <strong>PulseCare</strong> with floating isometric hero
+                artwork.</li>
+              <li><strong>Unified Frosted Glass Surfaces:</strong> Consolidated <code
+                  class="inline-code">ORGANIC_SURFACES</code> in <code
+                  class="inline-code">src/lib/ui-helpers.jsx</code> with transparent frosted cards (<code
+                  class="inline-code">src/components/ui/card.jsx</code>) and subtle primary ambient glow.</li>
+              <li><strong>Glowing Bevel Buttons &amp; Frosted Inputs:</strong> Refined <code
+                  class="inline-code">buttons.jsx</code>, <code class="inline-code">input.jsx</code>, <code
+                  class="inline-code">modals.jsx</code>, <code class="inline-code">dropdowns.jsx</code>, <code
+                  class="inline-code">pagination.jsx</code>, <code class="inline-code">spinner.jsx</code>, and <code
+                  class="inline-code">toaster.jsx</code>.</li>
+              <li><strong>Single-Card Split Auth &amp; Orbital Splash:</strong> Frosted split-card authentication shell
+                (<code class="inline-code">auth-layout.jsx</code>) and orbital ECG boot screen (<code
+                  class="inline-code">initial-loader.jsx</code>).</li>
+              <li><strong>12-Column Clinical Cockpits:</strong> Balanced layouts across Overview, Emergency, Pharmacy,
+                Lab Results, Wards, Staff, Patients, Appointments, Vitals, and Settings.</li>
+              <li><strong>Clean Code &amp; Lucide Unification:</strong> Standardized icons to <code
+                  class="inline-code">lucide-react</code>, fixed Lenis scroll behavior on <code
+                  class="inline-code">&lt;Pagination&gt;</code>, and verified zero ESLint errors.</li>
+            </ul>
+          </article>
+
+          <!-- 4. File Structure -->
+          <article id="doc-structure" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">04</span>
+              <h2 class="doc-card-title">4. File Structure</h2>
+            </div>
+            <p class="doc-lead">PulseCare follows a modular React 19 + Vite workspace structure separating layout shell,
+              atomic UI primitives, clinical pages, datasets, and routing:</p>
+            <div class="code-box">
+              <div class="code-box-bar"><span>pulsecare/</span><button type="button" class="copy-btn"
+                  data-copy>Copy</button></div>
+              <pre class="code-pre"><code>pulsecare/
+├── public/                              # Static assets served directly from /
+│   └── documentation/                   # Showcase &amp; developer docs
+│       ├── css/                         # Documentation stylesheet (app.css)
+│       ├── images/                      # Tech logos &amp; preview slots
+│       ├── js/                          # Interactive docs script (main.js)
+│       ├── documentation.html           # Full developer handbook
+│       └── index.html                   # Showcase landing page
+├── src/
+│   ├── assets/                          # Local avatars, hero artwork &amp; icons
+│   ├── components/
+│   │   ├── common/                      # InitialLoader (initial-loader.jsx) &amp; SmoothScroll (smooth-scroll.jsx)
+│   │   ├── layout/                      # Frosted glass shell components
+│   │   │   ├── auth-layout.jsx          # Single-card split authentication wrapper
+│   │   │   ├── main-layout.jsx          # Master layout shell + subtle primary aura
+│   │   │   ├── navbar.jsx               # Sticky/scroll frosted header, search &amp; profile menu
+│   │   │   ├── sidebar.jsx              # Collapsible icon rail + frosted mobile drawer
+│   │   │   ├── settings-drawer.jsx      # Right slide-out theme, palette &amp; RTL drawer
+│   │   │   └── footer.jsx               # Clinical footer bar
+│   │   └── ui/                          # 17 frosted UI primitives (Card, Button, Table, Charts...)
+│   ├── config/
+│   │   └── menu-config.jsx              # Grouped clinical routes &amp; Lucide icons
+│   ├── context/
+│   │   ├── theme-context.jsx            # Dark/Light, LTR/RTL &amp; --primary-* CSS vars
+│   │   └── toast-context.jsx            # Global clinical alert &amp; toast provider
+│   ├── lib/
+│   │   └── ui-helpers.jsx               # Shared ORGANIC_SURFACES glass helpers
+│   ├── mockdata/                        # 11 structured clinical JSON datasets
+│   ├── pages/                           # Clinical views, auth/, ui-elements/, not-found.jsx &amp; server-error.jsx
+│   ├── routes/
+│   │   └── app-routes.jsx               # Route mapping &amp; MainLayout/Auth isolation
+│   ├── app.jsx                          # Root component mounting InitialLoader &amp; AppRoutes
+│   ├── index.css                        # Tailwind CSS v4 imports &amp; primary variables
+│   └── main.jsx                         # React 19 root mount with BrowserRouter &amp; Providers
+├── index.html                           # Vite root entry HTML
+├── package.json                         # Dependencies &amp; npm scripts
+└── vite.config.js                       # Vite 8 config + React Compiler plugin</code></pre>
+            </div>
+          </article>
+
+          <!-- 5. Installation Guide -->
+          <article id="doc-install" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">05</span>
+              <h2 class="doc-card-title">5. Installation Guide</h2>
+            </div>
+            <h3 class="doc-subhead" style="margin-top: 0;">System Prerequisites</h3>
+            <ul class="changelog-list">
+              <li><strong>Node.js:</strong> v18.0.0 or higher (v20+ LTS recommended). Check with <code
+                  class="inline-code">node -v</code>.</li>
+              <li><strong>Package Manager:</strong> npm v9+, pnpm, or yarn.</li>
+              <li><strong>Browser:</strong> Modern Chromium, Firefox, or Safari with View Transitions &amp; Tailwind v4
+                support.</li>
+            </ul>
+
+            <span class="doc-step-label">Step 1: Open Terminal in the Project Root</span>
+            <div class="code-box">
+              <div class="code-box-bar"><span>Navigate to project folder</span><button type="button" class="copy-btn"
+                  data-copy>Copy</button></div>
+              <pre class="code-pre"><code>cd pulsecare</code></pre>
+            </div>
+
+            <span class="doc-step-label">Step 2: Install Node Dependencies</span>
+            <div class="code-box">
+              <div class="code-box-bar"><span>Install packages</span><button type="button" class="copy-btn"
+                  data-copy>Copy</button></div>
+              <pre class="code-pre"><code>npm install</code></pre>
+            </div>
+
+            <span class="doc-step-label">Step 3: Start Local Development Server</span>
+            <div class="code-box">
+              <div class="code-box-bar"><span>Run Vite dev server (http://localhost:5173)</span><button type="button"
+                  class="copy-btn" data-copy>Copy</button></div>
+              <pre class="code-pre"><code>npm run dev</code></pre>
+            </div>
+
+            <span class="doc-step-label">Step 4: Run Code Linting (Optional Check)</span>
+            <div class="code-box">
+              <div class="code-box-bar"><span>Run ESLint across src/</span><button type="button" class="copy-btn"
+                  data-copy>Copy</button></div>
+              <pre class="code-pre"><code>npm run lint</code></pre>
+            </div>
+          </article>
+
+          <!-- 6. Deployment -->
+          <article id="doc-deployment" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">06</span>
+              <h2 class="doc-card-title">6. Deployment &amp; Production Build</h2>
+            </div>
+            <p class="doc-lead">Compile optimized JSX chunks, CSS bundles, and static assets into <code
+                class="inline-code">dist/</code>:</p>
+            <div class="grid-2">
+              <div class="code-box">
+                <div class="code-box-bar"><span>Build production bundle</span><button type="button" class="copy-btn"
+                    data-copy>Copy</button></div>
+                <pre class="code-pre"><code>npm run build</code></pre>
+              </div>
+              <div class="code-box">
+                <div class="code-box-bar"><span>Preview dist/ locally</span><button type="button" class="copy-btn"
+                    data-copy>Copy</button></div>
+                <pre class="code-pre"><code>npm run preview</code></pre>
+              </div>
+            </div>
+
+            <h3 class="doc-subhead">Hosting Targets &amp; SPA Fallback</h3>
+            <ul class="changelog-list">
+              <li><strong>Vercel:</strong> Framework preset <code class="inline-code">Vite</code>, Build Command <code
+                  class="inline-code">npm run build</code>, Output Directory <code class="inline-code">dist</code>. Root
+                <code class="inline-code">vercel.json</code> is pre-configured with SPA fallback rewrites to <code
+                  class="inline-code">/index.html</code>.
+              </li>
+              <li><strong>Netlify:</strong> Add a <code class="inline-code">_redirects</code> file in <code
+                  class="inline-code">public/</code> with <code class="inline-code">/* /index.html 200</code> (excluding
+                <code class="inline-code">/documentation/*</code>).
+              </li>
+              <li><strong>Nginx / Apache:</strong> Point document root to <code class="inline-code">dist/</code> and
+                enable fallback routing (<code class="inline-code">try_files $uri $uri/ /index.html;</code>).</li>
+            </ul>
+          </article>
+
+          <!-- 7. Theme & Dark Mode -->
+          <article id="doc-theme" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">07</span>
+              <h2 class="doc-card-title">7. Theme &amp; Dark Mode Management</h2>
+            </div>
+            <p class="doc-lead">
+              Theme state is managed globally inside <code
+                class="inline-code">src/context/theme-context.jsx</code>. PulseCare defaults to <code
+                class="inline-code">"dark"</code> and animates theme transitions via the browser View Transitions API
+              when available.
+            </p>
+            <div class="code-box" style="margin-bottom: 16px;">
+              <div class="code-box-bar"><span>Change default mode in
+                  src/context/theme-context.jsx</span><button type="button" class="copy-btn"
+                  data-copy>Copy</button></div>
+              <pre class="code-pre"><code>// Initialize light or dark mode in src/context/theme-context.jsx
+const [theme, setTheme] = useState("dark")</code></pre>
+            </div>
+            <div class="code-box">
+              <div class="code-box-bar"><span>Use theme state anywhere via useTheme()</span><button type="button"
+                  class="copy-btn" data-copy>Copy</button></div>
+              <pre class="code-pre"><code>import { useTheme } from '../context/theme-context';
+
+const ThemeSwitch = () => {
+  const { theme, toggleTheme } = useTheme();
+  return (
+    &lt;button onClick={() =&gt; toggleTheme('circle-blur', 'top-right')}&gt;
+      Active Mode: {theme === 'dark' ? 'Dark' : 'Light'}
+    &lt;/button&gt;
+  );
+};</code></pre>
+            </div>
+          </article>
+
+          <!-- 8. Color Customization -->
+          <article id="doc-colors" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">08</span>
+              <h2 class="doc-card-title">8. Color Customization &amp; Accent Switcher</h2>
+            </div>
+            <p class="doc-lead">
+              Whenever the primary color changes, <code class="inline-code">applyPrimaryColor()</code> writes <code
+                class="inline-code">--primary-color</code>, <code class="inline-code">--primary-rgb</code>, and every
+              shade stop from <code class="inline-code">--primary-50</code> to <code
+                class="inline-code">--primary-950</code> onto <code class="inline-code">:root</code>. Cards, SVG charts,
+              glowing buttons, and sidebar pills adapt live.
+            </p>
+            <div class="code-box" style="margin-bottom: 18px;">
+              <div class="code-box-bar"><span>src/context/theme-context.jsx (DEFAULT_PRIMARY)</span><button
+                  type="button" class="copy-btn" data-copy>Copy</button></div>
+              <pre class="code-pre"><code>// Update default accent hex across all PulseCare surfaces
+const DEFAULT_PRIMARY = "#0369a1" // Presets: "#0369a1" (Slate), "#047857" (Sage), "#16a34a" (Emerald)</code></pre>
+            </div>
+
+            <h3 class="doc-subhead">Curated 8 Organic Presets in Settings Drawer (<code
+                class="inline-code">settings-drawer.jsx</code>)</h3>
+            <div class="table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>Preset Name</th>
+                    <th>Hex Code</th>
+                    <th>Clinical Domain</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="doc-swatch-inline"><span style="background:#047857;"></span>Sage</span></td>
+                    <td><code class="inline-code">#047857</code></td>
+                    <td>Organic Modern emerald console accent &amp; frosted glass highlights</td>
+                  </tr>
+                  <tr>
+                    <td><span class="doc-swatch-inline"><span style="background:#16a34a;"></span>Emerald</span></td>
+                    <td><code class="inline-code">#16a34a</code></td>
+                    <td>Clinical operations, outpatient wellness &amp; nominal status checks</td>
+                  </tr>
+                  <tr>
+                    <td><span class="doc-swatch-inline"><span style="background:#0f766e;"></span>Pine</span></td>
+                    <td><code class="inline-code">#0f766e</code></td>
+                    <td>Intensive Care Unit (ICU) &amp; bedside telemetry monitoring</td>
+                  </tr>
+                  <tr>
+                    <td><span class="doc-swatch-inline"><span style="background:#c2410c;"></span>Clay</span></td>
+                    <td><code class="inline-code">#c2410c</code></td>
+                    <td>Emergency trauma triage &amp; STAT response queues</td>
+                  </tr>
+                  <tr>
+                    <td><span class="doc-swatch-inline"><span style="background:#b45309;"></span>Ochre</span></td>
+                    <td><code class="inline-code">#b45309</code></td>
+                    <td>Pharmacy dispensary, stock thresholds &amp; observation status</td>
+                  </tr>
+                  <tr>
+                    <td><span class="doc-swatch-inline"><span style="background:#0369a1;"></span>Slate</span></td>
+                    <td><span class="ver-pill">#0369a1</span></td>
+                    <td>Default PulseCare primary theme across administration, EHR &amp; telemetry</td>
+                  </tr>
+                  <tr>
+                    <td><span class="doc-swatch-inline"><span style="background:#a21caf;"></span>Fuchsia</span></td>
+                    <td><code class="inline-code">#a21caf</code></td>
+                    <td>Oncology, specialized diagnostics &amp; high-contrast alert focus</td>
+                  </tr>
+                  <tr>
+                    <td><span class="doc-swatch-inline"><span style="background:#be123c;"></span>Plum</span></td>
+                    <td><code class="inline-code">#be123c</code></td>
+                    <td>Critical cardiology &amp; high-acuity surgical surveillance</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- 9. Font Customization -->
+          <article id="doc-fonts" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">09</span>
+              <h2 class="doc-card-title">9. Font Customization</h2>
+            </div>
+            <p class="doc-lead">
+              PulseCare loads <strong>IBM Plex Sans</strong> (weights 400–700) for clinical clarity alongside a crisp
+              system monospace stack (<code class="inline-code">ui-monospace</code>) with <code
+                class="inline-code">tabular-nums</code> for telemetry BPM, timestamps, and EHR identifiers.
+            </p>
+            <div class="code-box" style="margin-bottom: 16px;">
+              <div class="code-box-bar"><span>Root index.html font link</span><button type="button" class="copy-btn"
+                  data-copy>Copy</button></div>
+              <pre
+                class="code-pre"><code>&lt;link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" /&gt;</code></pre>
+            </div>
+            <div class="code-box">
+              <div class="code-box-bar"><span>src/index.css (@theme font variables)</span><button type="button"
+                  class="copy-btn" data-copy>Copy</button></div>
+              <pre class="code-pre"><code>@theme {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+}</code></pre>
+            </div>
+          </article>
+
+          <!-- 10. RTL & Direction -->
+          <article id="doc-rtl" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">10</span>
+              <h2 class="doc-card-title">10. RTL &amp; Bi-directional Support</h2>
+            </div>
+            <p class="doc-lead">
+              PulseCare supports Arabic, Hebrew, Persian, and Urdu layouts out of the box. <code
+                class="inline-code">MainLayout</code> applies <code class="inline-code">dir={direction}</code>
+              dynamically and adapts push margins alongside logical Tailwind spacing (<code
+                class="inline-code">start-*</code>, <code class="inline-code">end-*</code>, <code
+                class="inline-code">ps-*</code>, <code class="inline-code">pe-*</code>, <code
+                class="inline-code">rtl:rotate-180</code>).
+            </p>
+            <div class="code-box">
+              <div class="code-box-bar"><span>src/context/theme-context.jsx</span><button
+                  type="button" class="copy-btn" data-copy>Copy</button></div>
+              <pre class="code-pre"><code>// Switch default layout direction from "ltr" to "rtl"
+const [direction, setDirection] = useState("rtl")</code></pre>
+            </div>
+          </article>
+
+          <!-- 11. Layout Architecture -->
+          <article id="doc-layout" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">11</span>
+              <h2 class="doc-card-title">11. Layout Architecture</h2>
+            </div>
+            <p class="doc-lead">All Organic Modern shell components reside in <code
+                class="inline-code">src/components/layout/</code>:</p>
+            <div class="table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th>File Path</th>
+                    <th>Role &amp; Functionality</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>MainLayout</strong></td>
+                    <td><code class="inline-code">src/components/layout/main-layout.jsx</code></td>
+                    <td>Master layout wrapper managing subtle primary ambient glow, sidebar push margins, navbar, <code
+                        class="inline-code">&lt;Outlet /&gt;</code>, and footer.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Navbar</strong></td>
+                    <td><code class="inline-code">src/components/layout/navbar.jsx</code></td>
+                    <td>Sticky or scrolling frosted header with command search, grouped utility dock, alerts popover,
+                      theme toggler, and glowing profile dropdown.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Sidebar</strong></td>
+                    <td><code class="inline-code">src/components/layout/sidebar.jsx</code></td>
+                    <td>Collapsible <code class="inline-code">72px</code> rail expanding to <code
+                        class="inline-code">260px</code> with pill nav links, shift coverage card, and profile footer.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Menu Config</strong></td>
+                    <td><code class="inline-code">src/config/menu-config.jsx</code></td>
+                    <td>Central <code class="inline-code">menuItems</code> array defining clinical groups, Lucide icons,
+                      and route paths.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>SettingsDrawer</strong></td>
+                    <td><code class="inline-code">src/components/layout/settings-drawer.jsx</code></td>
+                    <td>Right frosted slide-out drawer for Light/Dark mode, 8 Organic presets + hex picker, LTR/RTL,
+                      Sticky/Scroll navbar, and page scroll triggers.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>AuthLayout</strong></td>
+                    <td><code class="inline-code">src/components/layout/auth-layout.jsx</code></td>
+                    <td>Single unified split frosted <code class="inline-code">&lt;Card&gt;</code> with form column and
+                      floating visual showcase stage.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>UI Helpers</strong></td>
+                    <td><code class="inline-code">src/lib/ui-helpers.jsx</code></td>
+                    <td>Shared <code class="inline-code">ORGANIC_SURFACES</code> frosted surface classes, typography,
+                      and Framer Motion easing curves.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Footer</strong></td>
+                    <td><code class="inline-code">src/components/layout/footer.jsx</code></td>
+                    <td>Minimal clinical footer bar displaying PulseCare copyright and status dot.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- 12. Routing Setup -->
+          <article id="doc-routing" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">12</span>
+              <h2 class="doc-card-title">12. Routing Setup &amp; Adding Pages</h2>
+            </div>
+            <p class="doc-lead">All clinical, UI element, auth, and error routes live in <code
+                class="inline-code">src/routes/app-routes.jsx</code> with layout isolation around <code
+                class="inline-code">&lt;MainLayout /&gt;</code>.</p>
+
+            <span class="doc-step-label">Step 1: Create a New Clinical Page</span>
+            <div class="code-box">
+              <div class="code-box-bar"><span>src/pages/surgeries.jsx</span><button type="button"
+                  class="copy-btn" data-copy>Copy</button></div>
+              <pre class="code-pre"><code>import Card from '../components/ui/card';
+import { cx, FONT_DISPLAY, ORGANIC_SURFACES } from '../lib/ui-helpers';
+
+const SurgeriesPage = () =&gt; (
+  &lt;div className="px-4 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-6 space-y-5"&gt;
+    &lt;h1 className={cx('text-xl sm:text-2xl font-semibold', FONT_DISPLAY, ORGANIC_SURFACES.textPrimary)}&gt;
+      Surgical Theater Operations
+    &lt;/h1&gt;
+    &lt;Card padding="p-6"&gt;
+      &lt;p className={ORGANIC_SURFACES.textSecondary}&gt;Operating room schedule &amp; surgeon rosters.&lt;/p&gt;
+    &lt;/Card&gt;
+  &lt;/div&gt;
+);
+
+export default SurgeriesPage;</code></pre>
+            </div>
+
+            <span class="doc-step-label">Step 2: Register Route in <code
+                class="inline-code">src/routes/app-routes.jsx</code></span>
+            <div class="code-box">
+              <div class="code-box-bar"><span>src/routes/app-routes.jsx</span><button type="button" class="copy-btn"
+                  data-copy>Copy</button></div>
+              <pre class="code-pre"><code>import SurgeriesPage from '../pages/surgeries';
+
+&lt;Route element={&lt;MainLayout /&gt;}&gt;
+  &lt;Route path="/surgeries" element={&lt;SurgeriesPage /&gt;} /&gt;
+&lt;/Route&gt;</code></pre>
+            </div>
+
+            <span class="doc-step-label">Step 3: Add Sidebar Entry in <code
+                class="inline-code">src/config/menu-config.jsx</code></span>
+            <div class="code-box">
+              <div class="code-box-bar"><span>src/config/menu-config.jsx</span><button type="button"
+                  class="copy-btn" data-copy>Copy</button></div>
+              <pre
+                class="code-pre"><code>{ title: 'Surgical Theaters', icon: &lt;Scissors size={18} strokeWidth={1.5} /&gt;, path: '/surgeries' }</code></pre>
+            </div>
+          </article>
+
+          <!-- 13. UI Components Library -->
+          <article id="doc-ui-components" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">13</span>
+              <h2 class="doc-card-title">13. Core UI Components Library</h2>
+            </div>
+            <p class="doc-lead">Every primitive in <code class="inline-code">src/components/ui/</code> uses built-in
+              Tailwind CSS v4 utilities (<code class="inline-code">stone-*</code> + <code
+                class="inline-code">primary-*</code>) and frosted glass surfaces:</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;">
+              <code class="inline-code">accordion.jsx</code>
+              <code class="inline-code">alerts.jsx</code>
+              <code class="inline-code">animated-theme-toggler.jsx</code>
+              <code class="inline-code">avatars.jsx</code>
+              <code class="inline-code">badges.jsx</code>
+              <code class="inline-code">breadcrumbs.jsx</code>
+              <code class="inline-code">buttons.jsx</code>
+              <code class="inline-code">card.jsx</code>
+              <code class="inline-code">charts.jsx</code>
+              <code class="inline-code">dropdowns.jsx</code>
+              <code class="inline-code">input.jsx</code>
+              <code class="inline-code">modals.jsx</code>
+              <code class="inline-code">pagination.jsx</code>
+              <code class="inline-code">progress-bars.jsx</code>
+              <code class="inline-code">spinner.jsx</code>
+              <code class="inline-code">table.jsx</code>
+              <code class="inline-code">toaster.jsx</code>
+            </div>
+            <div class="code-box">
+              <div class="code-box-bar"><span>Frosted Card + Glowing Button + Badges example</span><button type="button"
+                  class="copy-btn" data-copy>Copy</button></div>
+              <pre class="code-pre"><code>import Card from '../components/ui/card';
+import Button from '../components/ui/buttons';
+import Badges from '../components/ui/badges';
+
+function WardCapacitySummary() {
+  return (
+    &lt;Card padding="p-5"&gt;
+      &lt;div className="flex items-center justify-between gap-2"&gt;
+        &lt;h3 className="text-sm font-semibold"&gt;ICU Occupancy&lt;/h3&gt;
+        &lt;Badges variant="soft" color="success" rounded="pill"&gt;Nominal&lt;/Badges&gt;
+      &lt;/div&gt;
+      &lt;p className="text-3xl font-semibold font-mono tabular-nums mt-2"&gt;88.5%&lt;/p&gt;
+      &lt;div className="mt-4 flex gap-3"&gt;
+        &lt;Button color="primary" rounded="full"&gt;Admit Patient&lt;/Button&gt;
+        &lt;Button variant="glass" rounded="full"&gt;View Wards&lt;/Button&gt;
+      &lt;/div&gt;
+    &lt;/Card&gt;
+  );
+}</code></pre>
+            </div>
+          </article>
+
+          <!-- 14. Analytics & Data Charts -->
+          <article id="doc-charts" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">14</span>
+              <h2 class="doc-card-title">14. Analytics &amp; SVG Telemetry Charts</h2>
+            </div>
+            <p class="doc-lead">
+              All visualizations in <code class="inline-code">src/components/ui/charts.jsx</code> are built with
+              custom responsive SVG primitives (<code class="inline-code">SparklineMetricCard</code>, <code
+                class="inline-code">MonthlyBarChartCard</code>, <code class="inline-code">DonutChartCard</code>, <code
+                class="inline-code">RadarChartCard</code>, <code class="inline-code">AreaChartCard</code>, and <code
+                class="inline-code">BarChartCard</code>) with <code class="inline-code">tabular-nums</code> readouts
+              and live theme color synchronization.
+            </p>
+            <div class="code-box" style="margin-bottom: 14px;">
+              <div class="code-box-bar"><span>SVG Chart Card usage (src/pages/overview.jsx)</span><button
+                  type="button" class="copy-btn" data-copy>Copy</button></div>
+              <pre class="code-pre"><code>import { SparklineMetricCard, DonutChartCard } from '../components/ui/charts';
+
+&lt;SparklineMetricCard
+  title="Inpatient census"
+  value="1,284"
+  change="+3.8%"
+  positive
+  subtitle="vs last month"
+  color={primaryColor}
+  data={[1120, 1150, 1140, 1180, 1210, 1240, 1284]}
+/&gt;</code></pre>
+            </div>
+            <p style="margin: 0; font-size: 13.5px; color: var(--text-muted);">
+              Series fixtures live in <code class="inline-code">src/mockdata/overview.json</code> and
+              <code class="inline-code">src/mockdata/charts.json</code>, and every chart component can be previewed at
+              <code class="inline-code">/charts</code>.
+            </p>
+          </article>
+
+          <!-- 15. Tables & Mock Data -->
+          <article id="doc-tables" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">15</span>
+              <h2 class="doc-card-title">15. Tables &amp; Mock Data Integration</h2>
+            </div>
+            <p class="doc-lead">
+              Frosted tables in <code class="inline-code">src/components/ui/table.jsx</code> combine clean headers,
+              search filtering (<code class="inline-code">Input type="search"</code>), <code
+                class="inline-code">Badges</code>, and <code class="inline-code">Pagination</code>. Curated JSON
+              datasets inside <code class="inline-code">src/mockdata/</code> mirror hospital API payloads:
+            </p>
+            <ul class="changelog-list">
+              <li><code class="inline-code">overview.json</code> — Admissions census, STAT labs, triage queue, and live
+                ward occupancy.</li>
+              <li><code class="inline-code">patients.json</code> &amp; <code
+                  class="inline-code">appointments.json</code> — Inpatient EHR records, bedside vitals, and outpatient
+                schedules.</li>
+              <li><code class="inline-code">vitals.json</code>, <code class="inline-code">emergency.json</code> &amp;
+                <code class="inline-code">wards.json</code> — Live ECG telemetry feeds, trauma bays, and bed matrices.
+              </li>
+              <li><code class="inline-code">staff.json</code>, <code class="inline-code">lab-results.json</code> &amp;
+                <code class="inline-code">pharmacy.json</code> — On-duty clinicians, diagnostic panels, and medication
+                stock.</li>
+              <li><code class="inline-code">charts.json</code> &amp; <code class="inline-code">tables.json</code> —
+                Analytics chart presets and clinical encounter records.</li>
+            </ul>
+          </article>
+
+          <!-- 16. FAQ -->
+          <article id="doc-faq" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">16</span>
+              <h2 class="doc-card-title">16. FAQ (Frequently Asked Questions)</h2>
+            </div>
+            <div class="doc-faq-list">
+              <details class="doc-faq-item" open>
+                <summary>How do I replace the PulseCare brand logo?</summary>
+                <div class="doc-faq-body">Replace the logo PNGs in <code class="inline-code">src/assets/logo/</code>
+                  (<code class="inline-code">logo-sm.png</code> and hero artwork <code class="inline-code">hero-graphic.png</code>)
+                  and update headings in <code
+                    class="inline-code">sidebar.jsx</code>, <code class="inline-code">auth-layout.jsx</code>, and root
+                  <code class="inline-code">index.html</code>.
+                </div>
+              </details>
+              <details class="doc-faq-item">
+                <summary>How do I swap mock JSON files with live REST or FHIR APIs?</summary>
+                <div class="doc-faq-body">Replace the static imports from <code
+                    class="inline-code">src/mockdata/*.json</code> inside page components with React state fetched via
+                  <code class="inline-code">fetch</code> or TanStack Query while preserving the same response keys.
+                </div>
+              </details>
+              <details class="doc-faq-item">
+                <summary>How do I change the default accent color globally?</summary>
+                <div class="doc-faq-body">Update <code class="inline-code">DEFAULT_PRIMARY</code> in <code
+                    class="inline-code">src/context/theme-context.jsx</code>. All <code
+                    class="inline-code">--primary-50</code> through <code class="inline-code">--primary-950</code> CSS
+                  variables recompute automatically.</div>
+              </details>
+              <details class="doc-faq-item">
+                <summary>How do I enable RTL (Right-to-Left) by default?</summary>
+                <div class="doc-faq-body">Change <code class="inline-code">useState("ltr")</code> to <code
+                    class="inline-code">useState("rtl")</code> inside <code class="inline-code">ThemeProvider</code> in
+                  <code class="inline-code">src/context/theme-context.jsx</code>.
+                </div>
+              </details>
+              <details class="doc-faq-item">
+                <summary>Why won't a custom modal or fixed drawer scroll inside Lenis?</summary>
+                <div class="doc-faq-body">Add the <code class="inline-code">data-lenis-prevent</code> attribute to the
+                  scrollable container element so Lenis yields native wheel scrolling inside overlays.</div>
+              </details>
+              <details class="doc-faq-item">
+                <summary>Is the template fully responsive on mobile and tablets?</summary>
+                <div class="doc-faq-body">Yes. All frosted glass layouts, custom SVG charts, tables, drawer menus, and
+                  both static documentation pages adapt across desktop, tablet, and phone viewports.</div>
+              </details>
+            </div>
+          </article>
+
+          <!-- 17. Credits & Sources -->
+          <article id="doc-credits" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">17</span>
+              <h2 class="doc-card-title">17. Credits &amp; Sources</h2>
+            </div>
+            <p class="doc-lead">Open-source frameworks, UI libraries, and typography powering PulseCare:</p>
+            <div class="table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>Resource</th>
+                    <th>Description</th>
+                    <th>Official Website</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>React.js</strong></td>
+                    <td>Frontend UI Component Runtime</td>
+                    <td><a href="https://react.dev/" target="_blank" rel="noopener" class="doc-link">react.dev</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Tailwind CSS v4</strong></td>
+                    <td>Utility-First CSS Engine</td>
+                    <td><a href="https://tailwindcss.com/" target="_blank" rel="noopener"
+                        class="doc-link">tailwindcss.com</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Vite</strong></td>
+                    <td>Next-Generation Frontend Build Tooling</td>
+                    <td><a href="https://vite.dev/" target="_blank" rel="noopener" class="doc-link">vite.dev</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>React Router v7</strong></td>
+                    <td>Declarative Client Routing</td>
+                    <td><a href="https://reactrouter.com/" target="_blank" rel="noopener"
+                        class="doc-link">reactrouter.com</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Headless UI</strong></td>
+                    <td>Accessible Unstyled Dialog &amp; Menu Primitives</td>
+                    <td><a href="https://headlessui.com/" target="_blank" rel="noopener"
+                        class="doc-link">headlessui.com</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Lucide React</strong></td>
+                    <td>Crisp Outline SVG Icon System</td>
+                    <td><a href="https://lucide.dev/" target="_blank" rel="noopener" class="doc-link">lucide.dev</a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Framer Motion</strong></td>
+                    <td>Production Motion &amp; Drawer Transitions</td>
+                    <td><a href="https://motion.dev/" target="_blank" rel="noopener" class="doc-link">motion.dev</a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Lenis</strong></td>
+                    <td>Smooth Scroll Engine</td>
+                    <td><a href="https://lenis.darkroom.engineering/" target="_blank" rel="noopener"
+                        class="doc-link">lenis.darkroom.engineering</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Google Fonts</strong></td>
+                    <td>IBM Plex Sans Typography</td>
+                    <td><a href="https://fonts.google.com/" target="_blank" rel="noopener"
+                        class="doc-link">fonts.google.com</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin: 12px 0 0; font-size: 12.5px; color: var(--text-muted);">Note: Demo avatars and sample
+              clinical records are included for preview purposes; replace them with production brand assets before
+              launch.</p>
+          </article>
+
+          <!-- 18. Support & Contact -->
+          <article id="doc-support" class="doc-card" data-doc-card>
+            <div class="doc-card-head">
+              <span class="doc-step">18</span>
+              <h2 class="doc-card-title">18. Support &amp; Contact</h2>
+            </div>
+            <p class="doc-lead">We provide dedicated assistance for workspace setup, theme extensions, or clinical UI
+              questions:</p>
+            <ul class="changelog-list" style="margin-bottom: 18px;">
+              <li><strong>Owner / Support Email:</strong> <a href="mailto:vrjalcreations@gmail.com"
+                  class="doc-link">vrjalcreations@gmail.com</a></li>
+              <li><strong>Response Time:</strong> Typically within 24 to 48 business hours.</li>
+            </ul>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+              <a href="mailto:vrjalcreations@gmail.com" class="btn btn-header">Email Support</a>
+              <a href="./index.html" class="btn btn-hero-secondary" style="height: 40px;">Back to Showcase</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; <span id="footerYear">2026</span> PulseCare Hospital Operations Dashboard. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="./index.html">Showcase</a>
+        <a href="/" target="_blank" rel="noopener">Live App</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/main.js"></script>
+</body>
+
+</html>

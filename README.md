@@ -1,20 +1,20 @@
-# CarePulse â€” Modern React 19 Hospital & Clinical Operations Admin Dashboard
+# PulseCare — Organic Modern React 19 Hospital & Clinical Operations Dashboard
 
 <p align="center">
-  <img src="src/assets/logo/logo-sm.png" alt="CarePulse Logo" width="64" height="64" />
+  <img src="src/assets/logo/logo-sm.png" alt="PulseCare Logo" width="64" height="64" />
 </p>
 
-CarePulse is an enterprise-grade hospital management, patient care, bedside telemetry, and clinical operations admin template built with **React 19**, **Tailwind CSS v4**, and **Vite 8**.
+PulseCare is an Organic Modern hospital management, patient EHR, bedside telemetry, and clinical operations admin template built with **React 19**, **Tailwind CSS v4**, and **Vite 8**.
 
-ðŸŒ **Live Demo**: [https://carepulse-gamma-murex.vercel.app/](https://carepulse-gamma-murex.vercel.app/)
+**Live Demo:** [https://carepulse-gamma-murex.vercel.app/](https://carepulse-gamma-murex.vercel.app/)
 
 ---
 
-## ðŸš€ Quick Start in 1 Minute
+## Quick Start
 
 ### Prerequisites
 - **Node.js**: v18.0.0 or higher (`v20+ LTS` recommended). Check with `node -v`.
-- **Package Manager**: npm, yarn, or pnpm.
+- **Package Manager**: npm (`v9+`), yarn, or pnpm.
 
 ### 1. Install Dependencies
 ```bash
@@ -27,11 +27,12 @@ npm run dev
 ```
 Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-### 3. Production Build
+### 3. Lint & Production Build
 ```bash
+npm run lint
 npm run build
 ```
-Generates an optimized, minified production bundle in the `dist/` directory.
+Generates an optimized, minified production bundle inside `dist/`.
 
 ### 4. Preview Production Build
 ```bash
@@ -40,78 +41,77 @@ npm run preview
 
 ---
 
-## ðŸŒŸ Key Highlights
+## Key Highlights
 
-- **Modern Tech Stack**: React 19.2, Tailwind CSS v4, and Vite 8 for instant HMR.
-- **33 Pre-built Pages & Views**:
-  - **Clinical Dashboards & Operations**: Clinical Overview, Patient Directory, Appointments, Vitals & Telemetry, Physicians & Staff, Wards & Beds, Lab Diagnostics, Pharmacy & Meds, Emergency & Triage, Facility Settings, Clinical Charts, Records Table.
-  - **Authentication Suite**: Sign In, Provider Registration, Forgot Password, Reset Password, Email OTP Verification.
-  - **Error Views**: 404 Not Found & 500 Server Error pages.
-  - **UI Elements Library**: 14 reusable atomic UI component showcase views.
-- **Dual Theme Support**: Native Light & Dark modes with smooth View Transitions.
-- **Bi-Directional (LTR & RTL)**: Full Right-to-Left (RTL) layout support with instantaneous toggle.
-- **Dynamic 8-Color Palette**: Emerald, Purple, Indigo, Cyan, Blue, Amber, Rose, and Teal with real-time CSS variable generation.
-- **Smooth Scrolling**: Integrated Lenis smooth scroll engine.
-- **Frosted Glassmorphism**: Unified translucent card backdrop architecture (`card.jsx`).
+- **Modern Core Stack**: React 19, Tailwind CSS v4 (built-in `stone-*` neutral scale + `--primary-*` theme stops), Vite 8, Framer Motion, Lenis, and Lucide React.
+- **Organic Modern Frosted Glass UI**: Shared `ORGANIC_SURFACES` translucent glass surfaces (`backdrop-blur-2xl`), unified frosted `<Card>` architecture, glowing beveled `<Button>` controls, and subtle primary ambient lighting.
+- **33+ Clinical Pages & UI Views**:
+  - **Clinical Operations**: Overview Command Center (with custom 3D isometric clinical hero visual), Patient Directory & EHR, Appointments & Consultations, Vitals & Bedside Telemetry, Emergency & Trauma Triage, Staff & Physicians, Wards & Bed Census, Lab Diagnostics, Pharmacy & Dispensary, Facility Settings Console, Clinical Analytics Charts, and Encounter Tables.
+  - **Split-Card Authentication Suite**: Unified single frosted card (`auth-layout.jsx`) for Sign In, Register, Forgot Password, Reset Password, and Email Verification.
+  - **System & Error Screens**: Frosted 404 Not Found, 500 Server Error, and animated orbital ECG `InitialLoader`.
+  - **UI Components Library**: 14 interactive component showcases in `src/pages/ui-elements/`.
+- **Dual Theme & 8 Organic Presets**: Dark and Light modes with circular View Transitions plus **Sage**, **Emerald**, **Pine**, **Clay**, **Ochre**, **Slate**, **Fuchsia**, and **Plum** accents (plus custom hex picker) in `SettingsDrawer`.
+- **Bi-Directional (LTR & RTL)**: Native Right-to-Left layout direction and logical Tailwind spacing (`start-*`, `end-*`, `ps-*`, `pe-*`).
+- **Custom Lightweight SVG Charts**: Built-in Sparklines, Monthly Bars, Donuts, Area, Bar, and Radar charts (`src/components/ui/charts.jsx`).
 
 ---
 
-## ðŸ“ Project Structure
+## Project Structure
 
+```text
+pulsecare/
+├── public/
+│   └── documentation/            # Showcase & Developer Documentation
+│       ├── css/app.css           # Documentation stylesheet
+│       ├── images/               # Logo mark, tech icons & UI screenshots
+│       ├── js/main.js            # Interactive docs navigation & copy controller
+│       ├── documentation.html    # Full developer handbook
+│       └── index.html            # Visual showcase landing page
+├── src/
+│   ├── assets/                   # Physician avatars, card media & brand assets (logo-sm.png, hero-graphic.png)
+│   ├── components/
+│   │   ├── common/               # InitialLoader (initial-loader.jsx) & Lenis SmoothScroll (smooth-scroll.jsx)
+│   │   ├── layout/               # MainLayout, AuthLayout, Navbar, Sidebar, SettingsDrawer, Footer
+│   │   └── ui/                   # Reusable frosted UI primitives (Card, Button, Table, Charts, Modals, Input, etc.)
+│   ├── config/                   # Sidebar navigation schema (menu-config.jsx)
+│   ├── context/                  # theme-context.jsx & toast-context.jsx
+│   ├── lib/                      # Shared UI helpers & ORGANIC_SURFACES tokens (ui-helpers.jsx)
+│   ├── mockdata/                 # 11 decoupled JSON clinical datasets
+│   ├── pages/                    # Clinical views, auth/, ui-elements/, not-found.jsx & server-error.jsx
+│   ├── routes/                   # Centralized route definitions (app-routes.jsx)
+│   ├── app.jsx                   # Root application shell
+│   ├── index.css                 # Tailwind CSS v4 imports & theme variables
+│   └── main.jsx                  # React 19 application entry point
+├── package.json                  # Dependencies and build scripts
+└── vite.config.js                # Vite 8 configuration
 ```
-carepulse/
-â”œâ”€â”€ public/
-â”‚   â”œâ”€â”€ documentation/            # Offline Documentation & Showcase
-â”‚   â”‚   â”œâ”€â”€ css/                  # app.css, docs.css, bootstrap-icons
-â”‚   â”‚   â”œâ”€â”€ js/                   # main.js, docs.js
-â”‚   â”‚   â”œâ”€â”€ index.html            # Visual Showcase Landing
-â”‚   â”‚   â””â”€â”€ document.html         # Full Technical Developer Documentation
-â”‚   â”œâ”€â”€ favicon.svg               # Vector brand favicon
-â”‚   â””â”€â”€ logo-sm.png               # Brand icon
-â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ assets/                   # Physician avatars, card images, brand logo
-â”‚   â”œâ”€â”€ components/
-â”‚   â”‚   â”œâ”€â”€ common/               # InitialLoader & SmoothScroll
-â”‚   â”‚   â”œâ”€â”€ layout/               # MainLayout, Navbar, Sidebar, Menuconfig, SettingsDrawer, Footer
-â”‚   â”‚   â”œâ”€â”€ ui/                   # Reusable UI atoms (Card, charts, modals, input, buttons)
-â”‚   â”‚   â””â”€â”€ ui-elements/          # Full UI kit showcase components
-â”‚   â”œâ”€â”€ context/                  # theme-context.jsx & toast-context.jsx
-â”‚   â”œâ”€â”€ mokdata/                  # Decoupled JSON clinical datasets (patients, vitals, wards, etc.)
-â”‚   â”œâ”€â”€ pages/                    # Application route views
-â”‚   â”œâ”€â”€ routes/                   # Centralized routing (approutes.jsx)
-â”‚   â”œâ”€â”€ app.jsx                   # Root application shell
-â”‚   â”œâ”€â”€ index.css                 # Tailwind CSS v4 configuration & theme tokens
-â”‚   â””â”€â”€ main.jsx                  # React 19 application entry point
-â”œâ”€â”€ package.json                  # Dependencies and build scripts
-â””â”€â”€ vite.config.js                # Vite 8 configuration
-```
 
 ---
 
-## ðŸ“– Documentation
+## Documentation
 
-Full offline developer documentation is included directly in the template:
-- **Web Route**: Visit `/document` or `/documentation` in your browser.
-- **Direct File**: Open `public/documentation/document.html` in any web browser.
-- **Visual Showcase**: Open `public/documentation/index.html`.
-
----
-
-## ðŸ› ï¸ Deployment
-
-CarePulse produces clean static files inside `dist/` compatible with any static hosting:
-- **Vercel**: Set framework preset to **Vite**, build command `npm run build`, output directory `dist`. `vercel.json` is included for SPA routing.
-- **Netlify**: Connect repository, build command `npm run build`, publish directory `dist`. Set `/* /index.html 200` in `_redirects`.
-- **Nginx / Apache**: Upload `dist/` contents to `public_html` or `/var/www/html` with SPA fallback to `index.html`.
+Full offline developer documentation is included in the repository:
+- **Web Route**: Visit `/document`, `/docs`, `/documentation`, or `/showcase` in your running app.
+- **Direct File**: Open `public/documentation/documentation.html` or `public/documentation/index.html` in any browser.
 
 ---
 
-## ðŸ’¬ Support & Contact
+## Deployment
 
-If you have questions, bug reports, or need custom clinical integration assistance:
+PulseCare compiles static assets into `dist/` compatible with static and SPA hosting:
+- **Vercel**: Select **Vite**, build command `npm run build`, output directory `dist`. Configure SPA fallback rewrites to `/index.html`.
+- **Netlify**: Build command `npm run build`, publish directory `dist`. Add `/* /index.html 200` in `_redirects`.
+- **Nginx / Apache**: Upload `dist/` contents to `public_html` or `/var/www/html` with fallback routing to `/index.html`.
+
+---
+
+## Support & Contact
+
+For technical assistance, bug reports, or custom clinical integration questions:
 - **Support Email**: [vrajalinnovations@gmail.com](mailto:vrajalinnovations@gmail.com)
 - **Official Website**: [vrajalInnovations.com](https://vrajalinnovations.com)
-- **Response Time**: Guaranteed within 24 Hours
+- **Response Time**: Within 24 hours
 
 ---
-*Â© 2026 CarePulse Hospital Operations. Built for Wrapmarket.*
+
+*© 2026 PulseCare Hospital Operations.*

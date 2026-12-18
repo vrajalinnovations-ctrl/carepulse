@@ -17,12 +17,15 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    host: true,
+  },
   build: {
     rolldownOptions: {
       output: {
         manualChunks(id) {
           if (id.includes('/ui-elements/') || id.includes('\\ui-elements\\')) return 'ui-elements'
-          if (id.includes('/mokdata/') || id.includes('\\mokdata\\')) return 'mokdata'
+          if (id.includes('/mockdata/') || id.includes('\\mockdata\\')) return 'mockdata'
           if (!id.includes('node_modules')) return undefined
           if (id.includes('framer-motion')) return 'motion'
           if (id.includes('react-icons') || id.includes('lucide-react')) return 'icons'

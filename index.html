@@ -1,68 +1,58 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" class="dark">
   <head>
-    <!-- Basic / Character Encoding -->
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary SEO Meta Tags -->
-    <title>CarePulse - Hospital &amp; Clinical Operations Dashboard Template</title>
-    <meta name="title" content="CarePulse - Hospital &amp; Clinical Operations Dashboard Template" />
+    <title>PulseCare — Hospital &amp; Clinical Operations Dashboard</title>
+    <meta name="title" content="PulseCare — Hospital &amp; Clinical Operations Dashboard" />
     <meta
       name="description"
-      content="CarePulse is a modern, enterprise Hospital Management, Patient EHR &amp; Clinical Operations Dashboard Template built with React 19, Tailwind CSS v4, and Vite."
+      content="PulseCare is an Organic Modern Hospital Management, Patient EHR &amp; Clinical Operations Dashboard built with React 19, Tailwind CSS v4, and Vite."
     />
     <meta
       name="keywords"
-      content="hospital dashboard, clinical dashboard, healthcare template, react hospital admin, EHR dashboard, patient management, medical dashboard, vitals telemetry, hospital operations, react 19, tailwind css v4"
+      content="PulseCare, hospital dashboard, clinical operations, EHR dashboard, patient management, vitals telemetry, healthcare admin, React 19, Tailwind CSS v4"
     />
-    <meta name="author" content="vrjalcreations" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="PulseCare" />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://carepulse-gamma-murex.vercel.app/" />
 
-    <!-- Favicon & Touch Icons -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/logo-sm.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/logo-sm.png" />
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/png" href="/src/assets/logo/logo-sm.png" />
+    <link rel="apple-touch-icon" href="/src/assets/logo/logo-sm.png" />
 
-    <!-- Mobile & PWA Theme Colors -->
-    <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#090d16" media="(prefers-color-scheme: dark)" />
-    <meta name="color-scheme" content="light dark" />
+    <!-- Theme & PWA Metadata -->
+    <meta name="theme-color" content="#0369a1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="CarePulse" />
-    <meta name="application-name" content="CarePulse" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PulseCare" />
+    <meta name="application-name" content="PulseCare" />
 
-    <!-- Open Graph / Facebook / LinkedIn -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://carepulse-gamma-murex.vercel.app/" />
-    <meta property="og:title" content="CarePulse - Hospital &amp; Clinical Operations Dashboard Template" />
+    <meta property="og:title" content="PulseCare — Hospital &amp; Clinical Operations Dashboard" />
     <meta
       property="og:description"
-      content="CarePulse is a modern, enterprise Hospital Management, Patient EHR &amp; Clinical Operations Dashboard Template built with React 19, Tailwind CSS v4, and Vite."
+      content="Organic Modern Hospital Management, Patient EHR &amp; Clinical Operations Dashboard built with React 19, Tailwind CSS v4, and Vite."
     />
-    <meta property="og:image" content="https://carepulse-gamma-murex.vercel.app/og-preview.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="CarePulse Hospital &amp; Clinical Operations Dashboard Preview" />
-    <meta property="og:site_name" content="CarePulse Healthcare" />
+    <meta property="og:site_name" content="PulseCare" />
     <meta property="og:locale" content="en_US" />
 
-    <!-- Twitter / X Card -->
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://carepulse-gamma-murex.vercel.app/" />
-    <meta name="twitter:title" content="CarePulse - Hospital &amp; Clinical Operations Dashboard Template" />
+    <meta name="twitter:title" content="PulseCare — Hospital &amp; Clinical Operations Dashboard" />
     <meta
       name="twitter:description"
-      content="CarePulse is a modern, enterprise Hospital Management, Patient EHR &amp; Clinical Operations Dashboard Template built with React 19, Tailwind CSS v4, and Vite."
+      content="Organic Modern Hospital Management, Patient EHR &amp; Clinical Operations Dashboard built with React 19, Tailwind CSS v4, and Vite."
     />
-    <meta name="twitter:image" content="https://carepulse-gamma-murex.vercel.app/og-preview.png" />
-    <meta name="twitter:image:alt" content="CarePulse Hospital &amp; Clinical Operations Dashboard Preview" />
 
-    <!-- Google Fonts Preconnect for Optimal Web Performance -->
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -70,18 +60,31 @@
       rel="stylesheet"
     />
 
-    <!-- Structured Data (JSON-LD) for Search Engine Rich Snippets -->
+    <!-- Prevent theme, direction & primary color flash before hydration -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme') || 'dark';
+          var d = localStorage.getItem('direction') || 'ltr';
+          var p = localStorage.getItem('primaryColor') || '#0369a1';
+          document.documentElement.classList.toggle('dark', t === 'dark');
+          document.documentElement.setAttribute('dir', d);
+          document.documentElement.style.setProperty('--primary-color', p);
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "CarePulse",
+        "name": "PulseCare",
         "url": "https://carepulse-gamma-murex.vercel.app/",
-        "description": "Enterprise Hospital Management, Patient EHR & Clinical Operations Dashboard Template built with React 19, Vite, and Tailwind CSS v4.",
+        "description": "Organic Modern Hospital Management, Patient EHR & Clinical Operations Dashboard built with React 19, Tailwind CSS v4, and Vite.",
         "applicationCategory": "HealthApplication",
         "operatingSystem": "All",
-        "browserRequirements": "Requires modern browser with JavaScript enabled",
-        "image": "https://carepulse-gamma-murex.vercel.app/og-preview.png"
+        "browserRequirements": "Requires modern browser with JavaScript enabled"
       }
     </script>
   </head>

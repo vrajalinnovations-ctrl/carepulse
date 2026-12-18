@@ -1,7 +1,7 @@
 {
-  "name": "carepulse",
+  "name": "pulsecare",
   "version": "1.0.0",
-  "description": "CarePulse - Hospital & Clinical Operations Dashboard Template built with React 19, Vite, and Tailwind CSS v4",
+  "description": "PulseCare - Hospital & Clinical Operations Dashboard Template built with React 19, Vite, and Tailwind CSS v4",
   "author": "vrjalcreations",
   "homepage": "https://carepulse-gamma-murex.vercel.app/",
   "type": "module",
@@ -9,8 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "test": "node --test tests/*.test.js"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",

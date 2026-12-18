@@ -1,13 +1,56 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import {
+  Home,
+  Plus,
+  Activity,
+  Clock,
+  Heart,
+  AlertTriangle,
+  CheckCircle2,
+  User,
+} from 'lucide-react';
 import Card from '../components/ui/card';
+import Badges from '../components/ui/badges';
 import Breadcrumb from '../components/ui/breadcrumbs';
 import Modal from '../components/ui/modals';
+import Button from '../components/ui/buttons';
+import Input from '../components/ui/input';
+import Table from '../components/ui/table';
 import { toast } from '../context/toast-context';
-import { downloadCsv } from '../utils/exportfile';
-import patientsData from '../mokdata/patients.json';
-import { FiHome, FiSearch, FiPlus, FiActivity, FiClock, FiHeart, FiAlertTriangle, FiCheckCircle, FiDownload, FiUser, } from 'react-icons/fi';
+import patientsData from '../mockdata/patients.json';
+import { cx, FONT_DISPLAY, FONT_MONO, ORGANIC_SURFACES } from '../lib/ui-helpers';
 
 const { patients: initialPatients, wards } = patientsData;
+
+const ACUITY_BADGE_MAP = {
+  Critical: 'danger',
+  Urgent: 'danger',
+  Observation: 'warning',
+  Stable: 'success',
+};
+
+const ACUITY_FILTERS = ['All', 'Critical', 'Urgent', 'Observation', 'Stable'];
+const BLOOD_GROUPS = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+
+const INITIAL_NEW_PATIENT = {
+  name: '',
+  age: 45,
+  gender: 'Male',
+  blood: 'O+',
+  ward: 'Cardiology',
+  bed: 'CCU-Bed 05',
+  doctor: 'Dr. Sarah Mitchell',
+  diagnosis: '',
+  status: 'Stable',
+};
+
+const getInitials = (name = '') =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
 
 export const Patients = () => {
   const [patientsList, setPatientsList] = useState(initialPatients);
@@ -15,22 +58,9 @@ export const Patients = () => {
   const [selectedWard, setSelectedWard] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
 
-  // Modal States
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedChartPatient, setSelectedChartPatient] = useState(null);
-
-  // Form State for Adding Patient
-  const [newPatient, setNewPatient] = useState({
-    name: '',
-    age: 45,
-    gender: 'Male',
-    blood: 'O+',
-    ward: 'Cardiology',
-    bed: 'CCU-Bed 05',
-    doctor: 'Dr. Sarah Mitchell',
-    diagnosis: '',
-    status: 'Stable',
-  });
+  const [newPatient, setNewPatient] = useState(INITIAL_NEW_PATIENT);
 
   const handleAddPatientSubmit = (e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -41,7 +71,7 @@ export const Patients = () => {
 
     const newId = `P-${Math.floor(10750 + Math.random() * 400)}`;
     const statusColorMap = {
-      Critical: 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30',
+      Critical: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
       Urgent: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
       Observation: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
       Stable: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
@@ -66,59 +96,26 @@ export const Patients = () => {
 
     setPatientsList((prev) => [created, ...prev]);
     setShowAddModal(false);
-    setNewPatient({
-      name: '',
-      age: 45,
-      gender: 'Male',
-      blood: 'O+',
-      ward: 'Cardiology',
-      bed: 'CCU-Bed 05',
-      doctor: 'Dr. Sarah Mitchell',
-      diagnosis: '',
-      status: 'Stable',
-    });
+    setNewPatient(INITIAL_NEW_PATIENT);
     toast.success(
       `Patient ${created.name} (${newId}) admitted to ${created.ward} under ${created.doctor}.`,
-      { title: 'Inpatient Admitted to Registry' }
+      { title: 'Inpatient admitted to registry' }
     );
   };
 
   const filteredPatients = useMemo(() => {
+    const query = searchTerm.toLowerCase();
     return patientsList.filter((p) => {
       const matchesSearch =
-        p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        p.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        p.diagnosis.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        p.doctor.toLowerCase().includes(searchTerm.toLowerCase());
+        p.name.toLowerCase().includes(query) ||
+        p.id.toLowerCase().includes(query) ||
+        p.diagnosis.toLowerCase().includes(query) ||
+        p.doctor.toLowerCase().includes(query);
       const matchesWard = selectedWard === 'All' || p.ward === selectedWard;
       const matchesStatus = selectedStatus === 'All' || p.status === selectedStatus;
       return matchesSearch && matchesWard && matchesStatus;
     });
   }, [patientsList, searchTerm, selectedWard, selectedStatus]);
-
-  const handleExportRegistry = () => {
-    if (filteredPatients.length === 0) {
-      toast.warning('No patient records match the current filter to export.');
-      return;
-    }
-    const headers = ['Patient ID', 'Name', 'Age', 'Gender', 'Blood', 'Ward', 'Bed', 'Physician', 'Diagnosis', 'Status'];
-    const rows = filteredPatients.map((p) => [
-      p.id,
-      p.name,
-      p.age,
-      p.gender,
-      p.blood,
-      p.ward,
-      p.bed,
-      p.doctor,
-      p.diagnosis,
-      p.status,
-    ]);
-    downloadCsv('carepulse-patient-registry.csv', headers, rows);
-    toast.success(`Exported ${filteredPatients.length} patient registry records to CSV.`, {
-      title: 'Registry Exported',
-    });
-  };
 
   const kpiData = useMemo(() => {
     const total = patientsList.length;
@@ -128,477 +125,471 @@ export const Patients = () => {
     return { total, critical, observation, stable };
   }, [patientsList]);
 
-  return (
-    <div className="p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-6 max-w-full overflow-hidden">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
-              Patient Directory &amp; Registry
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/20 text-primary border border-primary/30 shrink-0">
-              {filteredPatients.length} Active Records
-            </span>
+  const kpiCards = [
+    {
+      label: 'Total inpatients',
+      value: `${kpiData.total} Admitted`,
+      sub: 'Across 6 clinical wards',
+      subClass: 'text-primary',
+      icon: User,
+      iconTone: 'bg-primary/10 text-primary border-primary/20',
+    },
+    {
+      label: 'Critical ICU',
+      value: `${kpiData.critical} Cases`,
+      sub: 'Continuous telemetry',
+      subClass: 'text-rose-600 dark:text-rose-400',
+      icon: AlertTriangle,
+      iconTone: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
+    },
+    {
+      label: 'Under observation',
+      value: `${kpiData.observation} Patients`,
+      sub: '4h vitals cadence',
+      subClass: 'text-amber-600 dark:text-amber-400',
+      icon: Clock,
+      iconTone: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+    },
+    {
+      label: 'Stable & recovery',
+      value: `${kpiData.stable} Ready`,
+      sub: 'Clearance track',
+      subClass: 'text-emerald-600 dark:text-emerald-400',
+      icon: CheckCircle2,
+      iconTone: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+    },
+  ];
+
+  const tableColumns = [
+    {
+      key: 'name',
+      title: 'Patient & ID',
+      render: (_, patient) => (
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-full bg-primary/15 border border-primary/25 text-primary flex items-center justify-center text-xs font-semibold shrink-0">
+            {getInitials(patient.name)}
           </div>
-          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            Manage electronic health records, active admissions, vital parameters, and attending physician assignments
+          <div className="min-w-0">
+            <div className={cx('font-semibold text-sm truncate', ORGANIC_SURFACES.textPrimary)}>
+              {patient.name}
+            </div>
+            <div className={cx('flex items-center gap-1.5 text-xs', FONT_MONO, ORGANIC_SURFACES.textMuted)}>
+              <span>{patient.id}</span>
+              <span>·</span>
+              <span>{patient.age}y/{patient.gender}</span>
+              <span>·</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{patient.blood}</span>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'ward',
+      title: 'Ward & Bed',
+      render: (_, patient) => (
+        <div>
+          <div className={cx('font-medium text-xs', ORGANIC_SURFACES.textPrimary)}>{patient.ward}</div>
+          <div className={cx('text-xs tabular-nums', FONT_MONO, ORGANIC_SURFACES.textMuted)}>
+            {patient.bed} · {patient.stay}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'diagnosis',
+      title: 'Diagnosis',
+      render: (diagnosis, patient) => (
+        <div className="max-w-52">
+          <div className={cx('font-medium text-xs truncate', ORGANIC_SURFACES.textPrimary)} title={diagnosis}>
+            {diagnosis}
+          </div>
+          <div className={cx('text-xs', ORGANIC_SURFACES.textMuted)}>
+            Admitted {patient.admitted}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: 'vitals',
+      title: 'Vitals Telemetry',
+      render: (vitals) => (
+        <div className={cx('flex items-center gap-2 text-xs tabular-nums whitespace-nowrap', FONT_MONO)}>
+          <span className="text-rose-600 dark:text-rose-400 font-semibold">{vitals.hr} bpm</span>
+          <span className={ORGANIC_SURFACES.textMuted}>·</span>
+          <span className="text-teal-600 dark:text-teal-400 font-semibold">{vitals.bp}</span>
+          <span className={ORGANIC_SURFACES.textMuted}>·</span>
+          <span className="text-cyan-600 dark:text-cyan-400 font-semibold">{vitals.spo2}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'doctor',
+      title: 'Attending',
+      render: (doctor) => (
+        <span className={cx('text-xs font-medium whitespace-nowrap', ORGANIC_SURFACES.textSecondary)}>
+          {doctor}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      title: 'Acuity',
+      render: (status) => (
+        <Badges
+          variant="soft"
+          rounded="pill"
+          size="sm"
+          color={ACUITY_BADGE_MAP[status] || 'primary'}
+        >
+          {status}
+        </Badges>
+      ),
+    },
+    {
+      key: 'actions',
+      title: 'Chart',
+      align: 'end',
+      render: (_, patient) => (
+        <Button
+          size="xs"
+          variant="glass"
+          rounded="full"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedChartPatient(patient);
+          }}
+        >
+          View EHR
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <div className="px-4 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-6 space-y-5 max-w-full">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className={cx('text-xl sm:text-2xl font-semibold tracking-tight', FONT_DISPLAY, ORGANIC_SURFACES.textPrimary)}>
+              Patient directory &amp; registry
+            </h1>
+            <Badges variant="soft" color="primary" rounded="pill" size="sm">
+              {filteredPatients.length} Active records
+            </Badges>
+          </div>
+          <p className={cx('mt-1 text-xs sm:text-sm', ORGANIC_SURFACES.textSecondary)}>
+            Electronic health records, active inpatient admissions, bedside vitals, and attending physicians
           </p>
         </div>
 
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 w-full sm:w-auto shrink-0">
-          <button
-            type="button"
-            onClick={handleExportRegistry}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap"
-          >
-            <FiDownload className="w-3.5 h-3.5 shrink-0" />
-            <span>Export Registry</span>
-          </button>
-          <button
-            type="button"
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto shrink-0">
+          <Button
+            color="primary"
+            size="sm"
+            rounded="full"
+            leftIcon={<Plus className="w-3.5 h-3.5" />}
             onClick={() => setShowAddModal(true)}
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary/90 transition-all shadow-sm shadow-primary/25 cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-initial"
           >
-            <FiPlus className="w-3.5 h-3.5 shrink-0" />
-            <span>Add Patient</span>
-          </button>
+            Admit patient
+          </Button>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-1 scrollbar-none">
-        <Breadcrumb
-          items={[
-            { label: 'Home', href: '/', icon: <FiHome className="w-3.5 h-3.5" /> },
-            { label: 'Hospital Operations' },
-            { label: 'Patient Registry' },
-          ]}
-        />
+      <Breadcrumb
+        items={[
+          { label: 'Home', href: '/', icon: <Home className="w-3.5 h-3.5" /> },
+          { label: 'Hospital Operations' },
+          { label: 'Patient Registry' },
+        ]}
+      />
+
+      {/* KPI Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpiCards.map((item) => {
+          const IconComponent = item.icon;
+          return (
+            <Card key={item.label} padding="p-4" innerClassName="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className={cx('text-xs font-medium block truncate', ORGANIC_SURFACES.textMuted)}>
+                  {item.label}
+                </span>
+                <div className={cx('text-lg sm:text-xl font-semibold mt-0.5 tabular-nums truncate', FONT_MONO, ORGANIC_SURFACES.textPrimary)}>
+                  {item.value}
+                </div>
+                <span className={cx('text-xs font-medium block truncate', item.subClass)}>
+                  {item.sub}
+                </span>
+              </div>
+              <div className={cx('w-10 h-10 rounded-full border flex items-center justify-center shrink-0', item.iconTone)}>
+                <IconComponent className="w-4 h-4" strokeWidth={1.75} />
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
-      {/* KPI Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">Total Inpatients</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">{kpiData.total} Admitted</div>
-            <span className="text-xs text-primary font-semibold truncate block">Across 6 hospital wards</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20">
-            <FiUser className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">Critical &amp; ICU</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">{kpiData.critical} Patients</div>
-            <span className="text-xs text-rose-500 font-semibold truncate block">Continuous telemetry monitoring</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0 border border-rose-500/20">
-            <FiAlertTriangle className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">Observation Status</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">{kpiData.observation} Patients</div>
-            <span className="text-xs text-amber-500 font-semibold truncate block">Telemetry surveillance</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20">
-            <FiClock className="w-5 h-5" />
-          </div>
-        </Card>
-
-        <Card className="flex items-center justify-between p-3.5 sm:p-4">
-          <div className="min-w-0 pr-2">
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-medium truncate block">Stable Recovery</span>
-            <div className="text-xl font-bold text-gray-900 dark:text-white mt-0.5 truncate">{kpiData.stable} Inpatients</div>
-            <span className="text-xs text-emerald-500 font-semibold truncate block">Stepdown &amp; discharge pending</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-500/20">
-            <FiCheckCircle className="w-5 h-5" />
-          </div>
-        </Card>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <Card className="p-3.5 sm:p-4 space-y-3 sm:space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
-          <div className="relative w-full lg:w-80 shrink-0">
-            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search by patient name, record ID, diagnosis..."
+      {/* Filter & Search Toolbar */}
+      <Card padding="p-4" innerClassName="space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <Input
+              type="search"
+              size="sm"
+              variant="outline"
+              clearable
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              placeholder="Search patient name, ID, diagnosis, or physician..."
+              className="w-full"
             />
           </div>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none -mx-1 px-1 sm:mx-0 sm:px-0">
-            {wards.map((ward) => (
-              <button
-                key={ward}
-                type="button"
-                onClick={() => setSelectedWard(ward)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${selectedWard === ward
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'bg-gray-100 dark:bg-gray-800/80 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200 dark:hover:bg-gray-700/80'
-                  }`}
-              >
-                {ward}
-              </button>
-            ))}
+          <div className="w-full md:w-56 shrink-0">
+            <Input
+              type="select"
+              size="sm"
+              variant="outline"
+              value={selectedWard}
+              onChange={(e) => setSelectedWard(e.target.value)}
+              options={wards.map((ward) => ({
+                label: ward === 'All' ? 'All clinical wards' : ward,
+                value: ward,
+              }))}
+            />
           </div>
         </div>
 
-        {/* Acuity Status Filters */}
-        <div className="flex items-center gap-1.5 pt-2 border-t border-gray-100 dark:border-gray-800 overflow-x-auto pb-1 scrollbar-none -mx-1 px-1 sm:mx-0 sm:px-0">
-          <span className="text-xs text-gray-400 font-semibold mr-1 shrink-0">Acuity:</span>
-          {['All', 'Critical', 'Urgent', 'Observation', 'Stable'].map((status) => (
-            <button
-              key={status}
-              type="button"
-              onClick={() => setSelectedStatus(status)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${selectedStatus === status
-                ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-xs'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800/60'
-                }`}
-            >
-              {status}
-            </button>
-          ))}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+          {ACUITY_FILTERS.map((status) => {
+            const active = selectedStatus === status;
+            return (
+              <button
+                key={status}
+                type="button"
+                onClick={() => setSelectedStatus(status)}
+                className={cx(
+                  'px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition duration-150 border',
+                  active
+                    ? 'bg-primary text-white border-primary shadow-sm'
+                    : cx(
+                        'bg-white/40 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10',
+                        ORGANIC_SURFACES.hairline,
+                        ORGANIC_SURFACES.textSecondary
+                      )
+                )}
+              >
+                {status === 'All' ? 'All acuity' : status}
+              </button>
+            );
+          })}
         </div>
       </Card>
 
-      {/* Mobile Card List View (Phones & Tablets < 1024px) */}
+      {/* Mobile Cards */}
       <div className="block lg:hidden space-y-3">
         {filteredPatients.map((patient) => (
-          <Card key={patient.id} className="p-3.5 space-y-3">
+          <Card key={patient.id} padding="p-4" innerClassName="space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center shrink-0 text-xs">
-                  {patient.name
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')}
+                <div className="w-9 h-9 rounded-full bg-primary/15 border border-primary/25 text-primary flex items-center justify-center text-xs font-semibold shrink-0">
+                  {getInitials(patient.name)}
                 </div>
                 <div className="min-w-0">
-                  <span className="font-bold text-sm text-slate-900 dark:text-white block truncate" title={patient.name}>
+                  <div className={cx('font-semibold text-sm truncate', ORGANIC_SURFACES.textPrimary)}>
                     {patient.name}
-                  </span>
-                  <div className="flex items-center gap-1 text-slate-400 font-mono text-xs">
+                  </div>
+                  <div className={cx('flex items-center gap-1 text-xs tabular-nums', FONT_MONO, ORGANIC_SURFACES.textMuted)}>
                     <span>{patient.id}</span>
                     <span>·</span>
                     <span>{patient.age}y/{patient.gender}</span>
                     <span>·</span>
-                    <span className="text-emerald-500 font-semibold">{patient.blood}</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{patient.blood}</span>
                   </div>
                 </div>
               </div>
-
-              <span className={`px-2.5 py-0.5 rounded-full font-semibold border text-xs shrink-0 ${patient.statusColor}`}>
+              <Badges
+                variant="soft"
+                rounded="pill"
+                size="sm"
+                color={ACUITY_BADGE_MAP[patient.status] || 'primary'}
+              >
                 {patient.status}
-              </span>
+              </Badges>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-800 text-xs space-y-1">
-              <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
-                <span className="font-semibold">{patient.ward}</span>
-                <span className="font-mono text-slate-400">{patient.bed}</span>
+            <div className={cx('p-3 rounded-2xl border text-xs space-y-1', ORGANIC_SURFACES.raised)}>
+              <div className="flex items-center justify-between gap-2">
+                <span className={cx('font-medium', ORGANIC_SURFACES.textPrimary)}>{patient.ward}</span>
+                <span className={cx('tabular-nums', FONT_MONO, ORGANIC_SURFACES.textMuted)}>{patient.bed}</span>
               </div>
-              <p className="text-slate-500 dark:text-gray-400 truncate">
-                Diagnosis: <strong className="text-slate-700 dark:text-white">{patient.diagnosis}</strong>
+              <p className={cx('truncate', ORGANIC_SURFACES.textSecondary)}>
+                Diagnosis: <strong className={ORGANIC_SURFACES.textPrimary}>{patient.diagnosis}</strong>
               </p>
             </div>
 
-            {/* Vitals Summary Strip */}
-            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200/60 dark:border-white/5 text-xs font-mono">
-              <span className="text-rose-500 font-bold">{patient.vitals.hr} bpm</span>
-              <span className="text-slate-300 dark:text-white/20">|</span>
-              <span className="text-teal-600 dark:text-teal-400 font-bold">{patient.vitals.bp}</span>
-              <span className="text-slate-300 dark:text-white/20">|</span>
-              <span className="text-cyan-500 font-bold">{patient.vitals.spo2}</span>
+            <div className={cx('flex items-center justify-between px-3 py-2 rounded-xl border text-xs tabular-nums', FONT_MONO, ORGANIC_SURFACES.raised)}>
+              <span className="text-rose-600 dark:text-rose-400 font-semibold">{patient.vitals.hr} bpm</span>
+              <span className={ORGANIC_SURFACES.textMuted}>|</span>
+              <span className="text-teal-600 dark:text-teal-400 font-semibold">{patient.vitals.bp}</span>
+              <span className={ORGANIC_SURFACES.textMuted}>|</span>
+              <span className="text-cyan-600 dark:text-cyan-400 font-semibold">{patient.vitals.spo2}</span>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-gray-800 text-xs">
-              <span className="text-slate-500 dark:text-gray-400 truncate max-w-44">
-                Dr: {patient.doctor}
+            <div className={cx('flex items-center justify-between pt-2.5 border-t text-xs', ORGANIC_SURFACES.hairline)}>
+              <span className={cx('truncate max-w-48', ORGANIC_SURFACES.textMuted)}>
+                {patient.doctor}
               </span>
-              <button
-                type="button"
+              <Button
+                size="xs"
+                color="primary"
+                rounded="full"
                 onClick={() => setSelectedChartPatient(patient)}
-                className="px-3.5 py-1.5 rounded-lg bg-primary text-white font-semibold text-xs transition-all cursor-pointer hover:bg-primary/90 shrink-0"
               >
-                Chart
-              </button>
+                View EHR
+              </Button>
             </div>
           </Card>
         ))}
 
         {filteredPatients.length === 0 && (
-          <Card className="p-12 text-center text-sm text-gray-500 dark:text-gray-400">
-            No patient records match your selected filter or search criteria.
+          <Card padding="p-10" innerClassName="text-center">
+            <p className={cx('text-sm', ORGANIC_SURFACES.textMuted)}>
+              No patient records match your selected filter or search criteria.
+            </p>
           </Card>
         )}
       </div>
 
-      {/* Desktop Comprehensive Table (Desktops & Laptops >= 1024px) */}
-      <Card className="hidden lg:block p-0 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 dark:bg-white/5 border-b border-black/5 dark:border-white/10 text-slate-500 dark:text-white/50 font-semibold uppercase tracking-wider">
-              <tr>
-                <th className="py-3.5 px-4">Patient Name &amp; ID</th>
-                <th className="py-3.5 px-4">Ward &amp; Bed</th>
-                <th className="py-3.5 px-4">Diagnosis &amp; Condition</th>
-                <th className="py-3.5 px-4">Vitals Summary</th>
-                <th className="py-3.5 px-4">Attending Physician</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/5 dark:divide-white/5">
-              {filteredPatients.map((patient) => (
-                <tr
-                  key={patient.id}
-                  className="hover:bg-slate-50/70 dark:hover:bg-white/5 transition-colors"
-                >
-                  {/* Name */}
-                  <td className="py-3.5 px-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary font-bold flex items-center justify-center shrink-0">
-                        {patient.name
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')}
-                      </div>
-                      <div className="min-w-0">
-                        <span className="font-bold text-slate-900 dark:text-white block truncate">
-                          {patient.name}
-                        </span>
-                        <div className="flex items-center gap-1.5 text-slate-400 font-mono text-xs">
-                          <span>{patient.id}</span>
-                          <span>·</span>
-                          <span>{patient.age}y / {patient.gender}</span>
-                          <span>·</span>
-                          <span className="text-emerald-500 font-semibold">{patient.blood}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-
-                  {/* Ward & Bed */}
-                  <td className="py-3.5 px-4">
-                    <span className="font-semibold text-slate-800 dark:text-white block">
-                      {patient.ward}
-                    </span>
-                    <span className="text-slate-400 text-xs font-mono">
-                      {patient.bed} · {patient.stay}
-                    </span>
-                  </td>
-
-                  {/* Diagnosis */}
-                  <td className="py-3.5 px-4 max-w-xs">
-                    <span className="font-medium text-slate-800 dark:text-white block truncate" title={patient.diagnosis}>
-                      {patient.diagnosis}
-                    </span>
-                    <span className="text-slate-400 text-xs">
-                      Admitted: {patient.admitted}
-                    </span>
-                  </td>
-
-                  {/* Vitals */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <div className="flex items-center gap-2 font-mono text-xs">
-                      <span className="text-rose-500 font-bold">{patient.vitals.hr} bpm</span>
-                      <span className="text-slate-300 dark:text-white/20">|</span>
-                      <span className="text-teal-600 dark:text-teal-400">{patient.vitals.bp}</span>
-                      <span className="text-slate-300 dark:text-white/20">|</span>
-                      <span className="text-cyan-500">{patient.vitals.spo2}</span>
-                    </div>
-                  </td>
-
-                  {/* Doctor */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span className="text-slate-700 dark:text-white/80 font-medium">
-                      {patient.doctor}
-                    </span>
-                  </td>
-
-                  {/* Status */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full font-semibold border text-xs ${patient.statusColor}`}
-                    >
-                      {patient.status}
-                    </span>
-                  </td>
-
-                  {/* Actions */}
-                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedChartPatient(patient)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white hover:bg-primary hover:text-white transition-all text-xs font-medium cursor-pointer"
-                    >
-                      Chart
-                    </button>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredPatients.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-sm text-gray-500 dark:text-gray-400">
-                    No patient records match your selected filter or search criteria.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+      {/* Desktop Registry Table */}
+      <Card padding="p-0" className="hidden lg:block overflow-hidden">
+        <Table
+          rowKey="id"
+          columns={tableColumns}
+          data={filteredPatients}
+          onRowClick={(patient) => setSelectedChartPatient(patient)}
+          emptyMessage="No patient records match your selected filter or search criteria."
+        />
       </Card>
 
-      {/* Add Inpatient Admission Modal */}
+      {/* Add Patient Admission Modal */}
       <Modal
         open={showAddModal}
         onClose={() => setShowAddModal(false)}
-        title="Admit Inpatient to Registry"
-        description="Register a new patient encounter, assign bed allocation, and record initial diagnosis."
-        size="md"
+        title="Admit inpatient to registry"
+        description="Register a new inpatient encounter, ward bed allocation, and initial triage status"
+        size="lg"
         color="primary"
+        variant="glass"
         primaryAction={{
-          label: 'Admit Patient',
+          label: 'Confirm admission',
           onClick: handleAddPatientSubmit,
         }}
         secondaryAction={{
           label: 'Cancel',
+          variant: 'outline',
           onClick: () => setShowAddModal(false),
         }}
       >
-        <form onSubmit={handleAddPatientSubmit} className="space-y-3 text-xs pt-1">
-          <div>
-            <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Patient Full Name <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
+        <form onSubmit={handleAddPatientSubmit} className="space-y-4 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Full patient name"
               required
+              size="sm"
+              variant="outline"
               value={newPatient.name}
               onChange={(e) => setNewPatient((prev) => ({ ...prev, name: e.target.value }))}
-              placeholder="e.g. Thomas Wayne"
-              className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+              placeholder="e.g. Alexander Sterling"
             />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Age
-              </label>
-              <input
-                type="number"
-                value={newPatient.age}
-                onChange={(e) => setNewPatient((prev) => ({ ...prev, age: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Gender
-              </label>
-              <select
-                value={newPatient.gender}
-                onChange={(e) => setNewPatient((prev) => ({ ...prev, gender: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              >
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Blood Group
-              </label>
-              <select
-                value={newPatient.blood}
-                onChange={(e) => setNewPatient((prev) => ({ ...prev, blood: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-mono"
-              >
-                {['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map((b) => (
-                  <option key={b} value={b}>{b}</option>
-                ))}
-              </select>
-            </div>
+            <Input
+              label="Age (years)"
+              type="number"
+              size="sm"
+              variant="outline"
+              value={newPatient.age}
+              onChange={(e) => setNewPatient((prev) => ({ ...prev, age: e.target.value }))}
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Assigned Clinical Ward
-              </label>
-              <select
-                value={newPatient.ward}
-                onChange={(e) => setNewPatient((prev) => ({ ...prev, ward: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              >
-                {wards.filter((w) => w !== 'All').map((w) => (
-                  <option key={w} value={w}>{w}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Attending Physician
-              </label>
-              <input
-                type="text"
-                value={newPatient.doctor}
-                onChange={(e) => setNewPatient((prev) => ({ ...prev, doctor: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Admission Diagnosis <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={newPatient.diagnosis}
-              onChange={(e) => setNewPatient((prev) => ({ ...prev, diagnosis: e.target.value }))}
-              placeholder="e.g. Acute Coronary Syndrome"
-              className="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+            <Input
+              label="Gender"
+              type="select"
+              size="sm"
+              variant="outline"
+              value={newPatient.gender}
+              onChange={(e) => setNewPatient((prev) => ({ ...prev, gender: e.target.value }))}
+              options={['Male', 'Female', 'Other']}
+            />
+            <Input
+              label="Blood group"
+              type="select"
+              size="sm"
+              variant="outline"
+              value={newPatient.blood}
+              onChange={(e) => setNewPatient((prev) => ({ ...prev, blood: e.target.value }))}
+              options={BLOOD_GROUPS}
             />
           </div>
 
-          <div>
-            <label className="block font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Clinical Acuity Status
-            </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input
+              label="Assigned clinical ward"
+              type="select"
+              size="sm"
+              variant="outline"
+              value={newPatient.ward}
+              onChange={(e) => setNewPatient((prev) => ({ ...prev, ward: e.target.value }))}
+              options={wards.filter((w) => w !== 'All')}
+            />
+            <Input
+              label="Attending physician"
+              size="sm"
+              variant="outline"
+              value={newPatient.doctor}
+              onChange={(e) => setNewPatient((prev) => ({ ...prev, doctor: e.target.value }))}
+            />
+          </div>
+
+          <Input
+            label="Primary admission diagnosis"
+            required
+            size="sm"
+            variant="outline"
+            value={newPatient.diagnosis}
+            onChange={(e) => setNewPatient((prev) => ({ ...prev, diagnosis: e.target.value }))}
+            placeholder="e.g. Acute Coronary Syndrome"
+          />
+
+          <div className="space-y-1.5">
+            <span className={cx('block text-xs font-medium', ORGANIC_SURFACES.textSecondary)}>
+              Clinical acuity status
+            </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {['Critical', 'Urgent', 'Observation', 'Stable'].map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setNewPatient((prev) => ({ ...prev, status: st }))}
-                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer text-center transition-all ${newPatient.status === st
-                    ? 'bg-primary text-white border-primary shadow-xs'
-                    : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                    }`}
-                >
-                  {st}
-                </button>
-              ))}
+              {['Critical', 'Urgent', 'Observation', 'Stable'].map((st) => {
+                const active = newPatient.status === st;
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setNewPatient((prev) => ({ ...prev, status: st }))}
+                    className={cx(
+                      'px-3 py-1.5 rounded-full border text-xs font-medium cursor-pointer text-center transition duration-150',
+                      active
+                        ? 'bg-primary text-white border-primary shadow-sm'
+                        : cx(
+                            'bg-white/40 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10',
+                            ORGANIC_SURFACES.hairline,
+                            ORGANIC_SURFACES.textSecondary
+                          )
+                    )}
+                  >
+                    {st}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </form>
@@ -607,75 +598,96 @@ export const Patients = () => {
       {/* Patient Electronic Health Record (EHR) Chart Modal */}
       {selectedChartPatient && (
         <Modal
-          open={!!selectedChartPatient}
+          open={Boolean(selectedChartPatient)}
           onClose={() => setSelectedChartPatient(null)}
-          title={`Electronic Health Record · ${selectedChartPatient.name}`}
-          description={`Record ID: ${selectedChartPatient.id} · ${selectedChartPatient.age}y / ${selectedChartPatient.gender} · Blood: ${selectedChartPatient.blood}`}
+          title={`Electronic health record · ${selectedChartPatient.name}`}
+          description={`Record ${selectedChartPatient.id} · ${selectedChartPatient.age}y / ${selectedChartPatient.gender} · Blood ${selectedChartPatient.blood}`}
           size="lg"
           color="primary"
+          variant="glass"
           primaryAction={{
-            label: 'Close Chart',
+            label: 'Close chart',
             onClick: () => setSelectedChartPatient(null),
           }}
         >
           <div className="space-y-4 text-xs pt-1">
-            <div className="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className={cx('p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2', ORGANIC_SURFACES.raised)}>
               <div>
-                <span className="text-gray-400 block">Primary Diagnosis</span>
-                <span className="font-bold text-gray-900 dark:text-white text-sm">{selectedChartPatient.diagnosis}</span>
-                <p className="text-gray-500 dark:text-gray-400 mt-0.5">
-                  Admitted: {selectedChartPatient.admitted} · Length of Stay: {selectedChartPatient.stay}
+                <span className={cx('block', ORGANIC_SURFACES.textMuted)}>Primary diagnosis</span>
+                <span className={cx('font-semibold text-sm block mt-0.5', ORGANIC_SURFACES.textPrimary)}>
+                  {selectedChartPatient.diagnosis}
+                </span>
+                <p className={cx('mt-0.5', ORGANIC_SURFACES.textSecondary)}>
+                  Admitted {selectedChartPatient.admitted} · Stay {selectedChartPatient.stay}
                 </p>
               </div>
-              <span className={`px-2.5 py-1 rounded-full font-semibold border text-xs w-fit shrink-0 ${selectedChartPatient.statusColor}`}>
-                {selectedChartPatient.status} Acuity
-              </span>
+              <Badges
+                variant="soft"
+                rounded="pill"
+                size="sm"
+                color={ACUITY_BADGE_MAP[selectedChartPatient.status] || 'primary'}
+              >
+                {selectedChartPatient.status} acuity
+              </Badges>
             </div>
 
-            {/* Vitals Telemetry Box */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
-                <div className="flex items-center gap-1.5 text-rose-500 font-semibold mb-1">
-                  <FiHeart className="w-3.5 h-3.5" />
-                  <span>Heart Rate</span>
+              <div className={cx('p-3 rounded-2xl border', ORGANIC_SURFACES.raised)}>
+                <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-medium mb-1">
+                  <Heart className="w-3.5 h-3.5" />
+                  <span>Heart rate</span>
                 </div>
-                <div className="text-xl font-bold text-rose-500 font-mono">{selectedChartPatient.vitals.hr} bpm</div>
-                <span className="text-gray-400 text-xs">Sinus Rhythm</span>
+                <div className={cx('text-lg font-semibold text-rose-600 dark:text-rose-400 tabular-nums', FONT_MONO)}>
+                  {selectedChartPatient.vitals.hr} bpm
+                </div>
+                <span className={ORGANIC_SURFACES.textMuted}>Sinus rhythm</span>
               </div>
 
-              <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
-                <div className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 font-semibold mb-1">
-                  <FiActivity className="w-3.5 h-3.5" />
-                  <span>Blood Pressure</span>
+              <div className={cx('p-3 rounded-2xl border', ORGANIC_SURFACES.raised)}>
+                <div className="flex items-center gap-1.5 text-teal-600 dark:text-teal-400 font-medium mb-1">
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>Blood pressure</span>
                 </div>
-                <div className="text-xl font-bold text-gray-900 dark:text-white font-mono">{selectedChartPatient.vitals.bp}</div>
-                <span className="text-gray-400 text-xs">Non-Invasive NIBP</span>
+                <div className={cx('text-lg font-semibold tabular-nums', FONT_MONO, ORGANIC_SURFACES.textPrimary)}>
+                  {selectedChartPatient.vitals.bp}
+                </div>
+                <span className={ORGANIC_SURFACES.textMuted}>Non-invasive</span>
               </div>
 
-              <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
-                <div className="flex items-center gap-1.5 text-cyan-500 font-semibold mb-1">
-                  <FiActivity className="w-3.5 h-3.5" />
+              <div className={cx('p-3 rounded-2xl border', ORGANIC_SURFACES.raised)}>
+                <div className="flex items-center gap-1.5 text-cyan-600 dark:text-cyan-400 font-medium mb-1">
+                  <Activity className="w-3.5 h-3.5" />
                   <span>Pulse SpO2</span>
                 </div>
-                <div className="text-xl font-bold text-cyan-500 font-mono">{selectedChartPatient.vitals.spo2}</div>
-                <span className="text-gray-400 text-xs">Room Air</span>
+                <div className={cx('text-lg font-semibold text-cyan-600 dark:text-cyan-400 tabular-nums', FONT_MONO)}>
+                  {selectedChartPatient.vitals.spo2}
+                </div>
+                <span className={ORGANIC_SURFACES.textMuted}>Room air</span>
               </div>
 
-              <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
-                <div className="flex items-center gap-1.5 text-amber-500 font-semibold mb-1">
-                  <FiClock className="w-3.5 h-3.5" />
+              <div className={cx('p-3 rounded-2xl border', ORGANIC_SURFACES.raised)}>
+                <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-medium mb-1">
+                  <Clock className="w-3.5 h-3.5" />
                   <span>Temperature</span>
                 </div>
-                <div className="text-xl font-bold text-gray-900 dark:text-white font-mono">{selectedChartPatient.vitals.temp}</div>
-                <span className="text-gray-400 text-xs">Afebrile</span>
+                <div className={cx('text-lg font-semibold tabular-nums', FONT_MONO, ORGANIC_SURFACES.textPrimary)}>
+                  {selectedChartPatient.vitals.temp}
+                </div>
+                <span className={ORGANIC_SURFACES.textMuted}>Afebrile</span>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 space-y-1">
-              <span className="font-bold text-gray-900 dark:text-white block">Clinical Location &amp; Supervision</span>
-              <div className="flex items-center justify-between text-gray-500 dark:text-gray-400 pt-0.5">
-                <span>Ward &amp; Bed: <strong>{selectedChartPatient.ward} ({selectedChartPatient.bed})</strong></span>
-                <span>Attending: <strong>{selectedChartPatient.doctor}</strong></span>
+            <div className={cx('p-3.5 rounded-2xl border space-y-1.5', ORGANIC_SURFACES.raised)}>
+              <span className={cx('font-semibold block', ORGANIC_SURFACES.textPrimary)}>
+                Clinical location &amp; supervision
+              </span>
+              <div className={cx('flex flex-col sm:flex-row sm:items-center justify-between gap-1', ORGANIC_SURFACES.textSecondary)}>
+                <span>
+                  Ward &amp; bed: <strong className={ORGANIC_SURFACES.textPrimary}>{selectedChartPatient.ward} ({selectedChartPatient.bed})</strong>
+                </span>
+                <span>
+                  Attending: <strong className={ORGANIC_SURFACES.textPrimary}>{selectedChartPatient.doctor}</strong>
+                </span>
               </div>
             </div>
           </div>

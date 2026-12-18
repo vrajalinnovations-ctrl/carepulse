@@ -1,89 +1,99 @@
-import React, { Fragment, useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Menu, Transition } from '@headlessui/react';
-import { FiChevronDown } from 'react-icons/fi';
+import { ChevronDown, Check } from 'lucide-react';
 import Button from './buttons';
+import { cx, FONT_MONO, ORGANIC_SURFACES } from '../../lib/ui-helpers';
 
-// Design-system aligned color map
 const colorMap = {
   primary: {
-    active: 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-white',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-primary/15 text-primary-700 dark:bg-primary/25 dark:text-primary-200',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
   secondary: {
-    active: 'bg-slate-100 text-slate-900 dark:bg-slate-800/70 dark:text-white',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-stone-200/70 text-stone-900 dark:bg-white/15 dark:text-white',
+    idle: 'text-stone-700 dark:text-stone-200',
+  },
+  neutral: {
+    active: 'bg-stone-200/70 text-stone-900 dark:bg-white/15 dark:text-white',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
   success: {
-    active: 'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/25 dark:text-emerald-200',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
   danger: {
-    active: 'bg-rose-500/10 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-rose-500/15 text-rose-700 dark:bg-rose-500/25 dark:text-rose-200',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
   indigo: {
-    active: 'bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-indigo-500/15 text-indigo-700 dark:bg-indigo-500/25 dark:text-indigo-200',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
   warning: {
-    active: 'bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-amber-500/15 text-amber-800 dark:bg-amber-500/25 dark:text-amber-200',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
   info: {
-    active: 'bg-cyan-500/10 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-400',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-cyan-500/15 text-cyan-700 dark:bg-cyan-500/25 dark:text-cyan-200',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
   purple: {
-    active: 'bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-violet-500/15 text-violet-700 dark:bg-violet-500/25 dark:text-violet-200',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
   pink: {
-    active: 'bg-pink-500/10 text-pink-600 dark:bg-pink-500/20 dark:text-pink-400',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-pink-500/15 text-pink-700 dark:bg-pink-500/25 dark:text-pink-200',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
   teal: {
-    active: 'bg-teal-500/10 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400',
-    idle: 'text-gray-700 dark:text-gray-200',
+    active: 'bg-teal-500/15 text-teal-700 dark:bg-teal-500/25 dark:text-teal-200',
+    idle: 'text-stone-700 dark:text-stone-200',
   },
 };
 
-// placement: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'
 const alignMap = {
-  'bottom-start': 'start-0 top-full mt-1 ltr:origin-top-left rtl:origin-top-right',
-  'bottom-end': 'end-0 top-full mt-1 ltr:origin-top-right rtl:origin-top-left',
-  'top-start': 'start-0 bottom-full mb-1 ltr:origin-bottom-left rtl:origin-bottom-right',
-  'top-end': 'end-0 bottom-full mb-1 ltr:origin-bottom-right rtl:origin-bottom-left',
+  'bottom-start': 'start-0 top-full mt-2 ltr:origin-top-left rtl:origin-top-right',
+  'bottom-end': 'end-0 top-full mt-2 ltr:origin-top-right rtl:origin-top-left',
+  'top-start': 'start-0 bottom-full mb-2 ltr:origin-bottom-left rtl:origin-bottom-right',
+  'top-end': 'end-0 bottom-full mb-2 ltr:origin-bottom-right rtl:origin-bottom-left',
 };
 
-// transition: 'scale' | 'fade' | 'slide'
 const TransitionClasses = {
   scale: {
-    enter: 'transition ease-out duration-150',
-    enterFrom: 'transform opacity-0 scale-95',
-    enterTo: 'transform opacity-100 scale-100',
-    leave: 'transition ease-in duration-100',
-    leaveFrom: 'transform opacity-100 scale-100',
-    leaveTo: 'transform opacity-0 scale-95',
+    enter: 'transition duration-150 ease-out',
+    enterFrom: 'opacity-0 scale-95',
+    enterTo: 'opacity-100 scale-100',
+    leave: 'transition duration-100 ease-in',
+    leaveFrom: 'opacity-100 scale-100',
+    leaveTo: 'opacity-0 scale-95',
   },
   fade: {
-    enter: 'transition ease-out duration-150',
+    enter: 'transition duration-150 ease-out',
     enterFrom: 'opacity-0',
     enterTo: 'opacity-100',
-    leave: 'transition ease-in duration-100',
+    leave: 'transition duration-100 ease-in',
     leaveFrom: 'opacity-100',
     leaveTo: 'opacity-0',
   },
   slide: {
-    enter: 'transition ease-out duration-150',
-    enterFrom: 'transform opacity-0 -translate-y-1',
-    enterTo: 'transform opacity-100 translate-y-0',
-    leave: 'transition ease-in duration-100',
-    leaveFrom: 'transform opacity-100 translate-y-0',
-    leaveTo: 'transform opacity-0 translate-y-1',
+    enter: 'transition duration-150 ease-out',
+    enterFrom: 'opacity-0 -translate-y-1',
+    enterTo: 'opacity-100 translate-y-0',
+    leave: 'transition duration-100 ease-in',
+    leaveFrom: 'opacity-100 translate-y-0',
+    leaveTo: 'opacity-0 -translate-y-1',
   },
 };
 
-// Helper component to legally track placement when menu opens
+const roundToRounded = {
+  default: 'lg',
+  md: 'md',
+  lg: 'lg',
+  xl: 'xl',
+  pill: 'full',
+  full: 'full',
+};
+
 const PlacementWatcher = ({ open, onOpen }) => {
   useEffect(() => {
     if (open) {
@@ -97,75 +107,75 @@ const PlacementWatcher = ({ open, onOpen }) => {
 const DropDown = ({
   label = 'Dropdown',
   items = [],
-  variant = 'outline',
+  variant = 'glass',
   color = 'primary',
   size = 'md',
   disabled = false,
   icon,
-  rightIcon = <FiChevronDown className="w-4 h-4" />,
+  rightIcon,
   leftIcon,
   onlyIcon = false,
   className = '',
   placement = 'bottom-start',
   transition = 'scale',
   round = 'default',
-  _hoverSwap = false,
+  rounded,
+  glow = true,
   justify = false,
   block = false,
-  // New controlled-select API
   selectedItem,
   onSelect,
   placeholder,
-  // Custom arbitrary panel (e.g., emoji picker)
   customPanel,
-  // Optional controller to programmatically open/close
   controllerRef,
   ...props
 }) => {
   const buttonRef = useRef(null);
   const itemsRef = useRef(null);
   const [computedPlacement, setComputedPlacement] = useState(placement);
-  const menuAlign = useMemo(() => alignMap[computedPlacement] || alignMap['bottom-start'], [computedPlacement]);
+  const menuAlign = useMemo(
+    () => alignMap[computedPlacement] || alignMap['bottom-start'],
+    [computedPlacement]
+  );
   const T = TransitionClasses[transition] || TransitionClasses.scale;
   const c = colorMap[color] || colorMap.primary;
   const isOpenRef = useRef(false);
 
-  // compute best placement to keep menu within viewport
+  const resolvedRounded = rounded || roundToRounded[round] || 'lg';
+
   const computePlacement = useCallback(() => {
     try {
       const btn = buttonRef.current;
       const menu = itemsRef.current;
       if (!btn || !menu) return placement;
+
       const btnRect = btn.getBoundingClientRect();
-      const prevStyle = menu.style.visibility;
-      menu.style.visibility = 'hidden';
-      menu.style.display = 'block';
       const menuRect = menu.getBoundingClientRect();
+      if (!menuRect.width && !menuRect.height) return placement;
+
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const isRtl = document.documentElement.dir === 'rtl' || document.documentElement.getAttribute('dir') === 'rtl';
+      const isRtl =
+        document.documentElement.dir === 'rtl' ||
+        document.documentElement.getAttribute('dir') === 'rtl';
 
       let horiz = placement.endsWith('end') ? 'end' : 'start';
       let vert = placement.startsWith('top') ? 'top' : 'bottom';
 
       if (!isRtl) {
-        const willOverflowRight = btnRect.left + menuRect.width > vw;
-        const willOverflowLeft = btnRect.right - menuRect.width < 0;
-        if (willOverflowRight) horiz = 'end';
-        if (willOverflowLeft) horiz = 'start';
+        if (btnRect.left + menuRect.width > vw) horiz = 'end';
+        if (btnRect.right - menuRect.width < 0) horiz = 'start';
       } else {
-        const willOverflowLeft = btnRect.right - menuRect.width < 0;
-        const willOverflowRight = btnRect.left + menuRect.width > vw;
-        if (willOverflowLeft) horiz = 'end';
-        if (willOverflowRight) horiz = 'start';
+        if (btnRect.right - menuRect.width < 0) horiz = 'end';
+        if (btnRect.left + menuRect.width > vw) horiz = 'start';
       }
 
-      const willOverflowBottom = btnRect.bottom + menuRect.height > vh;
-      const willOverflowTop = btnRect.top - menuRect.height < 0;
-      if (willOverflowBottom) vert = 'top';
-      if (willOverflowTop) vert = 'bottom';
-      menu.style.visibility = prevStyle;
-      menu.style.display = '';
+      if (btnRect.bottom + menuRect.height > vh && btnRect.top - menuRect.height >= 0) {
+        vert = 'top';
+      } else if (btnRect.top - menuRect.height < 0 && btnRect.bottom + menuRect.height <= vh) {
+        vert = 'bottom';
+      }
+
       return `${vert}-${horiz}`;
     } catch {
       return placement;
@@ -174,7 +184,9 @@ const DropDown = ({
 
   useEffect(() => {
     const onResize = () => {
-      setComputedPlacement(computePlacement());
+      if (isOpenRef.current) {
+        setComputedPlacement(computePlacement());
+      }
     };
     window.addEventListener('resize', onResize);
     window.addEventListener('scroll', onResize, true);
@@ -189,14 +201,23 @@ const DropDown = ({
   }, [computePlacement]);
 
   return (
-    <Menu as="div" className={`relative inline-block text-start data-[open]:z-50 data-[headlessui-state*=open]:z-50 ${className}`}>
+    <Menu
+      as="div"
+      className={cx('relative inline-block text-start', className)}
+    >
       {({ open }) => {
         isOpenRef.current = open;
         if (controllerRef && typeof controllerRef === 'object') {
           controllerRef.current = controllerRef.current || {};
-          controllerRef.current.open = () => { if (!isOpenRef.current) buttonRef.current?.click(); };
-          controllerRef.current.close = () => { if (isOpenRef.current) buttonRef.current?.click(); };
-          controllerRef.current.toggle = () => { buttonRef.current?.click(); };
+          controllerRef.current.open = () => {
+            if (!isOpenRef.current) buttonRef.current?.click();
+          };
+          controllerRef.current.close = () => {
+            if (isOpenRef.current) buttonRef.current?.click();
+          };
+          controllerRef.current.toggle = () => {
+            buttonRef.current?.click();
+          };
         }
 
         let variantToPass = variant;
@@ -204,15 +225,28 @@ const DropDown = ({
 
         if (variant === 'bgNone') {
           variantToPass = 'outline';
-          extraClass = 'bg-transparent border-none';
+          extraClass = 'bg-transparent border-none shadow-none';
         } else if (variant === 'primary') {
           variantToPass = 'solid';
         } else if (variant === 'secondary') {
           variantToPass = 'soft';
         }
 
+        const triggerRightIcon = onlyIcon
+          ? null
+          : rightIcon || (
+              <ChevronDown
+                size={16}
+                strokeWidth={1.5}
+                className={cx(
+                  'transition-transform duration-200',
+                  open ? 'rotate-180' : 'rotate-0'
+                )}
+              />
+            );
+
         return (
-          <>
+          <div className={cx('relative inline-block', block && 'w-full', open && 'z-50')}>
             <PlacementWatcher open={open} onOpen={handleOpenPlacement} />
 
             <Menu.Button
@@ -222,18 +256,17 @@ const DropDown = ({
               variant={variantToPass}
               color={color}
               size={size}
-              round={round}
-              rightIcon={onlyIcon ? null : rightIcon}
-              leftIcon={onlyIcon ? (icon || null) : leftIcon}
+              rounded={resolvedRounded}
+              glow={glow}
+              rightIcon={triggerRightIcon}
+              leftIcon={onlyIcon ? icon || null : leftIcon}
               iconOnly={onlyIcon}
               disabled={disabled}
               block={block}
               justify={justify}
-              className={`${extraClass || ''} ${props.className || ''}`.trim()}
+              className={cx(extraClass, props.className)}
             >
-              {onlyIcon
-                ? null
-                : (selectedItem?.label ?? label ?? placeholder ?? 'Select')}
+              {onlyIcon ? null : selectedItem?.label ?? label ?? placeholder ?? 'Select'}
             </Menu.Button>
 
             <Transition
@@ -248,48 +281,82 @@ const DropDown = ({
             >
               <Menu.Items
                 ref={itemsRef}
-                className={`absolute z-50 ${menuAlign} min-w-48 rounded-xl backdrop-blur-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-xl p-1 focus:outline-none`}
+                className={cx(
+                  'absolute z-50 min-w-52 rounded-2xl p-1.5 border backdrop-blur-2xl focus:outline-none',
+                  menuAlign,
+                  'bg-white/75 dark:bg-stone-950/80',
+                  ORGANIC_SURFACES.hairlineStrong,
+                  ORGANIC_SURFACES.glassRim,
+                  ORGANIC_SURFACES.popoverShadow
+                )}
               >
                 {customPanel ? (
-                  <div className="py-1">
-                    {customPanel}
-                  </div>
+                  <div className="py-1">{customPanel}</div>
                 ) : (
-                  <div className="py-1">
-                    {items.map((it) => {
+                  <div className="space-y-0.5">
+                    {items.map((it, idx) => {
+                      if (it.divider) {
+                        return (
+                          <div
+                            key={it.id || `divider-${idx}`}
+                            className="my-1.5 h-px bg-stone-200/70 dark:bg-white/10"
+                          />
+                        );
+                      }
+
                       const key = it.value ?? it.id ?? it.label;
                       const isOption = typeof onSelect === 'function';
                       const isSelected = isOption && selectedItem?.value === it.value;
+                      const isDanger = Boolean(it.danger);
+
                       return (
                         <Menu.Item key={key} disabled={it.disabled}>
                           {({ active, disabled: itemDisabled }) => {
-                            let itemCls = 'w-full text-start flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ';
+                            let stateClass = c.idle;
+
                             if (itemDisabled) {
-                              itemCls += 'opacity-50 cursor-not-allowed ';
-                            } else if (isSelected && active) {
-                              itemCls += 'bg-primary/80 text-white ';
+                              stateClass = 'opacity-45 cursor-not-allowed text-stone-400 dark:text-stone-500';
                             } else if (isSelected) {
-                              itemCls += 'bg-primary text-white ';
+                              stateClass = 'bg-primary text-white shadow-sm shadow-primary/30';
+                            } else if (isDanger && active) {
+                              stateClass = 'bg-rose-500/15 text-rose-700 dark:bg-rose-500/25 dark:text-rose-200';
+                            } else if (isDanger) {
+                              stateClass = 'text-rose-600 dark:text-rose-400';
                             } else if (active) {
-                              itemCls += `${c.active || 'bg-primary/10 text-primary'} `;
-                            } else {
-                              itemCls += `${c.idle || 'text-gray-700 dark:text-gray-200'} `;
+                              stateClass = c.active;
                             }
+
                             return (
                               <button
                                 type="button"
                                 onClick={isOption ? () => onSelect(it) : it.onClick}
-                                className={itemCls}
-                              >
-                                {it.icon && <span className="w-4 h-4 shrink-0">{it.icon}</span>}
-                                <span className="flex-1">{it.label}</span>
-                                {isOption && (
-                                  <span
-                                    className={`w-2 h-2 shrink-0 rounded-full ${isSelected ? 'bg-white' : 'bg-transparent border border-gray-500'}`}
-                                    aria-hidden
-                                  />
+                                className={cx(
+                                  'w-full text-start flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors duration-150 cursor-pointer',
+                                  stateClass
                                 )}
-                                {it.kbd && <span className="text-xs opacity-60">{it.kbd}</span>}
+                              >
+                                {it.icon && (
+                                  <span className="inline-flex items-center justify-center shrink-0 opacity-85">
+                                    {it.icon}
+                                  </span>
+                                )}
+                                <span className="flex-1 truncate">{it.label}</span>
+                                {isOption && isSelected && (
+                                  <Check size={14} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                                )}
+                                {it.kbd && (
+                                  <span
+                                    className={cx(
+                                      FONT_MONO,
+                                      'text-xs px-1.5 py-0.5 rounded-md border shrink-0',
+                                      isSelected
+                                        ? 'border-white/30 bg-white/15 text-white'
+                                        : 'border-stone-200/80 dark:border-white/10 text-stone-500 dark:text-stone-400'
+                                    )}
+                                  >
+                                    {it.kbd}
+                                  </span>
+                                )}
                               </button>
                             );
                           }}
@@ -300,7 +367,7 @@ const DropDown = ({
                 )}
               </Menu.Items>
             </Transition>
-          </>
+          </div>
         );
       }}
     </Menu>

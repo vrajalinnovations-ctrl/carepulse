@@ -1,134 +1,199 @@
-import React, { forwardRef, memo } from "react";
-import { FiLoader } from "react-icons/fi";
-import { cx } from "../layout/uihelpers";
-import RainbowButton from "./rainbow-button";
+import { forwardRef, memo } from "react";
+import { Loader2 } from "lucide-react";
+import { cx } from '../../lib/ui-helpers';
 
 const variants = {
-  emerald: {
-    solid: "bg-emerald-500 text-white hover:bg-emerald-400 border border-emerald-400/20 shadow-xl shadow-emerald-500/25",
-    outline: "text-emerald-400 border border-emerald-400/30 hover:bg-emerald-500/10 hover:border-emerald-500/40",
-    ghost: "text-emerald-400 hover:text-emerald-400 hover:bg-emerald-500/10",
-    soft: "text-emerald-400 bg-emerald-500/20 border border-emerald-400/30 hover:bg-emerald-500/30 hover:text-emerald-500 hover:border-emerald-500/40",
-    gradient: "bg-linear-to-r from-emerald-400 to-green-500 text-gray-950 hover:opacity-95 shadow-2xl shadow-emerald-500/35",
-    iconGhost: "text-emerald-500 hover:bg-emerald-500/15 rounded-lg",
-  },
-
-  rose: {
-    solid: "bg-rose-500 text-white hover:bg-rose-400 border border-rose-400/20 shadow-xl shadow-rose-500/25",
-    outline: "text-rose-400 border border-rose-400/30 hover:bg-rose-500 hover:border-rose-400/40 hover:text-rose-100",
-    ghost: "text-rose-400 hover:text-white hover:bg-rose-500/40",
-    soft: "text-rose-400 bg-rose-500/20 border border-rose-400/30 hover:bg-rose-500/30 hover:text-rose-500 hover:border-rose-500/40",
-    gradient: "bg-linear-to-r from-rose-500 to-red-600 text-white hover:opacity-95 shadow-2xl shadow-rose-500/35",
-    iconGhost: "text-rose-500 hover:bg-rose-500/15 rounded-lg",
-  },
-
-  purple: {
-    solid: "bg-violet-600 text-white border-violet-500 hover:bg-violet-500 shadow-xl shadow-violet-500/25",
-    outline: "text-violet-400 border border-violet-400/30 hover:bg-violet-500/20  hover:border-violet-500/40",
-    ghost: " text-violet-400  hover:bg-violet-500/20",
-    soft: "text-violet-500 bg-violet-500/30 border border-violet-400/30 hover:bg-violet-500/30 hover:text-violet-400 hover:border-violet-400/30",
-    gradient: "bg-linear-to-r from-violet-600 to-indigo-600 text-white hover:opacity-95",
-    iconGhost: "text-violet-400 hover:bg-violet-500/15 rounded-lg",
-  },
-  pink: {
-    solid: "bg-pink-600 text-white border-pink-500 hover:bg-pink-500 shadow-xl shadow-pink-500/25",
-    outline: "text-pink-400 border border-pink-400/30 hover:bg-pink-500/20 hover:text-pink-500 hover:border-pink-500/40",
-    ghost: "text-pink-400 hover:bg-pink-500/10",
-    soft: "text-pink-500 bg-pink-500/20 border border-pink-400/30 hover:bg-pink-500/30 hover:text-pink-500 hover:border-pink-400/30",
-    gradient: "bg-linear-to-r from-pink-500 to-rose-500 text-white hover:opacity-95 shadow-2xl shadow-pink-500/35",
-    iconGhost: "text-pink-400 hover:bg-pink-500/15 rounded-lg",
-  },
-  teal: {
-    solid: "bg-teal-600 text-white border-teal-500 hover:bg-teal-500 shadow-xl shadow-teal-500/25",
-    outline: "text-teal-400 border border-teal-400/30 hover:bg-teal-500/20 hover:text-teal-500 hover:border-teal-500/40",
-    ghost: "text-teal-400 hover:bg-teal-500/10",
-    soft: "text-teal-500 bg-teal-500/20 border border-teal-400/30 hover:bg-teal-500/30 hover:text-teal-500 hover:border-teal-400/30",
-    gradient: "bg-linear-to-r from-teal-500 to-emerald-600 text-white hover:opacity-95 shadow-2xl shadow-teal-500/35",
-    iconGhost: "text-teal-400 hover:bg-teal-500/15 rounded-lg",
-  },
-  indigo: {
-    solid: "bg-indigo-600 text-white border-indigo-500 hover:bg-indigo-500 shadow-xl shadow-indigo-500/25",
-    outline: "text-indigo-400 border border-indigo-400/30 hover:bg-indigo-500/30 hover:text-indigo-500 hover:border-indigo-400/30",
-    ghost: "text-indigo-400 hover:bg-indigo-500/10",
-    soft: "text-indigo-600 bg-indigo-500/20 border border-indigo-400/30 hover:bg-indigo-500/30 hover:text-indigo-400 hover:border-indigo-400/30",
-    gradient: "bg-linear-to-r from-indigo-600 to-blue-600 text-white hover:opacity-95 shadow-2xl shadow-indigo-500/35",
-    iconGhost: "text-indigo-400 hover:bg-indigo-500/15 rounded-lg",
-  },
-
-  cyan:{
-    solid: "bg-cyan-600 text-white border-cyan-500 hover:bg-cyan-500 shadow-xl shadow-cyan-500/25",
-    outline: "text-cyan-400 border border-cyan-400/30 hover:bg-cyan-500/20 hover:text-cyan-500 hover:border-cyan-500/40",
-    ghost: "text-cyan-400 hover:bg-cyan-500/10",
-    soft: "text-cyan-500 bg-cyan-500/20 border border-cyan-400/30 hover:bg-cyan-500/30 hover:text-cyan-500 hover:border-cyan-400/30",
-    gradient: "bg-linear-to-r from-cyan-500 to-blue-600 text-white hover:opacity-95 shadow-2xl shadow-cyan-500/35",
-    iconGhost: "text-cyan-400 hover:bg-cyan-500/15 rounded-lg",
-  },
-
   primary: {
-    solid: "bg-primary text-white hover:opacity-90 active:opacity-80 border-primary shadow-xl shadow-primary-500/20",
-    outline: " text-primary hover:text-primary-500 hover:bg-primary/20 border border-primary/40",
-    ghost: " text-primary  hover:bg-primary/20",
-    soft: "text-primary bg-primary/20 border border-primary/30 hover:bg-primary/30 hover:text-primary hover:border-primary/40",
-    gradient: "bg-linear-to-r from-primary to-primary/80 text-white hover:opacity-95 shadow-2xl shadow-primary/35",
-    iconGhost: " hover:bg-primary/15 rounded-lg",
+    solid:
+      "bg-linear-to-b from-primary-400 via-primary to-primary-600 text-white border-primary-400/60 ring-1 ring-inset ring-white/35 shadow-lg shadow-primary/35 hover:shadow-xl hover:shadow-primary/55 hover:brightness-110",
+    gradient:
+      "bg-linear-to-r from-primary-400 via-primary to-primary-600 text-white border-primary-300/60 ring-1 ring-inset ring-white/40 shadow-xl shadow-primary/40 hover:shadow-primary/65 hover:brightness-110",
+    outline:
+      "backdrop-blur-xl bg-white/25 dark:bg-white/5 text-primary-700 dark:text-primary-300 border-primary/50 ring-1 ring-inset ring-white/40 dark:ring-white/10 hover:bg-primary/15 hover:border-primary hover:shadow-lg hover:shadow-primary/25",
+    ghost:
+      "border-transparent text-primary-700 dark:text-primary-300 hover:bg-primary/15 hover:shadow-md hover:shadow-primary/20",
+    soft:
+      "backdrop-blur-xl bg-primary/15 text-primary-700 dark:text-primary-300 border-primary/35 ring-1 ring-inset ring-white/45 dark:ring-white/15 shadow-md shadow-primary/15 hover:bg-primary/25 hover:border-primary/55 hover:shadow-lg hover:shadow-primary/30",
+    glass:
+      "backdrop-blur-2xl bg-white/50 dark:bg-white/10 text-primary-700 dark:text-primary-300 border-white/75 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-primary/20 hover:bg-primary/15 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/35",
+    iconGhost:
+      "border-transparent text-primary-700 dark:text-primary-300 hover:bg-primary/15 hover:shadow-md hover:shadow-primary/20",
   },
 
   neutral: {
-    solid: "bg-zinc-500/80 text-white hover:bg-zinc-500/90 border border-zinc-400/40 shadow-xl shadow-zinc-500/25",
-    outline: "text-zinc-500 dark:text-zinc-300 border border-zinc-400/40 hover:text-zinc-900 dark:hover:text-zinc-50   hover:bg-zinc-500/10",
-    ghost: "hover:bg-zinc-700/10",
-    soft: "dark:text-white text-gray-600 hover:text-gray-900 dark:hover:text-gray-50 bg-zinc-500/10 border border-zinc-500/10 hover:bg-zinc-500/30",
-    gradient: "bg-linear-to-r from-zinc-800 to-gray-950 text-white border border-zinc-700 hover:opacity-95",
-    iconGhost: "text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-zinc-500/15 rounded-lg",
+    solid:
+      "bg-linear-to-b from-stone-700 via-stone-800 to-stone-950 dark:from-white dark:via-stone-100 dark:to-stone-300 text-white dark:text-stone-950 border-stone-600/60 dark:border-white ring-1 ring-inset ring-white/25 dark:ring-white/80 shadow-lg shadow-stone-900/25 dark:shadow-white/15 hover:shadow-xl hover:shadow-stone-900/40 dark:hover:shadow-white/30 hover:brightness-110",
+    gradient:
+      "bg-linear-to-r from-stone-700 via-stone-800 to-stone-950 text-white border-stone-600/60 ring-1 ring-inset ring-white/25 shadow-xl shadow-stone-900/35 hover:shadow-stone-900/50 hover:brightness-110",
+    outline:
+      "backdrop-blur-xl bg-white/30 dark:bg-white/5 text-stone-800 dark:text-stone-100 border-stone-300/80 dark:border-white/20 ring-1 ring-inset ring-white/60 dark:ring-white/10 shadow-sm hover:bg-white/65 dark:hover:bg-white/15 hover:shadow-lg hover:shadow-stone-500/15 dark:hover:shadow-white/10",
+    ghost:
+      "border-transparent text-stone-700 dark:text-stone-200 hover:bg-white/60 dark:hover:bg-white/10 hover:shadow-md hover:shadow-stone-500/10",
+    soft:
+      "backdrop-blur-xl bg-white/50 dark:bg-white/10 text-stone-800 dark:text-stone-100 border-white/75 dark:border-white/15 ring-1 ring-inset ring-white/70 dark:ring-white/15 shadow-md shadow-stone-900/10 dark:shadow-black/30 hover:bg-white/75 dark:hover:bg-white/15 hover:shadow-lg",
+    glass:
+      "backdrop-blur-2xl bg-white/55 dark:bg-white/10 text-stone-900 dark:text-white border-white/80 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-stone-900/10 dark:shadow-white/10 hover:bg-white/80 dark:hover:bg-white/20 hover:shadow-xl",
+    iconGhost:
+      "border-transparent text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/10",
+  },
+
+  emerald: {
+    solid:
+      "bg-linear-to-b from-emerald-400 via-emerald-500 to-emerald-600 text-white border-emerald-400/60 ring-1 ring-inset ring-white/35 shadow-lg shadow-emerald-500/35 hover:shadow-xl hover:shadow-emerald-500/55 hover:brightness-110",
+    gradient:
+      "bg-linear-to-r from-emerald-400 via-emerald-500 to-teal-600 text-white border-emerald-300/60 ring-1 ring-inset ring-white/35 shadow-xl shadow-emerald-500/40 hover:shadow-emerald-500/65 hover:brightness-110",
+    outline:
+      "backdrop-blur-xl bg-white/25 dark:bg-white/5 text-emerald-700 dark:text-emerald-300 border-emerald-500/45 ring-1 ring-inset ring-white/40 dark:ring-white/10 hover:bg-emerald-500/15 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/25",
+    ghost:
+      "border-transparent text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 hover:shadow-md hover:shadow-emerald-500/20",
+    soft:
+      "backdrop-blur-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 ring-1 ring-inset ring-white/45 dark:ring-white/15 shadow-md shadow-emerald-500/15 hover:bg-emerald-500/25 hover:border-emerald-400/50 hover:shadow-lg hover:shadow-emerald-500/30",
+    glass:
+      "backdrop-blur-2xl bg-white/50 dark:bg-white/10 text-emerald-700 dark:text-emerald-300 border-white/75 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-emerald-500/20 hover:bg-emerald-500/15 hover:border-emerald-400/50 hover:shadow-xl hover:shadow-emerald-500/35",
+    iconGhost:
+      "border-transparent text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 hover:shadow-md hover:shadow-emerald-500/20",
+  },
+
+  rose: {
+    solid:
+      "bg-linear-to-b from-rose-400 via-rose-500 to-rose-600 text-white border-rose-400/60 ring-1 ring-inset ring-white/35 shadow-lg shadow-rose-500/35 hover:shadow-xl hover:shadow-rose-500/55 hover:brightness-110",
+    gradient:
+      "bg-linear-to-r from-rose-500 via-pink-500 to-red-600 text-white border-rose-300/60 ring-1 ring-inset ring-white/35 shadow-xl shadow-rose-500/40 hover:shadow-rose-500/65 hover:brightness-110",
+    outline:
+      "backdrop-blur-xl bg-white/25 dark:bg-white/5 text-rose-700 dark:text-rose-300 border-rose-500/45 ring-1 ring-inset ring-white/40 dark:ring-white/10 hover:bg-rose-500/15 hover:border-rose-400 hover:shadow-lg hover:shadow-rose-500/25",
+    ghost:
+      "border-transparent text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 hover:shadow-md hover:shadow-rose-500/20",
+    soft:
+      "backdrop-blur-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 ring-1 ring-inset ring-white/45 dark:ring-white/15 shadow-md shadow-rose-500/15 hover:bg-rose-500/25 hover:border-rose-400/50 hover:shadow-lg hover:shadow-rose-500/30",
+    glass:
+      "backdrop-blur-2xl bg-white/50 dark:bg-white/10 text-rose-700 dark:text-rose-300 border-white/75 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-rose-500/20 hover:bg-rose-500/15 hover:border-rose-400/50 hover:shadow-xl hover:shadow-rose-500/35",
+    iconGhost:
+      "border-transparent text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 hover:shadow-md hover:shadow-rose-500/20",
   },
 
   warning: {
-    solid: "bg-amber-400 text-white hover:bg-amber-300 border border-amber-300/20 shadow-xl shadow-amber-500/25",
-    outline: " border border-amber-400/40 text-amber-500 hover:bg-amber-500/20 ",
-    ghost: "text-amber-500 hover:bg-amber-400/30 ",
-    soft: "text-amber-500 bg-amber-500/20 border border-amber-400/30 hover:bg-amber-500/30 hover:text-amber-500 hover:border-amber-400/20",
-    gradient: "bg-linear-to-r from-amber-300 to-yellow-500 text-amber-900 shadow-2xl shadow-amber-500/35",
-    iconGhost: "text-amber-500 hover:bg-amber-500/15 rounded-lg",
-  },
-  success: {
-    solid: "bg-emerald-500 text-white hover:bg-emerald-400 border border-emerald-400/20 shadow-xl shadow-emerald-500/25",
-    outline: "text-emerald-400 border border-emerald-400/30 hover:bg-emerald-500/10 hover:border-emerald-500/40",
-    ghost: "text-emerald-400 hover:text-emerald-400 hover:bg-emerald-500/10",
-    soft: "text-emerald-400 bg-emerald-500/20 border border-emerald-400/30 hover:bg-emerald-500/30 hover:text-emerald-500 hover:border-emerald-500/40",
-    gradient: "bg-linear-to-r from-emerald-400 to-green-500 text-gray-950 hover:opacity-95 shadow-2xl shadow-emerald-500/35",
-    iconGhost: "text-emerald-500 hover:bg-emerald-500/15 rounded-lg",
+    solid:
+      "bg-linear-to-b from-amber-300 via-amber-400 to-amber-500 text-stone-950 border-amber-300/70 ring-1 ring-inset ring-white/55 shadow-lg shadow-amber-500/35 hover:shadow-xl hover:shadow-amber-500/55 hover:brightness-105",
+    gradient:
+      "bg-linear-to-r from-amber-300 via-amber-400 to-orange-500 text-stone-950 border-amber-300/70 ring-1 ring-inset ring-white/50 shadow-xl shadow-amber-500/40 hover:shadow-amber-500/65 hover:brightness-105",
+    outline:
+      "backdrop-blur-xl bg-white/25 dark:bg-white/5 text-amber-700 dark:text-amber-300 border-amber-500/45 ring-1 ring-inset ring-white/40 dark:ring-white/10 hover:bg-amber-500/15 hover:border-amber-400 hover:shadow-lg hover:shadow-amber-500/25",
+    ghost:
+      "border-transparent text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 hover:shadow-md hover:shadow-amber-500/20",
+    soft:
+      "backdrop-blur-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 ring-1 ring-inset ring-white/45 dark:ring-white/15 shadow-md shadow-amber-500/15 hover:bg-amber-500/25 hover:border-amber-400/50 hover:shadow-lg hover:shadow-amber-500/30",
+    glass:
+      "backdrop-blur-2xl bg-white/50 dark:bg-white/10 text-amber-700 dark:text-amber-300 border-white/75 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-amber-500/20 hover:bg-amber-500/15 hover:border-amber-400/50 hover:shadow-xl hover:shadow-amber-500/35",
+    iconGhost:
+      "border-transparent text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 hover:shadow-md hover:shadow-amber-500/20",
   },
 
-  danger: {
-    solid: "bg-rose-500 text-white hover:bg-rose-400 border border-rose-400/20 shadow-xl shadow-rose-500/25",
-    outline: "text-rose-400 border border-rose-400/30 hover:bg-rose-500 hover:border-rose-400/40 hover:text-rose-100",
-    ghost: "text-rose-400 hover:text-white hover:bg-rose-500/40",
-    soft: "text-rose-400 bg-rose-500/20 border border-rose-400/30 hover:bg-rose-500/30 hover:text-rose-500 hover:border-rose-500/40",
-    gradient: "bg-linear-to-r from-rose-500 to-red-600 text-white hover:opacity-95 shadow-2xl shadow-rose-500/35",
-    iconGhost: "text-rose-500 hover:bg-rose-500/15 rounded-lg",
+  cyan: {
+    solid:
+      "bg-linear-to-b from-cyan-400 via-cyan-500 to-cyan-600 text-white border-cyan-400/60 ring-1 ring-inset ring-white/35 shadow-lg shadow-cyan-500/35 hover:shadow-xl hover:shadow-cyan-500/55 hover:brightness-110",
+    gradient:
+      "bg-linear-to-r from-cyan-400 via-sky-500 to-blue-600 text-white border-cyan-300/60 ring-1 ring-inset ring-white/35 shadow-xl shadow-cyan-500/40 hover:shadow-cyan-500/65 hover:brightness-110",
+    outline:
+      "backdrop-blur-xl bg-white/25 dark:bg-white/5 text-cyan-700 dark:text-cyan-300 border-cyan-500/45 ring-1 ring-inset ring-white/40 dark:ring-white/10 hover:bg-cyan-500/15 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/25",
+    ghost:
+      "border-transparent text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/15 hover:shadow-md hover:shadow-cyan-500/20",
+    soft:
+      "backdrop-blur-xl bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30 ring-1 ring-inset ring-white/45 dark:ring-white/15 shadow-md shadow-cyan-500/15 hover:bg-cyan-500/25 hover:border-cyan-400/50 hover:shadow-lg hover:shadow-cyan-500/30",
+    glass:
+      "backdrop-blur-2xl bg-white/50 dark:bg-white/10 text-cyan-700 dark:text-cyan-300 border-white/75 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-cyan-500/20 hover:bg-cyan-500/15 hover:border-cyan-400/50 hover:shadow-xl hover:shadow-cyan-500/35",
+    iconGhost:
+      "border-transparent text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/15 hover:shadow-md hover:shadow-cyan-500/20",
+  },
+
+  teal: {
+    solid:
+      "bg-linear-to-b from-teal-400 via-teal-500 to-teal-600 text-white border-teal-400/60 ring-1 ring-inset ring-white/35 shadow-lg shadow-teal-500/35 hover:shadow-xl hover:shadow-teal-500/55 hover:brightness-110",
+    gradient:
+      "bg-linear-to-r from-teal-400 via-teal-500 to-emerald-600 text-white border-teal-300/60 ring-1 ring-inset ring-white/35 shadow-xl shadow-teal-500/40 hover:shadow-teal-500/65 hover:brightness-110",
+    outline:
+      "backdrop-blur-xl bg-white/25 dark:bg-white/5 text-teal-700 dark:text-teal-300 border-teal-500/45 ring-1 ring-inset ring-white/40 dark:ring-white/10 hover:bg-teal-500/15 hover:border-teal-400 hover:shadow-lg hover:shadow-teal-500/25",
+    ghost:
+      "border-transparent text-teal-700 dark:text-teal-300 hover:bg-teal-500/15 hover:shadow-md hover:shadow-teal-500/20",
+    soft:
+      "backdrop-blur-xl bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30 ring-1 ring-inset ring-white/45 dark:ring-white/15 shadow-md shadow-teal-500/15 hover:bg-teal-500/25 hover:border-teal-400/50 hover:shadow-lg hover:shadow-teal-500/30",
+    glass:
+      "backdrop-blur-2xl bg-white/50 dark:bg-white/10 text-teal-700 dark:text-teal-300 border-white/75 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-teal-500/20 hover:bg-teal-500/15 hover:border-teal-400/50 hover:shadow-xl hover:shadow-teal-500/35",
+    iconGhost:
+      "border-transparent text-teal-700 dark:text-teal-300 hover:bg-teal-500/15 hover:shadow-md hover:shadow-teal-500/20",
+  },
+
+  indigo: {
+    solid:
+      "bg-linear-to-b from-indigo-400 via-indigo-500 to-indigo-600 text-white border-indigo-400/60 ring-1 ring-inset ring-white/35 shadow-lg shadow-indigo-500/35 hover:shadow-xl hover:shadow-indigo-500/55 hover:brightness-110",
+    gradient:
+      "bg-linear-to-r from-indigo-500 via-blue-500 to-violet-600 text-white border-indigo-300/60 ring-1 ring-inset ring-white/35 shadow-xl shadow-indigo-500/40 hover:shadow-indigo-500/65 hover:brightness-110",
+    outline:
+      "backdrop-blur-xl bg-white/25 dark:bg-white/5 text-indigo-700 dark:text-indigo-300 border-indigo-500/45 ring-1 ring-inset ring-white/40 dark:ring-white/10 hover:bg-indigo-500/15 hover:border-indigo-400 hover:shadow-lg hover:shadow-indigo-500/25",
+    ghost:
+      "border-transparent text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/15 hover:shadow-md hover:shadow-indigo-500/20",
+    soft:
+      "backdrop-blur-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 ring-1 ring-inset ring-white/45 dark:ring-white/15 shadow-md shadow-indigo-500/15 hover:bg-indigo-500/25 hover:border-indigo-400/50 hover:shadow-lg hover:shadow-indigo-500/30",
+    glass:
+      "backdrop-blur-2xl bg-white/50 dark:bg-white/10 text-indigo-700 dark:text-indigo-300 border-white/75 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-indigo-500/20 hover:bg-indigo-500/15 hover:border-indigo-400/50 hover:shadow-xl hover:shadow-indigo-500/35",
+    iconGhost:
+      "border-transparent text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/15 hover:shadow-md hover:shadow-indigo-500/20",
+  },
+
+  purple: {
+    solid:
+      "bg-linear-to-b from-violet-400 via-violet-500 to-violet-600 text-white border-violet-400/60 ring-1 ring-inset ring-white/35 shadow-lg shadow-violet-500/35 hover:shadow-xl hover:shadow-violet-500/55 hover:brightness-110",
+    gradient:
+      "bg-linear-to-r from-violet-500 via-purple-500 to-indigo-600 text-white border-violet-300/60 ring-1 ring-inset ring-white/35 shadow-xl shadow-violet-500/40 hover:shadow-violet-500/65 hover:brightness-110",
+    outline:
+      "backdrop-blur-xl bg-white/25 dark:bg-white/5 text-violet-700 dark:text-violet-300 border-violet-500/45 ring-1 ring-inset ring-white/40 dark:ring-white/10 hover:bg-violet-500/15 hover:border-violet-400 hover:shadow-lg hover:shadow-violet-500/25",
+    ghost:
+      "border-transparent text-violet-700 dark:text-violet-300 hover:bg-violet-500/15 hover:shadow-md hover:shadow-violet-500/20",
+    soft:
+      "backdrop-blur-xl bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30 ring-1 ring-inset ring-white/45 dark:ring-white/15 shadow-md shadow-violet-500/15 hover:bg-violet-500/25 hover:border-violet-400/50 hover:shadow-lg hover:shadow-violet-500/30",
+    glass:
+      "backdrop-blur-2xl bg-white/50 dark:bg-white/10 text-violet-700 dark:text-violet-300 border-white/75 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-violet-500/20 hover:bg-violet-500/15 hover:border-violet-400/50 hover:shadow-xl hover:shadow-violet-500/35",
+    iconGhost:
+      "border-transparent text-violet-700 dark:text-violet-300 hover:bg-violet-500/15 hover:shadow-md hover:shadow-violet-500/20",
+  },
+
+  pink: {
+    solid:
+      "bg-linear-to-b from-pink-400 via-pink-500 to-pink-600 text-white border-pink-400/60 ring-1 ring-inset ring-white/35 shadow-lg shadow-pink-500/35 hover:shadow-xl hover:shadow-pink-500/55 hover:brightness-110",
+    gradient:
+      "bg-linear-to-r from-pink-500 via-rose-500 to-fuchsia-600 text-white border-pink-300/60 ring-1 ring-inset ring-white/35 shadow-xl shadow-pink-500/40 hover:shadow-pink-500/65 hover:brightness-110",
+    outline:
+      "backdrop-blur-xl bg-white/25 dark:bg-white/5 text-pink-700 dark:text-pink-300 border-pink-500/45 ring-1 ring-inset ring-white/40 dark:ring-white/10 hover:bg-pink-500/15 hover:border-pink-400 hover:shadow-lg hover:shadow-pink-500/25",
+    ghost:
+      "border-transparent text-pink-700 dark:text-pink-300 hover:bg-pink-500/15 hover:shadow-md hover:shadow-pink-500/20",
+    soft:
+      "backdrop-blur-xl bg-pink-500/15 text-pink-700 dark:text-pink-300 border-pink-500/30 ring-1 ring-inset ring-white/45 dark:ring-white/15 shadow-md shadow-pink-500/15 hover:bg-pink-500/25 hover:border-pink-400/50 hover:shadow-lg hover:shadow-pink-500/30",
+    glass:
+      "backdrop-blur-2xl bg-white/50 dark:bg-white/10 text-pink-700 dark:text-pink-300 border-white/75 dark:border-white/20 ring-1 ring-inset ring-white/80 dark:ring-white/20 shadow-lg shadow-pink-500/20 hover:bg-pink-500/15 hover:border-pink-400/50 hover:shadow-xl hover:shadow-pink-500/35",
+    iconGhost:
+      "border-transparent text-pink-700 dark:text-pink-300 hover:bg-pink-500/15 hover:shadow-md hover:shadow-pink-500/20",
   },
 };
 
-// Map variants aliases
+variants.success = variants.emerald;
+variants.danger = variants.rose;
 variants.info = variants.cyan;
 variants.amber = variants.warning;
 
-// Focus ring color per intent
 const focusRingByIntent = {
-  success: "focus-visible:ring-emerald-400/40",
-  danger: "focus-visible:ring-rose-400/40",
-  emerald: "focus-visible:ring-emerald-400/40",
-  rose: "focus-visible:ring-rose-400/40",
-  amber: "focus-visible:ring-amber-400/40",
-  cyan: "focus-visible:ring-cyan-400/40",
-  info: "focus-visible:ring-cyan-400/40",
-  purple: "focus-visible:ring-violet-400/40",
-  pink: "focus-visible:ring-pink-400/40",
-  teal: "focus-visible:ring-teal-400/40",
-  indigo: "focus-visible:ring-indigo-400/40",
-  primary: "focus-visible:ring-primary/40",
-  neutral: "focus-visible:ring-zinc-400/40",
-  warning: "focus-visible:ring-amber-400/40",
+  primary: "focus-visible:ring-primary/50",
+  neutral: "focus-visible:ring-stone-400/50",
+  success: "focus-visible:ring-emerald-400/60",
+  emerald: "focus-visible:ring-emerald-400/60",
+  danger: "focus-visible:ring-rose-400/60",
+  rose: "focus-visible:ring-rose-400/60",
+  warning: "focus-visible:ring-amber-400/60",
+  amber: "focus-visible:ring-amber-400/60",
+  cyan: "focus-visible:ring-cyan-400/60",
+  info: "focus-visible:ring-cyan-400/60",
+  teal: "focus-visible:ring-teal-400/60",
+  indigo: "focus-visible:ring-indigo-400/60",
+  purple: "focus-visible:ring-violet-400/60",
+  pink: "focus-visible:ring-pink-400/60",
 };
 
 const colorToIntent = {
@@ -151,20 +216,26 @@ const colorToIntent = {
 };
 
 const sizes = {
-  xs: "h-8 px-3 text-xs",
-  sm: "h-10 px-4 text-sm",
-  md: "h-11 px-5 text-sm",
-  lg: "h-12 px-6 text-base",
-  xl: "h-14 px-8 text-lg",
+  xs: "h-7 px-3 text-xs",
+  sm: "h-9 px-4 text-xs",
+  md: "h-10 px-5 text-sm",
+  lg: "h-11 px-6 text-sm",
+  xl: "h-12 px-7 text-base",
 };
 
-// iconOnly size map — square dimensions for each size
 const iconOnlySizes = {
   xs: "h-7 w-7 p-0",
-  sm: "h-8 w-8 p-0",
-  md: "h-9 w-9 p-0",
-  lg: "h-10 w-10 p-0",
-  xl: "h-11 w-11 p-0",
+  sm: "h-9 w-9 p-0",
+  md: "h-10 w-10 p-0",
+  lg: "h-11 w-11 p-0",
+  xl: "h-12 w-12 p-0",
+};
+
+const roundedClasses = {
+  md: "rounded-lg",
+  lg: "rounded-xl",
+  xl: "rounded-xl",
+  full: "rounded-full",
 };
 
 const Button = memo(
@@ -178,7 +249,7 @@ const Button = memo(
         size = "md",
         fullWidth = false,
         block = false,
-        rounded = "xl",
+        rounded = "lg",
         loading = false,
         disabled = false,
         leftIcon = null,
@@ -188,27 +259,15 @@ const Button = memo(
         type = "button",
         className = "",
         gap = "gap-2",
-        color, // optional color prop to set button color directly
-        justify = false, // pull justify out of props so it doesn't get spread to DOM element
+        color,
+        justify = false,
         ...props
       },
       ref
     ) => {
       const isDisabled = disabled || loading;
-
-      // Determine final intent based on optional color prop
       const finalIntent = color ? (colorToIntent[color] ?? color) : intent;
-
-      // Map soft variant to ghost; handle iconGhost passthrough
-      const resolvedVariant = variant === "gradient" ? "solid" : variant;
-
-      const roundedClass =
-        rounded === "full"
-          ? "rounded-full"
-          : rounded === "lg"
-            ? "rounded-xl"
-            : "rounded-2xl";
-
+      const roundedClass = roundedClasses[rounded] || roundedClasses.lg;
       const focusRingClass = focusRingByIntent[finalIntent] ?? focusRingByIntent.neutral;
 
       return (
@@ -219,75 +278,61 @@ const Button = memo(
           disabled={isDisabled}
           aria-disabled={isDisabled}
           aria-busy={loading}
-
           className={cx(
-            // Base
-            "group relative isolate inline-flex items-center gap-2",
+            "group relative isolate inline-flex items-center overflow-hidden border font-medium select-none cursor-pointer",
             justify ? "justify-between" : "justify-center",
-            "overflow-hidden  font-semibold tracking-wide",
-            "transition-all duration-200 ease-out select-none",
-            "active:scale-95 hover:-translate-y-px",
-
-            // Focus
+            gap,
+            "transition duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-95",
             "focus-visible:outline-none focus-visible:ring-2",
             focusRingClass,
-            "focus-visible:ring-offset-2",
-            "focus-visible:ring-offset-slate-950",
-
-
-
-            // Size
-            iconOnly ? (iconOnlySizes[size] ?? iconOnlySizes.md) : sizes[size],
-
-            // Width
+            iconOnly ? (iconOnlySizes[size] ?? iconOnlySizes.md) : (sizes[size] ?? sizes.md),
             (fullWidth || block) && "w-full",
-
-
-            // Radius
             roundedClass,
-
-            // Variant (intent may be derived from color)
-            variants[finalIntent]?.[resolvedVariant],
-
-            // Glow effect
-            glow &&
-            "before:absolute before:inset-0 before:-z-10 before:bg-linear-to-r before:from-white/5 before:to-transparent before:opacity-0 hover:before:opacity-100 before:transition-opacity",
-
-            // Disabled
-            isDisabled &&
-            "cursor-not-allowed opacity-50 hover:translate-y-0 active:scale-100",
-
+            variants[finalIntent]?.[variant] ?? variants.neutral.solid,
+            !glow && "shadow-none hover:shadow-none",
+            isDisabled && "cursor-not-allowed opacity-50 hover:translate-y-0 active:scale-100",
             className
           )}
           {...props}
         >
+          {/* Specular light sweep sheen on hover */}
+          {glow && !isDisabled && variant !== "ghost" && variant !== "iconGhost" && (
+            <span
+              className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-linear-to-r from-transparent via-white/25 to-transparent"
+              aria-hidden="true"
+            />
+          )}
+
           {loading ? (
-            <FiLoader className="h-4 w-4 animate-spin" />
+            <>
+              <Loader2 className="h-4 w-4 animate-spin shrink-0 relative z-10" aria-hidden="true" />
+              {!iconOnly && children && <span className="truncate relative z-10">{children}</span>}
+            </>
           ) : (
             <>
-              {/* Left Icon */}
               {leftIcon && (
-                <span className="flex items-center justify-center text-xl shrink-0">
+                <span className="relative z-10 inline-flex items-center justify-center shrink-0">
                   {leftIcon}
                 </span>
               )}
 
-              {/* Button Text */}
               {!iconOnly && (
-                <span className={cx("relative  inline-flex items-center", gap)}>
+                <span className={cx("relative z-10 inline-flex items-center truncate", gap)}>
                   {children}
                 </span>
               )}
 
-              {/* Right Icon */}
               {rightIcon && (
-                <span className="flex items-center justify-center text-xl shrink-0">
+                <span className="relative z-10 inline-flex items-center justify-center shrink-0">
                   {rightIcon}
                 </span>
               )}
 
-              {/* Icon Only */}
-              {iconOnly && !leftIcon && !rightIcon && children}
+              {iconOnly && !leftIcon && !rightIcon && (
+                <span className="relative z-10 inline-flex items-center justify-center">
+                  {children}
+                </span>
+              )}
             </>
           )}
         </button>
@@ -298,5 +343,5 @@ const Button = memo(
 
 Button.displayName = "Button";
 
-export { Button, RainbowButton };
+export { Button };
 export default Button;

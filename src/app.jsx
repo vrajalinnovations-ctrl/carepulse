@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import AppRoutes from './routes/approutes'
-import InitialLoader from './components/common/initialloader'
+import AppRoutes from './routes/app-routes'
+import InitialLoader from './components/common/initial-loader'
 
 const App = () => {
   const [isLoading, setIsLoading] = useState(true)

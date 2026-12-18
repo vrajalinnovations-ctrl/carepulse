@@ -1,41 +1,36 @@
-import { cx } from '../layout/uihelpers';
+import { cx, ORGANIC_SURFACES } from '../../lib/ui-helpers';
 
 export const Card = ({
     children,
-    variant = 'default',
     hover = false,
     padding = true,
     innerClassName = '',
     className = '',
     ...props
 }) => {
-    const variants = {
-        default: 'bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-sm dark:shadow-xl dark:shadow-black/40 backdrop-blur-xl',
-        glass: 'bg-white/80 dark:bg-white/10 border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-2xl backdrop-blur-2xl',
-        gradient: 'bg-gradient-to-br from-primary/5 via-primary/5 to-transparent dark:from-primary/10 dark:via-primary/5 dark:to-transparent border border-primary/20 shadow-md backdrop-blur-xl',
-        solid: 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 shadow-sm',
-        outline: 'bg-transparent border border-slate-200 dark:border-white/10',
-    };
+    const paddingClass = padding ? (typeof padding === 'string' ? padding : 'p-5 sm:p-6') : '';
+    const hasCustomBg = /(?:^|\s)(?:dark:)?bg-/.test(className);
+    const hasCustomBorder = /(?:^|\s)(?:dark:)?border-(?!t-|b-|l-|r-|s-|e-|x-|y-|\d)/.test(className);
 
     return (
         <div
             className={cx(
-                'rounded-3xl transition-all duration-300 dark:text-white',
-                'focus-within:relative focus-within:z-20 has-[[data-headlessui-state*=open]]:relative has-[[data-headlessui-state*=open]]:z-30 has-[[data-headlessui-state*=open]]:overflow-visible',
-                padding ? (typeof padding === 'string' ? padding : 'p-6') : '',
-                variants[variant] || variants.default,
-                hover && 'hover:border-primary/40 hover:shadow-md dark:hover:shadow-lg dark:hover:border-primary/30 transition-all duration-200',
+                'rounded-2xl border transition-colors duration-150 ease-out',
+                'focus-within:relative focus-within:z-20 has-data-open:relative has-data-open:z-30 has-data-open:overflow-visible',
+                'shadow-lg shadow-stone-900/5 dark:shadow-xl dark:shadow-black/30',
+                hasCustomBg
+                    ? 'text-stone-900 dark:text-stone-100 backdrop-blur-2xl'
+                    : ORGANIC_SURFACES.card,
+                !hasCustomBorder && ORGANIC_SURFACES.hairline,
+                ORGANIC_SURFACES.glassRim,
+                paddingClass,
+                hover &&
+                    'hover:border-primary/40 dark:hover:border-primary/35 hover:bg-white/55 dark:hover:bg-white/10 hover:shadow-xl hover:shadow-stone-900/10 dark:hover:shadow-black/40',
                 className
             )}
             {...props}
         >
-            {innerClassName ? (
-                <div className={innerClassName}>
-                    {children}
-                </div>
-            ) : (
-                children
-            )}
+            {innerClassName ? <div className={innerClassName}>{children}</div> : children}
         </div>
     );
 };

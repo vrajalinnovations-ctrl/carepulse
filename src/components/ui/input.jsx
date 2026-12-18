@@ -1,73 +1,89 @@
-import React, { useId, useMemo, useRef, useState } from 'react';
-import { FiEye, FiEyeOff, FiSearch, FiX, FiUpload, FiPlus, FiMinus, FiChevronDown } from 'react-icons/fi';
+import { useId, useMemo, useRef, useState } from 'react';
+import {
+  Eye,
+  EyeOff,
+  Search,
+  X,
+  Upload,
+  Plus,
+  Minus,
+  ChevronDown,
+  AlertCircle,
+} from 'lucide-react';
+import { cx, FONT_MONO, ORGANIC_SURFACES } from '../../lib/ui-helpers';
 
-// Color tokens aligned to design system palette
 const palette = {
   primary: {
-    ring: 'focus:ring-2 focus:ring-primary/20',
-    border: 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20',
-    text: 'text-primary',
-    soft: 'bg-primary/5 dark:bg-primary/10 border-primary/20',
-    focus: 'focus:border-primary focus:bg-white dark:focus:bg-white/10',
+    ring: 'focus:ring-2 focus:ring-primary/25',
+    ringWithin: 'focus-within:ring-2 focus-within:ring-primary/25 focus-within:border-primary focus-within:shadow-md focus-within:shadow-primary/15',
+    border: 'border-white/70 dark:border-white/15 hover:border-primary/40',
+    text: 'text-primary-700 dark:text-primary-300',
+    soft: 'bg-primary/10 border-primary/25 hover:bg-primary/15',
+    focus: 'focus:border-primary focus:bg-white/75 dark:focus:bg-white/10 focus:shadow-md focus:shadow-primary/15',
     caret: 'caret-primary',
   },
   emerald: {
-    ring: 'focus:ring-2 focus:ring-emerald-500/20',
-    border: 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20',
-    text: 'text-emerald-600 dark:text-emerald-400',
-    soft: 'bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/20',
-    focus: 'focus:border-emerald-500 focus:bg-white dark:focus:bg-white/10',
+    ring: 'focus:ring-2 focus:ring-emerald-500/25',
+    ringWithin: 'focus-within:ring-2 focus-within:ring-emerald-500/25 focus-within:border-emerald-500 focus-within:shadow-md focus-within:shadow-emerald-500/15',
+    border: 'border-white/70 dark:border-white/15 hover:border-emerald-500/40',
+    text: 'text-emerald-700 dark:text-emerald-300',
+    soft: 'bg-emerald-500/10 border-emerald-500/25 hover:bg-emerald-500/15',
+    focus: 'focus:border-emerald-500 focus:bg-white/75 dark:focus:bg-white/10 focus:shadow-md focus:shadow-emerald-500/15',
     caret: 'caret-emerald-500',
   },
   rose: {
-    ring: 'focus:ring-2 focus:ring-rose-500/20',
-    border: 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20',
-    text: 'text-rose-600 dark:text-rose-400',
-    soft: 'bg-rose-500/5 dark:bg-rose-500/10 border-rose-500/20',
-    focus: 'focus:border-rose-500 focus:bg-white dark:focus:bg-white/10',
+    ring: 'focus:ring-2 focus:ring-rose-500/25',
+    ringWithin: 'focus-within:ring-2 focus-within:ring-rose-500/25 focus-within:border-rose-500 focus-within:shadow-md focus-within:shadow-rose-500/15',
+    border: 'border-white/70 dark:border-white/15 hover:border-rose-500/40',
+    text: 'text-rose-700 dark:text-rose-300',
+    soft: 'bg-rose-500/10 border-rose-500/25 hover:bg-rose-500/15',
+    focus: 'focus:border-rose-500 focus:bg-white/75 dark:focus:bg-white/10 focus:shadow-md focus:shadow-rose-500/15',
     caret: 'caret-rose-500',
   },
   indigo: {
-    ring: 'focus:ring-2 focus:ring-indigo-500/20',
-    border: 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20',
-    text: 'text-indigo-600 dark:text-indigo-400',
-    soft: 'bg-indigo-500/5 dark:bg-indigo-500/10 border-indigo-500/20',
-    focus: 'focus:border-indigo-500 focus:bg-white dark:focus:bg-white/10',
+    ring: 'focus:ring-2 focus:ring-indigo-500/25',
+    ringWithin: 'focus-within:ring-2 focus-within:ring-indigo-500/25 focus-within:border-indigo-500 focus-within:shadow-md focus-within:shadow-indigo-500/15',
+    border: 'border-white/70 dark:border-white/15 hover:border-indigo-500/40',
+    text: 'text-indigo-700 dark:text-indigo-300',
+    soft: 'bg-indigo-500/10 border-indigo-500/25 hover:bg-indigo-500/15',
+    focus: 'focus:border-indigo-500 focus:bg-white/75 dark:focus:bg-white/10 focus:shadow-md focus:shadow-indigo-500/15',
     caret: 'caret-indigo-500',
   },
   amber: {
-    ring: 'focus:ring-2 focus:ring-amber-500/20',
-    border: 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20',
-    text: 'text-amber-600 dark:text-amber-400',
-    soft: 'bg-amber-500/5 dark:bg-amber-500/10 border-amber-500/20',
-    focus: 'focus:border-amber-500 focus:bg-white dark:focus:bg-white/10',
+    ring: 'focus:ring-2 focus:ring-amber-500/25',
+    ringWithin: 'focus-within:ring-2 focus-within:ring-amber-500/25 focus-within:border-amber-500 focus-within:shadow-md focus-within:shadow-amber-500/15',
+    border: 'border-white/70 dark:border-white/15 hover:border-amber-500/40',
+    text: 'text-amber-700 dark:text-amber-300',
+    soft: 'bg-amber-500/10 border-amber-500/25 hover:bg-amber-500/15',
+    focus: 'focus:border-amber-500 focus:bg-white/75 dark:focus:bg-white/10 focus:shadow-md focus:shadow-amber-500/15',
     caret: 'caret-amber-500',
   },
   cyan: {
-    ring: 'focus:ring-2 focus:ring-cyan-500/20',
-    border: 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20',
-    text: 'text-cyan-600 dark:text-cyan-400',
-    soft: 'bg-cyan-500/5 dark:bg-cyan-500/10 border-cyan-500/20',
-    focus: 'focus:border-cyan-500 focus:bg-white dark:focus:bg-white/10',
+    ring: 'focus:ring-2 focus:ring-cyan-500/25',
+    ringWithin: 'focus-within:ring-2 focus-within:ring-cyan-500/25 focus-within:border-cyan-500 focus-within:shadow-md focus-within:shadow-cyan-500/15',
+    border: 'border-white/70 dark:border-white/15 hover:border-cyan-500/40',
+    text: 'text-cyan-700 dark:text-cyan-300',
+    soft: 'bg-cyan-500/10 border-cyan-500/25 hover:bg-cyan-500/15',
+    focus: 'focus:border-cyan-500 focus:bg-white/75 dark:focus:bg-white/10 focus:shadow-md focus:shadow-cyan-500/15',
     caret: 'caret-cyan-500',
   },
   slate: {
-    ring: 'focus:ring-2 focus:ring-slate-500/20',
-    border: 'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20',
-    text: 'text-slate-600 dark:text-slate-300',
-    soft: 'bg-slate-100 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700',
-    focus: 'focus:border-slate-500 focus:bg-white dark:focus:bg-white/10',
-    caret: 'caret-slate-500',
+    ring: 'focus:ring-2 focus:ring-stone-400/25',
+    ringWithin: 'focus-within:ring-2 focus-within:ring-stone-400/25 focus-within:border-stone-500 focus-within:shadow-md',
+    border: 'border-white/70 dark:border-white/15 hover:border-stone-400/50',
+    text: 'text-stone-700 dark:text-stone-200',
+    soft: 'bg-stone-500/10 border-stone-400/25 hover:bg-stone-500/15',
+    focus: 'focus:border-stone-500 focus:bg-white/75 dark:focus:bg-white/10',
+    caret: 'caret-stone-500',
   },
 };
 
 const sizeMap = {
-  sm: { input: 'h-9 text-xs sm:text-sm', padding: 'px-3', radius: 'rounded-xl', icon: 'text-sm', gap: 'gap-2', textarea: 'text-sm', addon: 'px-3 text-xs' },
-  md: { input: 'h-10 text-sm', padding: 'px-3.5', radius: 'rounded-xl', icon: 'text-base', gap: 'gap-2.5', textarea: 'text-sm', addon: 'px-3.5 text-xs font-medium' },
-  lg: { input: 'h-12 text-base', padding: 'px-4', radius: 'rounded-2xl', icon: 'text-lg', gap: 'gap-3', textarea: 'text-base', addon: 'px-4 text-sm' },
+  sm: { input: 'h-9 text-xs', padding: 'px-3', radius: 'rounded-xl', gap: 'gap-2', textarea: 'text-xs', addon: 'px-3 text-xs' },
+  md: { input: 'h-10 text-sm', padding: 'px-3.5', radius: 'rounded-xl', gap: 'gap-2.5', textarea: 'text-sm', addon: 'px-3.5 text-xs font-medium' },
+  lg: { input: 'h-11 text-sm', padding: 'px-4', radius: 'rounded-2xl', gap: 'gap-3', textarea: 'text-sm', addon: 'px-4 text-sm' },
 };
 
-// Flexible, unified Input component with improved design and structure
 const Input = ({
   id,
   type = 'text',
@@ -77,7 +93,7 @@ const Input = ({
   defaultValue,
   onChange,
   size = 'md',
-  variant = 'outline', // outline | soft | underline | ghost
+  variant = 'outline',
   color = 'primary',
   required = false,
   disabled = false,
@@ -114,7 +130,7 @@ const Input = ({
   const generatedId = useId();
   const inputId = id || generatedId;
 
-  const isInvalid = !!error;
+  const isInvalid = Boolean(error);
 
   const baseField = useMemo(() => {
     const ring = pal.ring;
@@ -123,58 +139,88 @@ const Input = ({
       variant === 'glass'
         ? 'glass-input'
         : variant === 'soft'
-        ? `${pal.soft}`
-        : variant === 'ghost'
-        ? 'bg-transparent border-transparent'
-        : 'bg-slate-100/70 dark:bg-white/5 backdrop-blur-md hover:bg-slate-100/90 dark:hover:bg-white/8';
+          ? cx(pal.soft, 'backdrop-blur-xl')
+          : variant === 'ghost'
+            ? 'bg-transparent border-transparent hover:bg-white/30 dark:hover:bg-white/5'
+            : variant === 'underline'
+              ? 'bg-transparent'
+              : 'bg-white/50 dark:bg-white/5 backdrop-blur-xl hover:bg-white/70 dark:hover:bg-white/10';
+
     const underline =
       variant === 'underline'
-        ? 'border-0 border-b-2 border-slate-300 dark:border-white/10 rounded-none bg-transparent px-0 focus:border-primary focus:ring-0'
+        ? 'border-0 border-b-2 border-stone-300/80 dark:border-white/15 rounded-none px-0 focus:border-primary focus:ring-0 focus:shadow-none'
         : '';
+
     const outline =
-      variant === 'glass'
+      variant === 'glass' || variant === 'underline'
         ? ''
-        : variant === 'outline' || variant === 'soft' || variant === 'ghost'
-        ? noBorder
-          ? ''
-          : `border ${pal.border}`
-        : '';
+        : noBorder
+          ? 'border-transparent'
+          : cx('border', pal.border, ORGANIC_SURFACES.glassRim);
+
     const round = variant === 'underline' ? '' : sz.radius;
     const padX = variant === 'underline' ? 'px-0' : sz.padding;
     const height = type === 'textarea' ? '' : sz.input;
-    const state = isInvalid
-      ? 'border-rose-500 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500'
-      : success
-      ? 'border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500'
-      : pal.focus;
 
-    return `block w-full ${height} ${padX} ${round} ${bg} ${outline} ${underline} ${ring} ${state} ${caret} text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 transition-all duration-200 focus:outline-none shadow-xs disabled:opacity-50 disabled:cursor-not-allowed`;
+    const state = isInvalid
+      ? 'border-rose-500/80 focus:ring-2 focus:ring-rose-500/25 focus:border-rose-500 focus:shadow-md focus:shadow-rose-500/15'
+      : success
+        ? 'border-emerald-500/80 focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 focus:shadow-md focus:shadow-emerald-500/15'
+        : variant === 'underline'
+          ? ''
+          : pal.focus;
+
+    return cx(
+      'block w-full transition duration-200 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed',
+      variant !== 'underline' && 'shadow-xs',
+      height,
+      padX,
+      round,
+      bg,
+      outline,
+      underline,
+      variant !== 'underline' && ring,
+      state,
+      caret,
+      'text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-500'
+    );
   }, [variant, pal, sz, type, isInvalid, success, noBorder]);
 
-  const wrapBase = `flex items-stretch ${sz.gap} ${variant === 'underline' ? 'pb-1' : ''}`;
-  const addonCls = `inline-flex items-center ${sz.addon} ${sz.radius} bg-slate-100/70 dark:bg-white/5 text-gray-600 dark:text-gray-300 border border-slate-200 dark:border-white/10 shrink-0 select-none backdrop-blur-md`;
+  const wrapBase = cx(
+    'flex items-stretch',
+    sz.gap,
+    fullWidth && 'w-full',
+    variant === 'underline' && 'pb-1'
+  );
+  const addonCls = cx(
+    'inline-flex items-center shrink-0 select-none backdrop-blur-xl border text-stone-600 dark:text-stone-300',
+    'bg-white/55 dark:bg-white/5 border-white/70 dark:border-white/15 shadow-xs',
+    ORGANIC_SURFACES.glassRim,
+    sz.addon,
+    sz.radius
+  );
 
   const padLeftClass =
     iconInside && leadingIcon
       ? size === 'sm'
-        ? 'ltr:pl-9 rtl:pr-9'
+        ? 'ps-9'
         : size === 'lg'
-        ? 'ltr:pl-12 rtl:pr-12'
-        : 'ltr:pl-10 rtl:pr-10'
+          ? 'ps-11'
+          : 'ps-10'
       : '';
+
   const padRightClassBase = (szName) =>
-    szName === 'sm' ? 'ltr:pr-9 rtl:pl-9' : szName === 'lg' ? 'ltr:pr-12 rtl:pl-12' : 'ltr:pr-10 rtl:pl-10';
+    szName === 'sm' ? 'pe-9' : szName === 'lg' ? 'pe-11' : 'pe-10';
   const padRightForTrailing = iconInside && trailingIcon ? padRightClassBase(size) : '';
 
   const renderControl = () => {
-    // textarea
     if (type === 'textarea') {
       return (
         <div className="relative w-full">
           <textarea
             id={inputId}
             ref={inputRef}
-            className={`${baseField} ${sz.textarea} min-h-24 py-2.5 resize-y ${inputClassName}`}
+            className={cx(baseField, sz.textarea, 'min-h-24 py-2.5 resize-y', inputClassName)}
             placeholder={placeholder}
             rows={rows}
             value={value}
@@ -186,7 +232,14 @@ const Input = ({
             {...rest}
           />
           {showCount && typeof maxLength === 'number' && (
-            <span className="absolute bottom-2 ltr:right-2.5 rtl:left-2.5 text-xs font-mono font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+            <span
+              className={cx(
+                FONT_MONO,
+                'absolute bottom-2 end-2.5 text-xs tabular-nums font-medium px-2 py-0.5 rounded-full border backdrop-blur-md',
+                'bg-white/70 dark:bg-stone-900/70 border-white/70 dark:border-white/15',
+                ORGANIC_SURFACES.textMuted
+              )}
+            >
               {`${value?.length ?? 0}/${maxLength}`}
             </span>
           )}
@@ -194,14 +247,13 @@ const Input = ({
       );
     }
 
-    // select
     if (type === 'select') {
       return (
         <div className="relative w-full">
           <select
             id={inputId}
             ref={inputRef}
-            className={`${baseField} appearance-none pr-9 cursor-pointer ${inputClassName}`}
+            className={cx(baseField, 'appearance-none pe-9 cursor-pointer', inputClassName)}
             value={value}
             defaultValue={defaultValue}
             onChange={onChange}
@@ -223,7 +275,7 @@ const Input = ({
                   <option
                     key={i}
                     value={typeof opt === 'string' ? opt : opt.value}
-                    className="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
+                    className="bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100"
                   >
                     {typeof opt === 'string' ? opt : opt.label}
                   </option>
@@ -231,47 +283,69 @@ const Input = ({
               </>
             )}
           </select>
-          <span className="pointer-events-none absolute inset-y-0 ltr:right-3 rtl:left-3 flex items-center text-gray-400">
-            <FiChevronDown className="w-4 h-4" />
+          <span
+            className={cx(
+              'pointer-events-none absolute inset-y-0 end-3 flex items-center',
+              ORGANIC_SURFACES.textMuted
+            )}
+            aria-hidden="true"
+          >
+            <ChevronDown size={16} strokeWidth={1.5} />
           </span>
         </div>
       );
     }
 
-    // file upload
     if (type === 'file') {
       return (
-        <label className={`flex items-center justify-between ${sz.gap} ${sz.radius} border border-dashed ${pal.border} ${pal.ring} ${pal.focus} px-4 py-2.5 cursor-pointer bg-slate-50/50 dark:bg-gray-900/40 hover:bg-slate-100/70 dark:hover:bg-gray-800/50 transition-colors`}>
+        <label
+          className={cx(
+            'flex items-center justify-between px-3.5 py-2.5 cursor-pointer border border-dashed backdrop-blur-xl transition duration-200',
+            'bg-white/45 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10',
+            ORGANIC_SURFACES.glassRim,
+            sz.gap,
+            sz.radius,
+            pal.border,
+            pal.ring
+          )}
+        >
           <div className="flex items-center gap-2.5 truncate">
-            <div className="p-1.5 rounded-lg bg-primary/10 text-primary shrink-0">
-              <FiUpload className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/25 text-primary-700 dark:text-primary-300 flex items-center justify-center shrink-0">
+              <Upload size={15} strokeWidth={1.5} />
             </div>
-            <span className="text-sm text-gray-600 dark:text-gray-300 truncate">
+            <span className={cx('text-xs sm:text-sm truncate', ORGANIC_SURFACES.textSecondary)}>
               {fileName || placeholder || 'Choose file or drag & drop...'}
             </span>
           </div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 shrink-0">
+          <span className="text-xs font-medium px-3 py-1 rounded-full bg-primary/15 border border-primary/25 text-primary-700 dark:text-primary-300 shrink-0">
             Browse
           </span>
           <input
             type="file"
             className="hidden"
-            onChange={(e) => setFileName(e.target.files?.[0]?.name || '')}
+            onChange={(e) => {
+              setFileName(e.target.files?.[0]?.name || '');
+              onChange && onChange(e);
+            }}
             {...rest}
           />
         </label>
       );
     }
 
-    // color picker
     if (type === 'color') {
       return (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <input
             id={inputId}
             ref={inputRef}
             type="color"
-            className={`h-10 w-16 p-1 border ${pal.border} ${sz.radius} bg-white dark:bg-gray-900 cursor-pointer shadow-xs`}
+            className={cx(
+              'h-10 w-14 p-1 border backdrop-blur-xl bg-white/55 dark:bg-white/10 cursor-pointer shadow-xs',
+              ORGANIC_SURFACES.glassRim,
+              pal.border,
+              sz.radius
+            )}
             value={value}
             defaultValue={defaultValue}
             onChange={onChange}
@@ -279,14 +353,21 @@ const Input = ({
             readOnly={readOnly}
             {...rest}
           />
-          <span className="text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-slate-200 dark:border-gray-700">
+          <span
+            className={cx(
+              FONT_MONO,
+              'text-xs px-2.5 py-1.5 rounded-full border backdrop-blur-xl',
+              'bg-white/50 dark:bg-white/5 border-white/70 dark:border-white/15',
+              ORGANIC_SURFACES.glassRim,
+              ORGANIC_SURFACES.textSecondary
+            )}
+          >
             {value || '#6366f1'}
           </span>
         </div>
       );
     }
 
-    // range slider
     if (type === 'range') {
       return (
         <div className="w-full py-2">
@@ -299,14 +380,13 @@ const Input = ({
             step={step ?? 1}
             value={value}
             onChange={onChange}
-            className="w-full h-2 bg-slate-200 dark:bg-gray-800 rounded-lg appearance-none cursor-pointer accent-primary"
+            className="w-full h-2 bg-stone-200/80 dark:bg-white/10 rounded-full appearance-none cursor-pointer accent-primary"
             {...rest}
           />
         </div>
       );
     }
 
-    // password with toggle
     if (type === 'password') {
       return (
         <div className="relative w-full">
@@ -314,7 +394,7 @@ const Input = ({
             id={inputId}
             ref={inputRef}
             type={showPw ? 'text' : 'password'}
-            className={`${baseField} ${padLeftClass} ${padRightClassBase(size)} ${inputClassName}`}
+            className={cx(baseField, padLeftClass, padRightClassBase(size), inputClassName)}
             placeholder={placeholder || ''}
             value={value}
             defaultValue={defaultValue}
@@ -325,22 +405,31 @@ const Input = ({
             {...rest}
           />
           {iconInside && leadingIcon && (
-            <span className={`pointer-events-none absolute inset-y-0 ltr:left-3.5 rtl:right-3.5 flex items-center ${sz.icon} text-gray-400`}>
+            <span
+              className={cx(
+                'pointer-events-none absolute inset-y-0 start-3.5 flex items-center',
+                ORGANIC_SURFACES.textMuted
+              )}
+            >
               {leadingIcon}
             </span>
           )}
           <button
             type="button"
+            aria-label={showPw ? 'Hide password' : 'Show password'}
             onClick={() => setShowPw((v) => !v)}
-            className={`absolute inset-y-0 ltr:right-2 rtl:left-2 my-auto h-7 w-7 inline-flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors`}
+            className={cx(
+              'absolute inset-y-0 end-2 my-auto h-7 w-7 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer',
+              ORGANIC_SURFACES.textMuted,
+              'hover:text-primary hover:bg-primary/10'
+            )}
           >
-            {showPw ? <FiEyeOff className="w-4 h-4" /> : <FiEye className="w-4 h-4" />}
+            {showPw ? <EyeOff size={15} strokeWidth={1.5} /> : <Eye size={15} strokeWidth={1.5} />}
           </button>
         </div>
       );
     }
 
-    // number with integrated stepper
     if (type === 'number') {
       const inc = () => {
         const curr = parseFloat(inputRef.current?.value || value || 0);
@@ -355,22 +444,43 @@ const Input = ({
       const numWrapBg =
         variant === 'glass'
           ? 'glass-input'
-          : `border ${pal.border} bg-white dark:bg-gray-900/60`;
+          : cx(
+              'border backdrop-blur-xl bg-white/50 dark:bg-white/5',
+              pal.border,
+              ORGANIC_SURFACES.glassRim
+            );
+
       return (
-        <div className={`relative flex items-center w-full ${numWrapBg} ${sz.radius} overflow-hidden shadow-xs focus-within:ring-2 ${pal.ring} focus-within:${pal.focus}`}>
+        <div
+          className={cx(
+            'relative flex items-center w-full overflow-hidden shadow-xs transition duration-200',
+            numWrapBg,
+            sz.radius,
+            pal.ringWithin
+          )}
+        >
           <button
             type="button"
             onClick={dec}
             aria-label="Decrease value"
-            className="h-10 px-3.5 inline-flex items-center justify-center text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/10 border-r border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+            className={cx(
+              'h-10 px-3 inline-flex items-center justify-center border-e transition-colors cursor-pointer',
+              ORGANIC_SURFACES.textMuted,
+              ORGANIC_SURFACES.hairline,
+              'hover:text-primary hover:bg-primary/10'
+            )}
           >
-            <FiMinus className="w-3.5 h-3.5" />
+            <Minus size={14} strokeWidth={1.5} />
           </button>
           <input
             id={inputId}
             ref={inputRef}
             type="number"
-            className="w-full text-center bg-transparent border-none text-gray-900 dark:text-white focus:outline-none text-sm font-semibold py-2"
+            className={cx(
+              'w-full text-center bg-transparent border-none focus:outline-none text-sm font-medium tabular-nums py-2',
+              ORGANIC_SURFACES.textPrimary,
+              pal.caret
+            )}
             placeholder={placeholder}
             value={value}
             defaultValue={defaultValue}
@@ -387,15 +497,19 @@ const Input = ({
             type="button"
             onClick={inc}
             aria-label="Increase value"
-            className="h-10 px-3.5 inline-flex items-center justify-center text-gray-500 hover:text-gray-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/10 border-l border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+            className={cx(
+              'h-10 px-3 inline-flex items-center justify-center border-s transition-colors cursor-pointer',
+              ORGANIC_SURFACES.textMuted,
+              ORGANIC_SURFACES.hairline,
+              'hover:text-primary hover:bg-primary/10'
+            )}
           >
-            <FiPlus className="w-3.5 h-3.5" />
+            <Plus size={14} strokeWidth={1.5} />
           </button>
         </div>
       );
     }
 
-    // search with clear button
     if (type === 'search') {
       const doClear = () => {
         if (onChange) onChange({ target: { value: '' } });
@@ -407,7 +521,12 @@ const Input = ({
             id={inputId}
             ref={inputRef}
             type="search"
-            className={`${baseField} ${padLeftClass || 'pl-10'} ${clearable ? padRightClassBase(size) : ''} ${inputClassName}`}
+            className={cx(
+              baseField,
+              padLeftClass || 'ps-10',
+              clearable ? padRightClassBase(size) : '',
+              inputClassName
+            )}
             placeholder={placeholder || 'Search records...'}
             value={value}
             defaultValue={defaultValue}
@@ -416,30 +535,40 @@ const Input = ({
             readOnly={readOnly}
             {...rest}
           />
-          <span className={`pointer-events-none absolute inset-y-0 ltr:left-3.5 rtl:right-3.5 flex items-center ${sz.icon} text-gray-400`}>
-            <FiSearch className="w-4 h-4" />
+          <span
+            className={cx(
+              'pointer-events-none absolute inset-y-0 start-3.5 flex items-center',
+              ORGANIC_SURFACES.textMuted
+            )}
+            aria-hidden="true"
+          >
+            <Search size={16} strokeWidth={1.5} />
           </span>
           {clearable && (value || defaultValue) && (
             <button
               type="button"
+              aria-label="Clear search"
               onClick={doClear}
-              className="absolute inset-y-0 ltr:right-2.5 rtl:left-2.5 my-auto h-6 w-6 inline-flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 rounded-full hover:bg-slate-100 dark:hover:bg-gray-800 transition-colors"
+              className={cx(
+                'absolute inset-y-0 end-2 my-auto h-6 w-6 inline-flex items-center justify-center rounded-full transition-colors cursor-pointer',
+                ORGANIC_SURFACES.textMuted,
+                'hover:text-primary hover:bg-primary/10'
+              )}
             >
-              <FiX className="w-3.5 h-3.5" />
+              <X size={14} strokeWidth={1.5} />
             </button>
           )}
         </div>
       );
     }
 
-    // standard text-like inputs
     return (
       <div className="relative w-full">
         <input
           id={inputId}
           ref={inputRef}
           type={type}
-          className={`${baseField} ${padLeftClass} ${padRightForTrailing} ${inputClassName}`}
+          className={cx(baseField, padLeftClass, padRightForTrailing, inputClassName)}
           placeholder={placeholder || ''}
           value={value}
           defaultValue={defaultValue}
@@ -453,12 +582,22 @@ const Input = ({
           {...rest}
         />
         {iconInside && leadingIcon && (
-          <span className={`pointer-events-none absolute inset-y-0 ltr:left-3.5 rtl:right-3.5 flex items-center ${sz.icon} text-gray-400`}>
+          <span
+            className={cx(
+              'pointer-events-none absolute inset-y-0 start-3.5 flex items-center',
+              isInvalid ? 'text-rose-500' : success ? 'text-emerald-500' : ORGANIC_SURFACES.textMuted
+            )}
+          >
             {leadingIcon}
           </span>
         )}
         {iconInside && trailingIcon && (
-          <span className={`pointer-events-none absolute inset-y-0 ltr:right-3.5 rtl:left-3.5 flex items-center ${sz.icon} text-gray-400`}>
+          <span
+            className={cx(
+              'pointer-events-none absolute inset-y-0 end-3.5 flex items-center',
+              ORGANIC_SURFACES.textMuted
+            )}
+          >
             {trailingIcon}
           </span>
         )}
@@ -467,9 +606,12 @@ const Input = ({
   };
 
   return (
-    <div className={`w-full ${className}`}>
+    <div className={cx('w-full', className)}>
       {label && (
-        <label htmlFor={inputId} className="block mb-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300">
+        <label
+          htmlFor={inputId}
+          className={cx('block mb-1.5 text-xs font-medium', ORGANIC_SURFACES.textSecondary)}
+        >
           {label} {required && <span className="text-rose-500">*</span>}
         </label>
       )}
@@ -481,11 +623,14 @@ const Input = ({
       {(helper || error) && (
         <div className="mt-1.5 text-xs">
           {error ? (
-            <span className="text-rose-500 font-medium flex items-center gap-1">
-              {typeof error === 'string' ? error : 'Invalid field input'}
+            <span className="text-rose-600 dark:text-rose-400 font-medium inline-flex items-center gap-1.5">
+              <AlertCircle size={13} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+              <span>{typeof error === 'string' ? error : 'Invalid field input'}</span>
             </span>
           ) : (
-            <span className="text-gray-500 dark:text-gray-400">{helper}</span>
+            <span className={cx(success ? 'text-emerald-600 dark:text-emerald-400 font-medium' : ORGANIC_SURFACES.textMuted)}>
+              {helper}
+            </span>
           )}
         </div>
       )}
