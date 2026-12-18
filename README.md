@@ -6,7 +6,7 @@
 
 PulseCare is an Organic Modern hospital management, patient EHR, bedside telemetry, and clinical operations admin template built with **React 19**, **Tailwind CSS v4**, and **Vite 8**.
 
-**Live Demo:** [https://carepulse-gamma-murex.vercel.app/](https://carepulse-gamma-murex.vercel.app/)
+**Live Demo:** [https://pulsecare-hospital-dashboard.vercel.app/](https://pulsecare-hospital-dashboard.vercel.app/)
 
 ---
 
@@ -25,7 +25,7 @@ npm install
 ```bash
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open the development URL printed by Vite in your browser (or visit the [Live Demo](https://pulsecare-hospital-dashboard.vercel.app/)).
 
 ### 3. Lint & Production Build
 ```bash
